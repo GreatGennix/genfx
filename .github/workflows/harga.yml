@@ -1,0 +1,39 @@
+name: Perbarui harga emas
+
+on:
+  schedule:
+    - cron: '11 */4 * * 1-5'   # tiap 4 jam di hari kerja (waktu UTC)
+  workflow_dispatch:            # bisa juga dijalankan sendiri dari tab Actions
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: harga
+  cancel-in-progress: false
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - run: python alat/perbarui.py
+      - name: Simpan data baru
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data; then echo "Tidak ada data baru."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "Perbarui harga emas"
+          git pull --rebase --autostash
+          git push
+          # kiriman dari robot tidak membangun ulang halaman dengan sendirinya, jadi diminta di sini
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Halaman memakai data langsung dari repo."

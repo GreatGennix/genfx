@@ -1,0 +1,125 @@
+-- GenFX: ranking bersama dan kotak pendapat.
+-- Tempel seluruh isi file ini di Supabase, menu SQL Editor, lalu tekan Run.
+-- Aman dijalankan ulang: data yang sudah ada tidak dihapus.
+
+create table if not exists public.peringkat (
+  id       uuid primary key references auth.users (id) on delete cascade,
+  isi      jsonb not null,
+  sembunyi boolean not null default false,   -- ubah jadi true di Table Editor untuk menyembunyikan pemain
+  dibuat   timestamptz not null default now(),
+  diubah   timestamptz not null default now()
+);
+
+create table if not exists public.pendapat (
+  no       bigint generated always as identity primary key,
+  dibuat   timestamptz not null default now(),
+  nilai    smallint not null check (nilai between 1 and 5),
+  bagian   text not null default '',
+  suka     text not null default '',
+  bingung  text not null default '',
+  layar    text not null default '',
+  xp       integer not null default 0,
+  pengirim uuid references auth.users (id) on delete set null
+);
+create index if not exists pendapat_pengirim on public.pendapat (pengirim, dibuat);
+
+-- Siapa boleh apa: ranking boleh dibaca semua orang, pendapat hanya terlihat oleh pemilik di dashboard Supabase.
+-- Tidak ada yang boleh menulis langsung ke tabel. Semua kiriman lewat fungsi di bawah, yang memeriksa isinya.
+alter table public.peringkat enable row level security;
+alter table public.pendapat  enable row level security;
+revoke all on public.peringkat, public.pendapat from anon, authenticated;
+grant select on public.peringkat to anon, authenticated;
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'peringkat' and policyname = 'ranking boleh dibaca') then
+    create policy "ranking boleh dibaca" on public.peringkat for select to anon, authenticated using (not sembunyi);
+  end if;
+end $$;
+
+create schema if not exists gx;
+revoke all on schema gx from public;
+
+create or replace function gx.angka(s jsonb, k text, kecil numeric, besar numeric) returns numeric
+language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(s -> k) = 'number' then least(besar, greatest(kecil, (s ->> k)::numeric)) end
+$$;
+
+create or replace function gx.kode(s jsonb, k text, pola text) returns text
+language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(s -> k) = 'string' and s ->> k ~ pola then s ->> k end
+$$;
+
+create or replace function public.kirim_skor(s jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  aku   uuid := auth.uid();
+  lama  public.peringkat;
+  nama  text;
+  menit numeric;
+  minggu integer := floor((floor((extract(epoch from now()) + 25200) / 86400) + 3) / 7);
+  x numeric; ax numeric; b jsonb;
+begin
+  if aku is null then raise exception 'belum masuk' using errcode = '28000'; end if;
+  if jsonb_typeof(s) is distinct from 'object' or length(s::text) > 3000 then raise exception 'isi tidak dikenal' using errcode = '22023'; end if;
+  nama := left(btrim(regexp_replace(regexp_replace(coalesce(s ->> 'n', ''), '[[:cntrl:]<>\u200b-\u200f\u202a-\u202e\u2060-\u206f]', '', 'g'), '\s+', ' ', 'g')), 20);
+  if length(nama) < 2 then raise exception 'nama terlalu pendek' using errcode = '22023'; end if;
+
+  select * into lama from public.peringkat p where p.id = aku for update;
+  if found and lama.diubah > now() - interval '3 seconds' then raise exception 'terlalu sering' using errcode = '54000'; end if;
+
+  -- skor dihitung di browser pemain, jadi kenaikannya dibatasi supaya angka yang mustahil tidak masuk
+  x  := round(coalesce(gx.angka(s, 'x', 0, 500000), 0));
+  ax := round(coalesce(gx.angka(s, 'ax', 0, 99999), 0));
+  if lama.id is null then
+    x := least(x, 3000); ax := least(ax, 3000);
+  else
+    menit := least(10080, extract(epoch from now() - lama.diubah) / 60);
+    x  := least(x,  coalesce((lama.isi ->> 'x')::numeric, 0)  + 400 + 20 * menit);
+    ax := least(ax, coalesce((lama.isi ->> 'ax')::numeric, 0) + 600 + 60 * menit);
+  end if;
+  x := floor(x); ax := floor(ax);
+
+  b := jsonb_build_object(
+    'n', nama, 'x', x, 'ax', ax,
+    'xu', least(x, coalesce(gx.angka(s, 'xu', 0, 500000), 0)),
+    'w',  least(minggu, coalesce(gx.angka(s, 'w', 0, 100000), 0)), 'xw', least(x, coalesce(gx.angka(s, 'xw', 0, 500000), 0)),
+    'bl', coalesce(gx.angka(s, 'bl', 0, 1000000), 0),              'xb', least(x, coalesce(gx.angka(s, 'xb', 0, 500000), 0)),
+    'b',  coalesce(gx.angka(s, 'b', 0, 5000), 0), 'm', coalesce(gx.angka(s, 'm', 0, 200), 0), 's', coalesce(gx.angka(s, 's', 0, 5000), 0),
+    'd',  gx.angka(s, 'd', 0, 100), 'dn', coalesce(gx.angka(s, 'dn', 0, 100000), 0),
+    'e',  gx.angka(s, 'e', -5, 5),  'en', coalesce(gx.angka(s, 'en', 0, 100000), 0),
+    'at', coalesce(gx.angka(s, 'at', 0, 100000), 0), 'kk', coalesce(gx.angka(s, 'kk', 0, 100), 0),
+    'lv', coalesce(gx.angka(s, 'lv', 0, 30), 0), 'nu', coalesce(gx.angka(s, 'nu', 0, 100), 0),
+    'a',  coalesce(nullif(gx.kode(s, 'a', '^[A-Za-z0-9_-]{1,30}$'), 'foto'), 'robot'),   -- foto pemain tidak pernah masuk server
+    'nk', coalesce(gx.kode(s, 'nk', '^[A-Za-z0-9_-]{1,30}$'), ''), 'bn', coalesce(gx.kode(s, 'bn', '^[A-Za-z0-9_-]{1,30}$'), ''),
+    'bk', coalesce(gx.kode(s, 'bk', '^[A-Za-z0-9_-]{1,30}$'), ''), 'pn', coalesce(gx.kode(s, 'pn', '^[A-Za-z0-9_,-]{0,80}$'), ''),
+    'pc', coalesce(gx.kode(s, 'pc', '^[0-4]{14}$'), ''), 'sk', gx.kode(s, 'sk', '^[A-Za-z0-9_-]{1,30}$'), 'h', gx.kode(s, 'h', '^[A-Za-z0-9_-]{1,30}$'));
+
+  insert into public.peringkat as p (id, isi) values (aku, b)
+  on conflict (id) do update set isi = excluded.isi, diubah = now();
+end $$;
+
+create or replace function public.keluar_ranking() returns void
+language sql security definer set search_path = '' as $$ delete from public.peringkat where id = auth.uid() $$;
+
+create or replace function public.kirim_pendapat(nilai integer, bagian text, suka text, bingung text, layar text, xp integer) returns void
+language plpgsql security definer set search_path = '' as $$
+declare aku uuid := auth.uid();
+begin
+  if aku is null then raise exception 'belum masuk' using errcode = '28000'; end if;
+  if (select count(*) from public.pendapat p where p.pengirim = aku and p.dibuat > now() - interval '1 day') >= 5 then raise exception 'cukup untuk hari ini' using errcode = '54000'; end if;
+  insert into public.pendapat (nilai, bagian, suka, bingung, layar, xp, pengirim)
+  values (least(5, greatest(1, kirim_pendapat.nilai)), left(coalesce(kirim_pendapat.bagian, ''), 120), left(coalesce(kirim_pendapat.suka, ''), 600),
+          left(coalesce(kirim_pendapat.bingung, ''), 600), left(coalesce(kirim_pendapat.layar, ''), 30), least(500000, greatest(0, coalesce(kirim_pendapat.xp, 0))), aku);
+end $$;
+
+revoke all on function public.kirim_skor(jsonb), public.keluar_ranking(), public.kirim_pendapat(integer, text, text, text, text, integer) from public, anon;
+grant execute on function public.kirim_skor(jsonb), public.keluar_ranking(), public.kirim_pendapat(integer, text, text, text, text, integer) to authenticated;
+
+-- nyalakan perubahan langsung untuk ranking
+do $$ begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime') then create publication supabase_realtime; end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'peringkat') then
+    alter publication supabase_realtime add table public.peringkat;
+  end if;
+end $$;
+
+select 'Beres. Ranking dan kotak pendapat siap dipakai.' as hasil;
