@@ -32,7 +32,7 @@ const KACA = {
 };
 const lapisGen = (tp, km) => `${KACA[km] ? KACA[km]() : ''}${TOPI[tp] ? TOPI[tp]() : ''}`;
 // GEN lengkap dengan pakaiannya. Kepalanya diturunkan sedikit supaya topi tidak terpotong lingkaran
-const genB = (tp, km, px, kls = '') => { const s = el('span', null, `ava a-robot gen-b ${TOPI[tp] ? 'bertopi' : ''} ${kls}`), w = el('span', null, 'gen-w'), i = el('img'); s.style.width = s.style.height = `${px}px`; i.src = 'img/gen-kecil.webp'; i.alt = ''; w.append(i); const v = el('span', null, 'gen-l'); v.innerHTML = svgB('0 0 136 136', lapisGen(tp, km)); w.append(v); s.append(w); return s; };
+const genB = (tp, km, px, kls = '') => { const s = el('span', null, `ava a-robot gen-b ${TOPI[tp] ? 'bertopi' : ''} ${kls}`), w = el('span', null, 'gnb-w'), i = el('img'); s.style.width = s.style.height = `${px}px`; i.src = 'img/gen-kecil.webp'; i.alt = ''; w.append(i); const v = el('span', null, 'gen-l'); v.innerHTML = svgB('0 0 136 136', lapisGen(tp, km)); w.append(v); s.append(w); return s; };
 
 // BANNER MARKET. Kotak 600 x 200
 const BANNER_X = {

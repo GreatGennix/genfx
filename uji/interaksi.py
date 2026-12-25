@@ -112,6 +112,28 @@ with sync_playwright() as pw:
     cek('penjaga toko hanya menawarkan yang terjangkau dan belum dimiliki', J(p, "(() => { DOM().saldo = 500; const S = saranB(9); return S.length > 0 && S.every((b) => MK.sanggup(b) && !MK.punya(b.id, true) && !MK.lewat(b)); })()"))
     J(p, "DOM().saldo = 0"); cek('saldo nol: tidak ada saran palsu', J(p, 'saranB(9).length') == 0)
     cek('tidak ada galat di Market', not p.galat, p.galat); p.context.close()
+
+    # 9. bingkai, outfit GEN, Trading Room, tiket harian, hadiah batu
+    p = buka(xp=4300); W(p, 600); J(p, "buka_tab('profil')"); W(p, 900)
+    pas = J(p, """(() => { const buruk = []; ['perak', 'emas', 'zamrud', 'berlian', 'x-naga', 'x-rubi', 'x-lilin'].forEach((id) => [48, 74, 120].forEach((px) => {
+        const e = berbingkai(avatarKu(px), id); if (!e.classList.contains('bkm') || !e.querySelector('.bkx')) return; e.style.position = 'fixed'; e.style.left = '120px'; e.style.top = '200px'; document.body.append(e);
+        const a = e.querySelector('.ava').getBoundingClientRect(), r = e.querySelector('.bkx').getBoundingClientRect(), geser = Math.hypot(a.x + a.width / 2 - r.x - r.width / 2, a.y + a.height / 2 - r.y - r.height / 2);
+        if (geser > 1.5 || a.width > r.width * .8 || a.width < r.width * .6) buruk.push([id, px, Math.round(a.width), Math.round(r.width), +geser.toFixed(1)]); e.remove(); })); return buruk; })()""")
+    cek('foto selalu di dalam bingkai bergerak', pas == [], pas)
+    J(p, "MK.punya = (id) => ['x-mahkota', 'x-wk-takhta', 'x-wn-diamond'].includes(id); Object.assign(PROFIL(), {tp: 'x-mahkota'}); simpanProfil(); dash.segar()"); W(p, 1200)
+    cek('outfit dipakai GEN di tombol tengah', J(p, "!!document.querySelector('.bawah .gen .dn svg')")); cek('outfit tidak menempel di foto profil', J(p, "!document.querySelector('.kp .ava .dn, .kp .ava .outfit')"))
+    J(p, "buka_tab('beranda')"); W(p, 1200); cek('outfit dipakai GEN di Beranda', J(p, "!!document.querySelector('.colek .robot .dn svg')"))
+    cek('Market tepat di bawah Misi dan hadiah', J(p, "(() => { const m = document.querySelector('[data-draw=\"market-b\"]').getBoundingClientRect(), h = [...document.querySelectorAll('main .view:not([hidden]) h2')].find((x) => x.textContent.startsWith('Misi')).getBoundingClientRect(), g = document.querySelector('.ub-ruang').getBoundingClientRect(); return m.top > h.top && m.top < g.top; })()"))
+    J(p, "buka_tab('kamar')"); W(p, 1200); cek('Trading Room ada di bagian Profil', J(p, "document.querySelector('[data-draw=\"rg-kamar\"] svg') !== null && [...document.querySelectorAll('.subnav [data-tab]')].filter((x) => x.offsetParent).map((x) => x.dataset.tab).join() === 'profil,album,kamar,koleksi'"))
+    J(p, "pakaiRg(MK.cari('x-wk-takhta'))"); W(p, 500); cek('hiasan masuk ke ruangan dan kartu publik', J(p, "PROFIL().rm.wk === 'x-wk-takhta' && ringkasPublik().rm.wk === 'x-wk-takhta'"), J(p, "JSON.stringify([PROFIL().rm, ringkasPublik().rm])"))
+    cek('tiga tiket raffle gratis per hari', J(p, 'tiketHari()') == 3, J(p, 'tiketHari()'))
+    for _ in range(3):
+        J(p, 'bukaPeti()'); W(p, 4200); J(p, "document.querySelectorAll('dialog[open]').forEach((d) => d.close())"); W(p, 200)
+    cek('peti terbuka tiga kali lalu tiketnya habis', J(p, 'tiketHari()') == 0 and J(p, 'MS().tarik') == 3, [J(p, 'tiketHari()'), J(p, 'MS().tarik')])
+    cek('lima belas batu punya hadiah spesial', J(p, "new Set(EFEK.map((e) => e.no)).size") == 15); cek('sembilan lagu', J(p, 'LAGU.length') == 9)
+    J(p, "bukaDapat('k')"); W(p, 600); cek('halaman Cara dapat terbuka', J(p, "document.querySelector('dialog[open]').innerText.length") > 200)
+    J(p, "document.querySelectorAll('dialog[open]').forEach((d) => d.close()); GX.arcade.xp = 200; dash.segar(); lihatB('x-h-abadi')"); W(p, 500); cek('barang Mythic terkunci sebelum batunya tercapai', 'Emerald' in J(p, "document.querySelector('dialog[open]').innerText") and J(p, "![...document.querySelectorAll('dialog[open] button')].some((x) => x.textContent.trim() === 'Beli')"))
+    cek('tidak ada galat di fitur baru', not p.galat, p.galat); p.context.close()
     b.close()
 
 print(f'{sum(hasil)} dari {len(hasil)} lolos')

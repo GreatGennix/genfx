@@ -151,7 +151,7 @@ function jawabLokal(q) {
 }
 const GALAT = {not_granted: 'Claude belum diizinkan untuk halaman ini, jadi aku menjawab dari data dashboard saja.', sampling_disabled: 'Claude tidak tersedia di akun ini, jadi aku menjawab dari data dashboard saja.', rate_limited: 'Kuota Claude-mu sedang penuh. Untuk sementara aku menjawab dari data dashboard saja.', session_expired: 'Sesi Claude-mu habis. Masuk lagi, lalu coba sekali lagi.', refused: 'Yang itu tidak bisa aku jawab. Coba tanyakan dengan cara lain.', upstream_error: 'Sambungannya terputus. Coba kirim sekali lagi.'};
 const modeDraw = () => dash.draw('mode');
-dash.draw('mode', (e) => { const sisa = GX.termuat ? Math.max(0, gratisTanya() - DOM().harian.tanya) : GRATIS_TANYA; e.textContent = sibuk ? 'Sedang berpikir' : sampel ? (sisa ? `${sisa} tanya gratis hari ini` : `${BIAYA.tanya} GenCoin per tanya`) : sampel === null ? 'Menyambung' : 'Menjawab dari data GenFX'; e.dataset.tone = sampel ? 'go' : 'hold'; });
+dash.draw('mode', (e) => { const sisa = GX.termuat ? Math.max(0, gratisTanya() - DOM().harian.tanya) : GRATIS_TANYA; e.textContent = sibuk ? 'Sedang berpikir' : sampel ? (sisa ? `${sisa} tanya gratis hari ini` : `${BIAYA.tanya} GenCoin per tanya`) : sampel === null ? 'Menyambung' : 'Dari data GenFX'; e.dataset.tone = sampel ? 'go' : 'hold'; });
 const simpanObrolan = () => GX.simpan('obrolan', {pesan: GX.obrolan.slice(-30)});
 // bacakan jawaban per paragraf selagi ditulis
 let dibaca = 0, bolehBaca = false;

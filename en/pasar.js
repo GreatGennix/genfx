@@ -145,7 +145,7 @@ const awasi = (akar) => akar.querySelectorAll('[data-panel]').forEach((p) => { a
 awasi(document);
 
 // pindah bagian
-const RUTE = {beranda: ['beranda'], agen: ['agen'], belajar: ['akademi', 'indikator', 'hafalan', 'kamus', 'hewan'], arcade: ['arcade'], pasar: ['pasar', 'chart', 'risiko', 'mental', 'berita', 'catatan', 'jurnal'], peringkat: ['peringkat', 'musim', 'jalur'], dompet: ['market', 'koleksi', 'dompet'], akun: ['profil', 'album']};
+const RUTE = {beranda: ['beranda'], agen: ['agen'], belajar: ['akademi', 'indikator', 'hafalan', 'kamus', 'hewan'], arcade: ['arcade'], pasar: ['pasar', 'chart', 'risiko', 'mental', 'berita', 'catatan', 'jurnal'], peringkat: ['peringkat', 'musim', 'jalur'], dompet: ['market', 'dompet'], akun: ['profil', 'album', 'kamar', 'koleksi']};
 const TAB = Object.values(RUTE).flat(), indukDari = (k) => Object.keys(RUTE).find((r) => RUTE[r].includes(k)), subAkhir = {belajar: 'akademi', peringkat: 'peringkat', dompet: 'market', akun: 'profil'}; let kiniTab = null, titikNav = null;
 const penanda = () => semua('.nav', (nv) => { const b = nv.querySelector('[aria-current="page"]'); nv.querySelectorAll('.ind').forEach((i) => { i.style.opacity = b && b.offsetWidth ? 1 : 0; if (!b) return; i.style.left = `${b.offsetLeft}px`; i.style.top = `${b.offsetTop}px`; i.style.width = `${b.offsetWidth}px`; i.style.height = `${b.offsetHeight}px`; }); });
 const GULIR = {};

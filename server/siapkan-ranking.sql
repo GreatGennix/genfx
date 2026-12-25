@@ -57,7 +57,28 @@ begin
   if to_regclass('public.milik') is null then return null; end if;
   return case when gx.punya_barang(aku, v, macam) then v end;
 end $$;
-revoke all on function gx.hias(uuid, jsonb, text, text) from public;
+-- kulit hewan dari market berkode x-h-nama_hewan, dan bisa juga dipakai sebagai foto (s-x-h-nama_hewan)
+create or replace function gx.kulit(aku uuid, s jsonb, k text) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare v text := gx.kode(s, k, '^[A-Za-z0-9_-]{1,30}$');
+begin
+  if v is null or v !~ '^(s-)?x-' then return v; end if;
+  if to_regclass('public.milik') is null then return null; end if;
+  return case when gx.punya_barang(aku, split_part(regexp_replace(v, '^s-', ''), '_', 1), 'sk') then v end;
+end $$;
+-- Trading Room: tiap tempat hanya boleh berisi barang milik sendiri
+create or replace function gx.ruang(aku uuid, r jsonb) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare h jsonb := '{}'::jsonb; k text; v text;
+begin
+  if jsonb_typeof(r) is distinct from 'object' or to_regclass('public.milik') is null then return null; end if;
+  foreach k in array array['wd', 'wj', 'wl', 'wm', 'wy', 'wk', 'wn', 'wr', 'wa', 'wb'] loop
+    v := gx.kode(r, k, '^x-[a-z0-9-]{2,28}$');
+    if v is not null and gx.punya_barang(aku, v, case when k in ('wa', 'wb') then 'wh' else k end) then h := h || jsonb_build_object(k, v); end if;
+  end loop;
+  return h || jsonb_build_object('at', coalesce(gx.angka(r, 'at', 0, 7), 0)::integer);
+end $$;
+revoke all on function gx.hias(uuid, jsonb, text, text), gx.kulit(uuid, jsonb, text), gx.ruang(uuid, jsonb) from public;
 
 create or replace function public.kirim_skor(s jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -104,11 +125,11 @@ begin
     'e',  gx.angka(s, 'e', -5, 5),  'en', coalesce(gx.angka(s, 'en', 0, 100000), 0),
     'at', coalesce(gx.angka(s, 'at', 0, 100000), 0), 'kk', coalesce(gx.angka(s, 'kk', 0, 100), 0),
     'lv', coalesce(gx.angka(s, 'lv', 0, 30), 0), 'nu', coalesce(gx.angka(s, 'nu', 0, 100), 0),
-    'a',  coalesce(nullif(gx.kode(s, 'a', '^[A-Za-z0-9_-]{1,30}$'), 'foto'), 'robot'),   -- foto pemain tidak pernah masuk server
+    'a',  coalesce(nullif(gx.kulit(aku, s, 'a'), 'foto'), 'robot'),   -- foto pemain tidak pernah masuk server
     -- barang dari market diawali x- dan hanya ikut tampil kalau pemain benar-benar memilikinya menurut server
     'nk', coalesce(gx.hias(aku, s, 'nk', 'nk'), ''), 'bn', coalesce(gx.hias(aku, s, 'bn', 'bn'), ''), 'bk', coalesce(gx.hias(aku, s, 'bk', 'bk'), ''),
     'tp', gx.hias(aku, s, 'tp', 'tp'), 'km', gx.hias(aku, s, 'km', 'km'), 'ct', gx.hias(aku, s, 'ct', 'ct'), 'pn', coalesce(gx.kode(s, 'pn', '^[A-Za-z0-9_,-]{0,80}$'), ''),
-    'pc', coalesce(gx.kode(s, 'pc', '^[0-4]{14}$'), ''), 'sk', gx.kode(s, 'sk', '^[A-Za-z0-9_-]{1,30}$'), 'h', gx.kode(s, 'h', '^[A-Za-z0-9_-]{1,30}$'));
+    'pc', coalesce(gx.kode(s, 'pc', '^[0-4]{14}$'), ''), 'sk', gx.kulit(aku, s, 'sk'), 'rm', gx.ruang(aku, s -> 'rm'), 'h', gx.kode(s, 'h', '^[A-Za-z0-9_-]{1,30}$'));
 
   insert into public.peringkat as p (id, isi) values (aku, b)
   on conflict (id) do update set isi = excluded.isi, diubah = now();

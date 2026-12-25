@@ -32,7 +32,7 @@ Tabel `ukuran` berisi jumlah per hari, tanpa nama dan tanpa nomor pemain. Pemain
 
 ## Red Diamond dan ajak teman
 
-Tabelnya `harga`, `dompet`, dan `catatan_diamond`, dibuat oleh `server/diamond.sql`. Pembayaran belum dipasang, jadi diamond hanya bisa ditambah pemilik.
+Tabelnya `harga`, `dompet`, dan `catatan_diamond`, dibuat oleh `server/diamond.sql`. Pembayaran belum dipasang. Pemain mendapat diamond dari hadiah usaha (lihat bagian Hadiah), dan pemilik bisa menambahnya sendiri.
 
 - **Mengisi diamond pemain:** minta kode pemainnya (ada di tab Dompet), lalu di SQL Editor jalankan `select gx.isi_diamond('KODEPEMAIN', 1000, 'top up 25 Des');`. Angka minus mengurangi.
 - **Mengubah harga:** Table Editor > `harga`. `aktif = false` berarti berhenti dijual.
@@ -43,8 +43,10 @@ Tabelnya `harga`, `dompet`, dan `catatan_diamond`, dibuat oleh `server/diamond.s
 Toko barang tampilan dan latihan. Dibuat oleh `server/market.sql`, jalankan sesudah `siapkan-ranking.sql` dan `diamond.sql`. Browser hanya meminta; harga, saldo, dan kepemilikan diperiksa server.
 
 - **Mengubah harga, nama, atau berhenti menjual:** Table Editor > `barang`. Kolom `harga`, `mata` (`koin` atau `diamond`), `nama`, `aktif` (`false` berarti berhenti dijual, yang sudah punya tetap punya), dan `selesai` untuk barang terbatas. Pemain melihatnya saat membuka Market lagi. Setiap perubahan tercatat di `catatan_admin`.
-- **Barang baru:** gambarnya dibuat dulu di `barang.js` atau `teman.js`, lalu tambah barisnya di tabel `barang` dengan `id` yang sama.
+- **Syarat batu:** kolom `syarat` berisi nomor batu rank paling rendah untuk membeli, 1 sampai 15. Sekarang Legendary mulai 8 (Topaz) dan Mythic mulai 12 (Emerald).
+- **Barang baru:** gambarnya dibuat dulu di `barang.js`, `teman.js`, `skin.js`, atau `ruang.js`, lalu tambah barisnya di tabel `barang` dengan `id` yang sama.
 - **Batas GenCoin per hari dan per hadiah:** tabel `atur_ekonomi`.
+- **Tiket Raffle gratis per hari:** baris `tiket_harian` di `atur_ekonomi`. Isi 2, 3, atau 0 untuk mematikannya.
 - **Memberi barang atau GenCoin:** `select gx.beri_barang('KODEPEMAIN', 'x-c-bull');` dan `select gx.beri_koin('KODEPEMAIN', 100, 'ganti rugi');`
 - **Melihat ekonominya:** `select * from ekonomi_ringkas;` dan `select * from barang_laris;`
 - `katalog.json` hanya cadangan untuk melihat-lihat saat server tidak terjangkau. Tidak bisa dipakai membeli.
@@ -62,6 +64,14 @@ Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung k
 - GitHub Pages tidak untuk situs yang menjual sesuatu. Pindahkan ke hosting lain sebelum top up Red Diamond dibuka.
 - GEN menjawab dari hitungan data, belum memakai AI.
 
+## Hadiah dan hari aktif
+
+Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi semua hadiah Red Diamond dan barang dari Bull Run Pass, tiap 7 hari aktif, dan tiap batu rank. Tabel `klaim` mencatat siapa yang sudah mengambil, satu kali per hadiah.
+
+- **Menghentikan hadiah tester 150 Red Diamond:** Table Editor > `hadiah`, baris `tester`, ubah `aktif` jadi `false`.
+- **Mengubah jumlah atau syarat:** kolom `jumlah` dan `syarat_n` di tabel yang sama.
+- Hari aktif dihitung dengan jam server. XP dan Season Level masih dihitung di HP pemain, lalu kenaikannya dibatasi server.
+
 ## Isi folder
 
 | Folder atau file | Gunanya |
@@ -69,7 +79,7 @@ Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung k
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin Market Roulette dan 37 interaksi penting, termasuk Show Off dan Market. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin Market Roulette dan 51 pemeriksaan interaksi, termasuk Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

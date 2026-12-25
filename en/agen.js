@@ -164,7 +164,7 @@ ${L.map((x, i) => `${i + 1}. ${x.judul}. ${x.alasan}`).join('\n')}`;
 }
 const GALAT = {not_granted: 'Claude is not allowed on this page yet, so I answer from the dashboard data only.', sampling_disabled: 'Claude is not available on this account, so I answer from the dashboard data only.', rate_limited: 'Your Claude quota is full right now. For a while I answer from the dashboard data only.', session_expired: 'Your Claude session has ended. Sign in again, then try once more.', refused: 'I cannot answer that one. Try asking in another way.', upstream_error: 'The connection dropped. Try sending it again.'};
 const modeDraw = () => dash.draw('mode');
-dash.draw('mode', (e) => { const sisa = GX.termuat ? Math.max(0, gratisTanya() - DOM().harian.tanya) : GRATIS_TANYA; e.textContent = sibuk ? 'Thinking' : sampel ? (sisa ? `${sisa} free questions today` : `${BIAYA.tanya} GenCoin per question`) : sampel === null ? 'Connecting' : 'Answering from GenFX data'; e.dataset.tone = sampel ? 'go' : 'hold'; });
+dash.draw('mode', (e) => { const sisa = GX.termuat ? Math.max(0, gratisTanya() - DOM().harian.tanya) : GRATIS_TANYA; e.textContent = sibuk ? 'Thinking' : sampel ? (sisa ? `${sisa} free questions today` : `${BIAYA.tanya} GenCoin per question`) : sampel === null ? 'Connecting' : 'From GenFX data'; e.dataset.tone = sampel ? 'go' : 'hold'; });
 const simpanObrolan = () => GX.simpan('obrolan', {pesan: GX.obrolan.slice(-30)});
 // bacakan jawaban per paragraf selagi ditulis
 let dibaca = 0, bolehBaca = false;
