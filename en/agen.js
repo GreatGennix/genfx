@@ -9,6 +9,10 @@ const GAME = {
   match: {nama: 'Candle Match', guna: 'Practice recognizing candle shapes.', satuan: 'points'},
   pong: {nama: 'Support & Resistance Pong', guna: 'Practice with ranges and breakouts.', satuan: 'points'},
   maze: {nama: 'Liquidity Maze', guna: 'Practice reading the map first, then moving.', satuan: 'points'},
+  riskroket: {nama: 'Risk Rocket', guna: 'Practice weighing risk against reward.', satuan: 'points'},
+  escape: {nama: 'Stop Loss Escape', guna: 'Practice getting out before a loss grows.', satuan: 'points'},
+  rush: {nama: 'Session Rush', guna: 'Get to know the Tokyo, London, and New York sessions.', satuan: 'points'},
+  defend: {nama: 'Portfolio Defender', guna: 'Practice spreading risk across several assets.', satuan: 'points'},
   mesin: {nama: 'Risk Guard', guna: 'Practice judging lot size before entry.', satuan: 'correct'},
   roket: {nama: 'Rocket Discipline', guna: 'Practice dodging FOMO, revenge, and overlot.', satuan: 'points'},
   level: {nama: 'Level Hunt', guna: 'Practice finding gold\'s support and resistance.', satuan: 'points'},
@@ -95,7 +99,7 @@ Limits you must not break:
 
 Buttons: at the end of an answer you may add at most 2 truly useful buttons, each on its own line in exactly one of these forms:
 [[ke:pasar|Button text]] (other targets: chart, risiko, mental, berita, catatan for the trading journal, jurnal for the simulation, akademi, hafalan, arcade, peringkat, musim for Bull Run Pass and Raffle, profil for stats and medals, album, hewan, dompet)
-[[game:mesin|Button text]] (other games: arena, breaker, stack, match, pong, maze, roket, level, tebak, kuis, detektif)
+[[game:mesin|Button text]] (other games: arena, breaker, stack, match, pong, maze, riskroket, escape, rush, defend, roket, level, tebak, kuis, detektif)
 [[kelas:rsi|Button text]] (other animated classes: ema, macd, bb, atr, adx, stoch, fib, vwap, ichi)
 [[istilah:Spread|Button text]] (one term from the glossary)
 [[risiko:modal=1000000,kontrak=1,sl=12|Button text]] (kontrak: 100 standard, 10 mini, 1 micro; sl in dollars)
@@ -182,7 +186,8 @@ The next messages are the conversation with the user.`}, ...riwayat, {role: 'use
   if (jawaban) { SFX.main('terima'); if (!dibaca || !kode) bacakan(jawaban, true); isiGelembung(li, jawaban); GX.obrolan.push({d: 'gen', t: jawaban}); } else li.remove();
   sibuk = null; tombolKirim(); modeDraw(); gulung(); simpanObrolan(); suasana(VOKAL.bicara ? 'bicara' : 'senang'); setTimeout(() => { if (!VOKAL.bicara) suasanaDasar(); }, 2200); if (biaya && !berhasil) kembalikan(biaya, 'Ask anything'); return berhasil;
 }
-const suasanaDasar = () => { if (sibuk) return; if (VOKAL.bicara) { suasana('bicara'); return; } const s = gerbang(); suasana(!s ? 'mikir' : s.kunci ? 'kunci' : s.nada === 'stop' ? 'waspada' : 'santai'); };
+const suasanaDasar = () => { if (sibuk) return; if (VOKAL.bicara) { suasana('bicara'); return; } const s = gerbang(); suasana(!s ? 'mikir' : s.kunci ? 'kunci' : s.nada === 'stop' && document.body.dataset.bagian !== 'beranda' ? 'waspada' : 'santai'); };
+document.addEventListener('gx-bagian', () => suasanaDasar());
 const tombolKirim = () => semua('#kirim button', (b) => { b.setAttribute('aria-label', sibuk ? 'Stop the answer' : 'Send'); b.classList.toggle('henti', !!sibuk); });
 semua('#kirim', (f) => { const i = $('#tanya');
   f.addEventListener('submit', (ev) => { ev.preventDefault(); if (sibuk) { sibuk.abort(); return; } const q = i.value; i.value = ''; i.style.height = ''; tanya(q); });

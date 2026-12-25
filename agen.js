@@ -9,6 +9,10 @@ const GAME = {
   match: {nama: 'Candle Match', guna: 'Latihan mengenali bentuk candle.', satuan: 'poin'},
   pong: {nama: 'Support & Resistance Pong', guna: 'Latihan mengenal range dan breakout.', satuan: 'poin'},
   maze: {nama: 'Liquidity Maze', guna: 'Latihan membaca peta dulu, baru melangkah.', satuan: 'poin'},
+  riskroket: {nama: 'Risk Rocket', guna: 'Latihan menimbang risiko dan hasil.', satuan: 'poin'},
+  escape: {nama: 'Stop Loss Escape', guna: 'Latihan keluar sebelum rugi membesar.', satuan: 'poin'},
+  rush: {nama: 'Session Rush', guna: 'Latihan mengenal sesi Tokyo, London, dan New York.', satuan: 'poin'},
+  defend: {nama: 'Portfolio Defender', guna: 'Latihan membagi risiko ke beberapa aset.', satuan: 'poin'},
   mesin: {nama: 'Penjaga Risiko', guna: 'Latihan menilai ukuran lot sebelum entry.', satuan: 'benar'},
   roket: {nama: 'Rocket Discipline', guna: 'Latihan menghindari FOMO, revenge, dan overlot.', satuan: 'poin'},
   level: {nama: 'Berburu Level', guna: 'Latihan menemukan support dan resistance emas.', satuan: 'poin'},
@@ -95,7 +99,7 @@ Batas yang tidak boleh dilanggar:
 
 Tombol: di akhir jawaban kamu boleh menambah paling banyak 2 tombol yang benar-benar berguna, masing-masing di baris sendiri dengan bentuk persis salah satu ini:
 [[ke:pasar|Teks tombol]] (tujuan lain: chart, risiko, mental, berita, catatan untuk jurnal trading, jurnal untuk simulasi, akademi, hafalan, arcade, peringkat, musim untuk Bull Run Pass dan Raffle, profil untuk stat dan medali, album, hewan, dompet)
-[[game:mesin|Teks tombol]] (game lain: arena, breaker, stack, match, pong, maze, roket, level, tebak, kuis, detektif)
+[[game:mesin|Teks tombol]] (game lain: arena, breaker, stack, match, pong, maze, riskroket, escape, rush, defend, roket, level, tebak, kuis, detektif)
 [[kelas:rsi|Teks tombol]] (kelas animasi lain: ema, macd, bb, atr, adx, stoch, fib, vwap, ichi)
 [[istilah:Spread|Teks tombol]] (satu istilah dari glosarium)
 [[risiko:modal=1000000,kontrak=1,sl=12|Teks tombol]] (kontrak: 100 standar, 10 mini, 1 mikro; sl dalam dolar)
@@ -164,7 +168,8 @@ async function tanya(q, {layanan = null} = {}) {
   if (jawaban) { SFX.main('terima'); if (!dibaca || !kode) bacakan(jawaban, true); isiGelembung(li, jawaban); GX.obrolan.push({d: 'gen', t: jawaban}); } else li.remove();
   sibuk = null; tombolKirim(); modeDraw(); gulung(); simpanObrolan(); suasana(VOKAL.bicara ? 'bicara' : 'senang'); setTimeout(() => { if (!VOKAL.bicara) suasanaDasar(); }, 2200); if (biaya && !berhasil) kembalikan(biaya, 'Tanya bebas'); return berhasil;
 }
-const suasanaDasar = () => { if (sibuk) return; if (VOKAL.bicara) { suasana('bicara'); return; } const s = gerbang(); suasana(!s ? 'mikir' : s.kunci ? 'kunci' : s.nada === 'stop' ? 'waspada' : 'santai'); };
+const suasanaDasar = () => { if (sibuk) return; if (VOKAL.bicara) { suasana('bicara'); return; } const s = gerbang(); suasana(!s ? 'mikir' : s.kunci ? 'kunci' : s.nada === 'stop' && document.body.dataset.bagian !== 'beranda' ? 'waspada' : 'santai'); };
+document.addEventListener('gx-bagian', () => suasanaDasar());
 const tombolKirim = () => semua('#kirim button', (b) => { b.setAttribute('aria-label', sibuk ? 'Hentikan jawaban' : 'Kirim'); b.classList.toggle('henti', !!sibuk); });
 semua('#kirim', (f) => { const i = $('#tanya');
   f.addEventListener('submit', (ev) => { ev.preventDefault(); if (sibuk) { sibuk.abort(); return; } const q = i.value; i.value = ''; i.style.height = ''; tanya(q); });
