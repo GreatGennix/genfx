@@ -69,7 +69,7 @@ Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung k
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin Market Roulette dan 36 interaksi penting, termasuk Show Off dan Market. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin Market Roulette dan 37 interaksi penting, termasuk Show Off dan Market. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

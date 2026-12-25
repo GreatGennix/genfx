@@ -101,6 +101,7 @@ with sync_playwright() as pw:
     # 8. Show Off dan GenFX Market
     p = buka(); W(p, 600); J(p, "buka_tab('profil')"); W(p, 700); J(p, "pamer()"); W(p, 1800)
     ada = "(() => { const c = document.querySelector('dialog[open] canvas'); if (!c) return [0, 0]; const r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; const s = new Set(); for (let i = 0; i < d.length; i += 4 * 997) { if (d[i + 3] > 200) n++; s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); } return [Math.round(r.height), s.size]; })()"
+    k = J(p, "[...document.querySelectorAll('dialog[open] .so-c')].map((x) => x.textContent).join()"); cek('pilihan yang belum ada isinya tidak ditawarkan', 'Companion' not in k and 'Posisi' not in k and 'Nama' in k, k)
     v = J(p, ada); cek('kartu Show Off terlihat dan berisi gambar', v[0] > 200 and v[1] > 30, v)
     J(p, "document.querySelectorAll('.so-t button')[2].click()"); W(p, 300); u0 = J(p, "(() => { const c = document.querySelector('dialog[open] canvas'); return c.height / c.width; })()"); J(p, "document.querySelectorAll('dialog[open] .so-c')[2].click()"); W(p, 900)
     u1 = J(p, "(() => { const c = document.querySelector('dialog[open] canvas'); return c.height / c.width; })()"); cek('ukuran kartu bisa diganti', u0 != u1, [u0, u1])
