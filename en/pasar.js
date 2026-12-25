@@ -159,7 +159,7 @@ function buka_tab(k, tautan = true, pulih = false) {
 semua('.nav', (nv) => new ResizeObserver(penanda).observe(nv));
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-tab-ke]'); if (b) buka_tab(b.dataset.tabKe); });
 document.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-induk], .subnav [data-tab]'); if (!b) return; const k = b.dataset.tab || subAkhir[b.dataset.induk] || b.dataset.induk; if (k === kiniTab) { window.scrollTo({top: 0, behavior: tenang ? 'auto' : 'smooth'}); LATAR.dorong(.45); return; } titikNav = [ev.clientX, ev.clientY]; buka_tab(k, true, true); });
-const dariTautan = () => { const k = location.hash.slice(1); if (TAB.includes(k)) buka_tab(k, false); };
+const dariTautan = () => { if (typeof KEMBALI !== 'undefined' && KEMBALI.abai()) return; const k = location.hash.slice(1); if (TAB.includes(k)) buka_tab(k, false); };
 window.addEventListener('hashchange', dariTautan);
 let sebelumCetak = null;
 window.addEventListener('beforeprint', () => { if (sebelumCetak) return; sebelumCetak = TAB.find((k) => { const v = document.getElementById(k); return v && !v.hidden; }) || 'agen'; semua('.view', (v) => { v.hidden = false; }); });

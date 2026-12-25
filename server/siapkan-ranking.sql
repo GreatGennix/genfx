@@ -55,7 +55,8 @@ declare
   lama  public.peringkat;
   nama  text;
   menit numeric;
-  minggu integer := floor((floor((extract(epoch from now()) + 25200) / 86400) + 3) / 7);
+  hari   integer := floor((extract(epoch from now()) + 25200) / 86400);   -- hari menurut WIB
+  minggu integer := floor((hari + 3) / 7.0);
   x numeric; ax numeric; b jsonb;
 begin
   if aku is null then raise exception 'belum masuk' using errcode = '28000'; end if;
@@ -83,6 +84,10 @@ begin
     'xu', least(x, coalesce(gx.angka(s, 'xu', 0, 500000), 0)),
     'w',  least(minggu, coalesce(gx.angka(s, 'w', 0, 100000), 0)), 'xw', least(x, coalesce(gx.angka(s, 'xw', 0, 500000), 0)),
     'bl', coalesce(gx.angka(s, 'bl', 0, 1000000), 0),              'xb', least(x, coalesce(gx.angka(s, 'xb', 0, 500000), 0)),
+    'hr', least(hari, coalesce(gx.angka(s, 'hr', 0, 1000000), 0)), 'xh', least(x, coalesce(gx.angka(s, 'xh', 0, 500000), 0)),
+    -- bagian profil yang hanya dikirim kalau pemain mengizinkan: game yang paling sering dimainkan, XP per minggu, dan lencana bulanan
+    'gb', gx.kode(s, 'gb', '^[a-z]{2,10}:[0-9]{1,7}:[0-9]{1,6}(,[a-z]{2,10}:[0-9]{1,7}:[0-9]{1,6}){0,3}$'),
+    'rh', gx.kode(s, 'rh', '^[0-9]{1,6}(,[0-9]{1,6}){0,7}$'), 'lb', gx.kode(s, 'lb', '^[0-4]{1,12}$'),
     'b',  coalesce(gx.angka(s, 'b', 0, 5000), 0), 'm', coalesce(gx.angka(s, 'm', 0, 200), 0), 's', coalesce(gx.angka(s, 's', 0, 5000), 0),
     'd',  gx.angka(s, 'd', 0, 100), 'dn', coalesce(gx.angka(s, 'dn', 0, 100000), 0),
     'e',  gx.angka(s, 'e', -5, 5),  'en', coalesce(gx.angka(s, 'en', 0, 100000), 0),

@@ -1,0 +1,103 @@
+"""Uji interaksi penting GenFX di layar HP. Server sungguhan tidak disentuh: semua permintaan keluar diblokir.
+Jalankan: pip install playwright && playwright install chromium && python uji/interaksi.py"""
+import functools, http.server, os, sys, threading
+from playwright.sync_api import sync_playwright
+
+AKAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+
+class Diam(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Diam, directory=AKAR))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+ALAMAT = f'http://127.0.0.1:{srv.server_port}/index.html'
+hasil = []
+
+
+def cek(nama, ok, ket=''):
+    hasil.append(bool(ok))
+    print('OK   ' if ok else 'GAGAL', nama, '' if ok else ket)
+
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(args=['--no-sandbox'])
+
+    def buka(baru=False, xp=300, bahasa='id'):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, locale='id-ID', timezone_id='Asia/Jakarta')
+        c.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') else r.abort())
+        p = c.new_page()
+        p.galat = []
+        p.on('pageerror', lambda e: p.galat.append(str(e)[:200]))
+        p.goto(ALAMAT + ('?lang=en' if bahasa == 'en' else ''))
+        p.wait_for_function("typeof GX !== 'undefined' && GX.termuat", timeout=20000)
+        p.wait_for_timeout(500)
+        if not baru:
+            p.evaluate("""(x) => { Object.assign(PROFIL(), {onboard: Date.now(), mulai: 0}); document.querySelector('.sambut')?.remove(); document.querySelector('.gx-in').inert = false;
+                GX.arcade.xp = x; GX.arcade.main = {kuis: 1}; GX.simpan('arcade', GX.arcade); simpanProfil(); }""", xp)
+        return p
+
+    J, W = (lambda p, s: p.evaluate(s)), (lambda p, ms: p.wait_for_timeout(ms))
+    kembali = lambda p: (p.evaluate('history.back()'), p.wait_for_timeout(750))
+    judul = lambda p: J(p, "(document.querySelector('dialog[open] h2') || {}).textContent || ''")
+
+    # 1. tombol Back
+    p = buka()
+    p.click('.bawah [data-induk="pasar"]'); W(p, 700); p.click('.subnav [data-tab="risiko"]'); W(p, 600); p.click('.bawah [data-induk="belajar"]'); W(p, 700)
+    jejak = []
+    for _ in range(3):
+        kembali(p); jejak.append(J(p, 'kiniTab'))
+    cek('Back kembali ke halaman sebelumnya', jejak == ['risiko', 'pasar', 'beranda'], jejak)
+    kembali(p); cek('Back di Beranda bertanya dulu', 'Keluar' in judul(p), judul(p))
+    p.click('dialog[open] .pill:not(.alt)'); W(p, 500); cek('memilih tetap di sini tidak menutup aplikasi', J(p, 'kiniTab') == 'beranda')
+    J(p, "jalankan({game: 'stack'})"); W(p, 900); p.click('.gk-s .pill.emas'); W(p, 2600); kembali(p)
+    cek('Back saat bermain menjeda game', J(p, "!!document.querySelector('.gk-jd')")); kembali(p); W(p, 1800)
+    cek('Back sekali lagi melanjutkan game', J(p, "!document.querySelector('.gk-jd') && !!document.querySelector('.gk-l')"))
+    J(p, 'keLobi()'); J(p, "jalankan({game: 'kuis'})"); W(p, 1200); kembali(p); cek('Back di kuis bertanya sebelum skor hilang', 'Kuis' in judul(p), judul(p))
+    cek('tidak ada galat', not p.galat, p.galat); p.context.close()
+
+    # 2. sambutan: dua ketukan sampai pelajaran pertama
+    p = buka(baru=True); p.click('.sb-o >> nth=0'); W(p, 500); p.click('.sb-o.utama'); W(p, 2000)
+    cek('dua ketukan sampai pelajaran pertama', J(p, '!!ruang')); cek('GenCoin pertama masuk', J(p, 'DOM().saldo') == 20, J(p, 'DOM().saldo'))
+    J(p, 'tutupRuang()'); W(p, 600); cek('Beranda pemula ringkas', J(p, "document.body.classList.contains('pemula')")); p.context.close()
+
+    # 3. Market Roulette: pemain baru, bantuan, dan duel yang tersimpan
+    p = buka(); J(p, "jalankan({game: 'rolet'})"); W(p, 1500); cek('pemain baru melihat satu mode', J(p, "document.querySelectorAll('.mr-menu .mr-md').length") == 1)
+    p.click('.mr-md.utama'); p.wait_for_selector('.mr-aku', timeout=12000); W(p, 300)
+    cek('petunjuk GEN tampil', J(p, "!document.querySelector('.mr-sa').hidden")); p.click('.mr-a.sc'); W(p, 1800); cek('SCAN menampilkan isi peluru', J(p, "!document.querySelector('.mr-im').hidden"))
+    p.click('.mr-a.bn'); W(p, 400); p.click('.mr-db >> nth=0'); W(p, 300); cek('bantuan memperlihatkan akibatnya', J(p, "document.querySelectorAll('.mr-ub b').length") == 2)
+    kembali(p); cek('Back menutup laci, bukan duel', J(p, "document.querySelector('.mr-dr').hidden && !document.querySelector('.gk-jd')"))
+    J(p, 'keLobi()'); J(p, "jalankan({game: 'rolet'})"); W(p, 1500); cek('duel tersimpan bisa dilanjutkan', 'Lanjutkan' in J(p, "document.querySelector('.mr-md.utama').textContent"))
+    p.click('.mr-md.utama'); W(p, 900); cek('lanjut di giliran pemain', J(p, "!!document.querySelector('.mr-aku')")); cek('tidak ada galat', not p.galat, p.galat); p.context.close()
+
+    # 4. hadiah: sekali ambil, dan yang lupa diambil masuk sendiri
+    p = buka(); J(p, "for (let i = 0; i < 30; i++) ['modul', 'kartu', 'kelas', 'game', 'mental', 'jurnal'].forEach((k) => majuMisi(k, 1, 'g' + i % 5)); pilihHd('minggu')"); W(p, 400)
+    s0 = J(p, 'DOM().saldo'); p.evaluate("document.querySelector('[data-hd=minggu] .pill.emas').click()"); W(p, 500); s1 = J(p, 'DOM().saldo'); p.evaluate("document.querySelector('[data-hd=minggu] li button').click()"); W(p, 300)
+    cek('tantangan dibayar tepat sekali', s1 - s0 == 30 and J(p, 'DOM().saldo') == s1, [s0, s1])
+    cek('hadiah minggu lalu masuk sendiri', p.evaluate("(() => { const M = MGU(); M.w -= 1; M.ambil = []; const a = DOM().saldo; MGU(); return DOM().saldo > a && MGU().w === pekanKe(); })()"))
+    cek('misi tidak bisa dibayar dua kali', p.evaluate("(() => { const m = misiHari().find((x) => x.beres && !x.diambil); if (!m) return false; ambilMisi(m.k); const a = DOM().saldo; ambilMisi(m.k); return DOM().saldo === a; })()")); p.context.close()
+
+    # 5. mentor memakai bukti, bukan hanya hewannya
+    p = buka(); J(p, "PROFIL().hewan = {id: 'cheetah', dua: 'owl', t: 1}; simpanProfil()"); cek('tanpa catatan, mentor tidak menilai', J(p, 'mentor().dasar') == 'profil')
+    J(p, "(() => { const t = Math.round(Date.now() / 1000); for (let i = 0; i < 8; i++) ST().e.tenang.push([t, i < 6 ? 0 : 1, 'arena']); })()"); t = J(p, 'mentor().t'); cek('dengan catatan, angkanya disebut', '6' in t and '8' in t, t); p.context.close()
+
+    # 6. privasi profil dan setelan
+    p = buka(); J(p, "PROFIL().ikut = true; delete PROFIL().pub; simpanProfil()"); cek('peserta lama: bagian baru tertutup', J(p, "!('gb' in ringkasPublik()) && !('rh' in ringkasPublik())"))
+    J(p, 'setPub({game: true})'); cek('hanya yang diizinkan yang ikut', J(p, "('gb' in ringkasPublik()) && !('rh' in ringkasPublik())"))
+    J(p, "buka_tab('profil')"); W(p, 1000); a = J(p, "document.querySelector('.setelan [data-sunyi]').getAttribute('aria-pressed')"); J(p, "document.querySelector('.setelan [data-sunyi]').closest('li').querySelector('small').click()"); W(p, 200)
+    cek('toggle bisa diketuk lewat barisnya', a != J(p, "document.querySelector('.setelan [data-sunyi]').getAttribute('aria-pressed')")); p.context.close()
+
+    # 7. semua game terbuka dan tertutup, dalam dua bahasa
+    for bhs in ('id', 'en'):
+        p = buka(bahasa=bhs); rusak = []
+        for g in J(p, 'Object.keys(GAME)'):
+            J(p, f"keLobi(); buka_tab('arcade'); mulaiGame('{g}')"); W(p, 350)
+            if not J(p, "!!document.querySelector('.gk-l, .rk-l') || document.querySelector('#isi-game').childElementCount > 0"): rusak.append(g)
+            J(p, 'keLobi()')
+        cek(f'18 game terbuka dan tertutup ({bhs})', not rusak and not p.galat, [rusak, p.galat]); p.context.close()
+    b.close()
+
+print(f'{sum(hasil)} dari {len(hasil)} lolos')
+sys.exit(0 if all(hasil) else 1)

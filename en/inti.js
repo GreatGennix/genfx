@@ -26,7 +26,7 @@ const dash = (() => {
     data, draw, segar, gambarDi: semuaGambar,
     calc: (id, c) => { turunan[id] = c; }, onData: (f) => { dengar.push(f); },
     params: () => ({...p}), setParams: (x) => { p = {...p, ...x}; try { localStorage.setItem('gx-setelan', JSON.stringify(p)); } catch {} segar(); },
-    isi: (id, status, d) => { sumber[id] = {status, data: terjemahData(id, d)}; segar(); }, setLink: (k) => { try { history.replaceState(null, '', `#${k}`); } catch { location.hash = k; } }
+    isi: (id, status, d) => { sumber[id] = {status, data: terjemahData(id, d)}; segar(); }, setLink: (k) => { try { history.replaceState(history.state, '', `#${k}`); } catch { location.hash = k; } }
   };
 })();
 

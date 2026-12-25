@@ -9,7 +9,7 @@ const isiPanggung = () => $('#isi-game');
 function mulaiGame(nama) {
   hentikanGame(); if (!GAME[nama]) return;
   semua('#lobi', (e) => { e.hidden = true; }); semua('#panggung', (e) => { e.hidden = false; e.dataset.game = nama; }); semua('#nama-game', (e) => { e.textContent = GAME[nama].nama; });
-  document.body.classList.add('main'); tutupLaci(); papan([]); aktif = {nama, henti: () => {}}; ({arena: gameArena, breaker: gameBreaker, stack: gameStack, match: gameMatch, pong: gamePong, maze: gameMaze, riskroket: gameRiskRocket, escape: gameEscape, rush: gameRush, defend: gameDefend, tambang: gameTambang, rolet: gameRoulette, mesin: gameMesin, roket: gameRoket, level: gameLevel, tebak: gameTebak, kuis: gameKuis, detektif: gameDetektif})[nama](); $('#panggung').scrollIntoView({block: 'start', behavior: tenang ? 'auto' : 'smooth'});
+  document.body.classList.add('main'); hitungU(`main_${nama}`); tutupLaci(); papan([]); aktif = {nama, henti: () => {}}; ({arena: gameArena, breaker: gameBreaker, stack: gameStack, match: gameMatch, pong: gamePong, maze: gameMaze, riskroket: gameRiskRocket, escape: gameEscape, rush: gameRush, defend: gameDefend, tambang: gameTambang, rolet: gameRoulette, mesin: gameMesin, roket: gameRoket, level: gameLevel, tebak: gameTebak, kuis: gameKuis, detektif: gameDetektif})[nama](); $('#panggung').scrollIntoView({block: 'start', behavior: tenang ? 'auto' : 'smooth'});
 }
 function hentikanGame() { if (aktif) { aktif.henti(); aktif = null; } }
 function keLobi() { hentikanGame(); document.body.classList.remove('main'); isiPanggung().replaceChildren(); semua('#panggung', (e) => { e.hidden = true; }); semua('#lobi', (e) => { e.hidden = false; dash.gambarDi(e); }); }
@@ -32,7 +32,7 @@ function selesai({skor, nilai, xp, judul, pesan, rinci = []}) {
   const dl = el('dl', null, 'led'); rinci.concat([['Score', skor], ['Your record', rekor ? skor : lama], ['XP earned', `+${xp}`], ['GenCoin earned', koin ? `+${koin}` : 'Not yet, go for the next medal']]).forEach(([x, y]) => { const d = el('div'); d.append(el('dt', x), el('dd', String(y))); dl.append(d); });
   const b = el('div', null, 'btns'), u = el('button', 'Play again', 'pill'), t = el('button', 'Discuss with GEN', 'pill alt'), l = el('button', 'Other games', 'pill alt'); [u, t, l].forEach((x) => { x.type = 'button'; }); u.addEventListener('click', () => mulaiGame(n)); l.addEventListener('click', keLobi);
   t.addEventListener('click', () => { buka_tab('agen'); tanya(`I just played ${GAME[n].nama}. ${rinci.map(([x, y]) => `${x}: ${y}`).join(', ')}, score ${skor}. What should I improve?`); });
-  b.append(u, t, l); const w = el('div'); w.append(el('h3', judul), el('p', pesan), dl, b); k.append(p, w); isiPanggung().replaceChildren(k); papan([]); (nilai >= .5 ? nadaBenar : nadaSalah)(); u.focus({preventScroll: true});
+  b.append(u, t, l); const w = el('div'); { const mg = mentorGame(n, nilai); w.append(el('h3', judul), el('p', pesan), ...(mg ? [barisMentor(mg)] : []), dl, b); } k.append(p, w); isiPanggung().replaceChildren(k); papan([]); (nilai >= .5 ? nadaBenar : nadaSalah)(); u.focus({preventScroll: true});
 }
 
 // 4. Berburu Level: tancapkan pin di level yang paling sering memantul

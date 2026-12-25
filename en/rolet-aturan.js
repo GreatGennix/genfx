@@ -3,9 +3,9 @@ const RO = {
   hp: 100, giliranRonde: 5, tangan: 3, tamengKedua: true, tanganMaks: 4, bantuan: 1, pulihMaks: 80, sekaliMaks: 60, bolehTumpuk: false, jaga: .2, panasMulai: 5, panas: .25,
   // tiga senjata energi: tidak ada yang selalu paling kuat, bedanya di cara memakainya
   senjata: {
-    volt: {n: 'Volt Shotgun', p: 'High Impact', t: 'An electric punch. It gets fiercer when the enemy is low on HP.', isi: 4, kuat: 25, tembus: 0, jeda: 0, kedua: 1, habisi: {batas: 40, tambah: 8}, jurus: 'Finisher: +8 damage when the enemy has 40 HP or less. Double Ammo hits hardest here.'},
-    revolver: {n: 'Market Revolver', p: 'Balanced', t: 'The most rounds, and it can peek at the market.', isi: 6, kuat: 20, tembus: 0, jeda: 0, kedua: .7, scanGratis: true, terbaca: 1, jurus: 'Market Scan is free, and damage is +1 once the market is read.'},
-    laser: {n: 'XAU Laser', p: 'Precision', t: 'One big shot, then it has to recharge.', isi: 3, kuat: 35, tembus: .5, jeda: 1, kedua: .7, kunci: {tambah: 8, tembus: 1}, jurus: 'Pierces half of a shield. Target Lock: your next shot gets +8, pierces fully, and you brace too.'}
+    volt: {n: 'Volt Shotgun', s: 'Fierce late in a duel', p: 'High Impact', t: 'An electric punch. It gets fiercer when the enemy is low on HP.', isi: 4, kuat: 25, tembus: 0, jeda: 0, kedua: 1, habisi: {batas: 40, tambah: 8}, jurus: 'Finisher: +8 damage when the enemy has 40 HP or less. Double Ammo hits hardest here.'},
+    revolver: {n: 'Market Revolver', s: 'The easiest', p: 'Balanced', t: 'The most rounds, and it can peek at the market.', isi: 6, kuat: 20, tembus: 0, jeda: 0, kedua: .7, scanGratis: true, terbaca: 1, jurus: 'Market Scan is free, and damage is +1 once the market is read.'},
+    laser: {n: 'XAU Laser', s: 'Hurts, but slow', p: 'Precision', t: 'One big shot, then it has to recharge.', isi: 3, kuat: 35, tembus: .5, jeda: 1, kedua: .7, kunci: {tambah: 8, tembus: 1}, jurus: 'Pierces half of a shield. Target Lock: your next shot gets +8, pierces fully, and you brace too.'}
   },
   // enam peluru pasar
   peluru: {
@@ -20,13 +20,13 @@ const RO = {
     gejolak: {n: 'Volatile Market', t: 'Damage is hard to predict, and there are more blanks.', stok: {bull: 1, bear: 2, vola: 3, kosong: 4, emas: 1, crash: 1}}
   },
   item: {
-    da: {n: 'Double Ammo', t: 'Your next shot uses two rounds at once.', j: 1}, dd: {n: 'Double Damage', t: 'Your next shot deals double damage. If the round is blank, this item is wasted.', j: 1, kali: 2},
-    pulih: {n: 'Market Recovery', t: 'Restores 25 HP.', j: 1, hp: 25}, sabot: {n: 'Market Sabotage', t: 'On their next turn, the enemy can\'t use items, cards, or scan.', j: 1}
+    da: {n: 'Double Ammo', s: '2 rounds', g: 'a', t: 'Your next shot uses two rounds at once.', j: 1}, dd: {n: 'Double Damage', s: 'Damage ×2', g: 'a', t: 'Your next shot deals double damage. If the round is blank, this item is wasted.', j: 1, kali: 2},
+    pulih: {n: 'Market Recovery', s: '+25 HP', g: 'b', t: 'Restores 25 HP.', j: 1, hp: 25}, sabot: {n: 'Market Sabotage', s: 'Lock the enemy', g: 'c', t: 'On their next turn, the enemy can\'t use items, cards, or scan.', j: 1}
   },
   kartu: {
-    beku: {n: 'Time Freeze', t: 'Adds 20 seconds to think, and you may use two more boosts.', b: 2, detik: 20, tambah: 2}, skip: {n: 'Skip Turn', t: 'The enemy skips one turn.', b: 1, kebal: 2},
-    darurat: {n: 'Emergency Recovery', t: 'Restores 20 HP. Only works at 60 HP or less.', b: 2, hp: 20, batas: 60}, intip: {n: 'Market Insight', t: 'See the next round in your weapon.', b: 2},
-    tameng: {n: 'Volatility Shield', t: 'The next attack on you is cut in half.', b: 2, tahan: .5}, papar: {n: 'Double Exposure', t: 'Your damage is +60%, but the next attack on you is +40% too.', b: 2, kali: 1.6, risiko: .4}
+    beku: {n: 'Time Freeze', s: '+2 supports', g: 'c', t: 'Adds 20 seconds to think, and you may use two more boosts.', b: 2, detik: 20, tambah: 2}, skip: {n: 'Skip Turn', s: 'Skip the enemy', g: 'c', t: 'The enemy skips one turn.', b: 1, kebal: 2},
+    darurat: {n: 'Emergency Recovery', s: '+20 HP', g: 'b', t: 'Restores 20 HP. Only works at 60 HP or less.', b: 2, hp: 20, batas: 60}, intip: {n: 'Market Insight', s: 'Peek at 1 round', g: 'c', t: 'See the next round in your weapon.', b: 2},
+    tameng: {n: 'Volatility Shield', s: 'Block half', g: 'b', t: 'The next attack on you is cut in half.', b: 2, tahan: .5}, papar: {n: 'Double Exposure', s: 'Damage +60%', g: 'a', t: 'Your damage is +60%, but the next attack on you is +40% too.', b: 2, kali: 1.6, risiko: .4}
   },
   // tiga tingkat lawan. asal = seberapa sering ia bergerak tanpa berpikir, acau = seberapa meleset penilaiannya, hemat = seberapa sayang pada item, baca = membaca kebiasaan pemain
   tingkat: {

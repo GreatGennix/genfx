@@ -23,6 +23,13 @@ Untuk pindah ke project Supabase lain: jalankan `server/siapkan-ranking.sql` di 
 - **Menyembunyikan pemain:** Table Editor > `peringkat`, ubah kolom `sembunyi` menjadi `true`.
 - **Mengosongkan ranking sebelum rilis:** hapus semua baris di `peringkat`.
 
+## Angka pemakaian
+
+Tabel `ukuran` berisi jumlah per hari, tanpa nama dan tanpa nomor pemain. Pemain bisa mematikannya di Profil. Dibuat oleh `server/ukuran.sql`.
+
+- **Membacanya:** Supabase > SQL Editor, jalankan `select * from ukuran_ringkas;`. Isinya pemain baru, sesi, menit per sesi, persen yang menyelesaikan sambutan dan pelajaran pertama, persen game tamat, hadiah yang diambil, ranking yang dibuka, serta persen yang kembali besok dan hari ke-7.
+- **Rincian per game:** `select apa, sum(n) from ukuran where apa like 'main_%' or apa like 'tamat_%' group by 1 order by 1;`
+
 ## Red Diamond dan ajak teman
 
 Tabelnya `harga`, `dompet`, dan `catatan_diamond`, dibuat oleh `server/diamond.sql`. Pembayaran belum dipasang, jadi diamond hanya bisa ditambah pemilik.
@@ -51,6 +58,7 @@ Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung k
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
+| `uji/` | Uji otomatis: mesin Market Roulette dan 28 interaksi penting. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

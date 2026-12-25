@@ -1,0 +1,23 @@
+name: Uji GenFX
+
+on:
+  push:
+    branches: [main]
+    paths: ['**.js', '**.css', 'index.html', 'uji/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: node uji/mesin.js
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python uji/interaksi.py

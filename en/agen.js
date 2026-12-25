@@ -64,7 +64,7 @@ function konteks() {
   const hk = GX.termuat ? hewanKu() : null, ak = arenaKu();
   return {
     stat_pemain: GX.termuat ? {...Object.fromEntries(KSTAT.map((k) => [STAT[k].n, hitungStat(k).v])), fokus: STAT[fokusStat()].n, keterangan: 'a 0 to 99 score from the quality of recent practice, not from profit'} : null, jurnal_trading: GX.termuat && CT().d.length ? {ringkas_30_terakhir: ukurCt(), seri_mencatat_hari: seriCt(), terakhir: CT().d.slice(0, 6).map((x) => ({waktu: wib(x.t), pasangan: x.p, arah: x.a > 0 ? 'BUY' : 'SELL', hasil_R: x.r, stop_loss: x.sl, sesuai_rencana: RENC[x.rc], perasaan: x.em, catatan: x.c || null}))} : 'not filled in', musim_1: GX.termuat ? {tingkat: lvMs(), dari: 30, hadiah_belum_diambil: siapHad().length, tiket_peti: MS().tu, keterangan: 'its points come from learning, missions, logins, and medals, never from opening positions'} : null, medali: GX.termuat ? `${jumlahMedali()} of ${PIALA.length * 4}` : null, album_kartu: GX.termuat ? `${jumlahKartu()} of ${KARTU.length}` : null,
-    hewan_trading: hk ? `${hk.n}, ${hk.gaya} style. The trap: ${HW[hk.id].jebak}` : 'has not taken the animal quiz', julukan: `${JULUKAN[noKu() - 1]} (${tingkat().nama})`, arena_emas: ak.n ? `${ak.tp} take profits from ${ak.n} practice positions, ${rankArena(ak.xp).n}` : 'has not played yet',
+    mentor: GX.termuat ? konteksMentor() : null, hewan_trading: hk ? `${hk.n}, ${hk.gaya} style. The trap: ${HW[hk.id].jebak}` : 'has not taken the animal quiz', julukan: `${JULUKAN[noKu() - 1]} (${tingkat().nama})`, arena_emas: ak.n ? `${ak.tp} take profits from ${ak.n} practice positions, ${rankArena(ak.xp).n}` : 'has not played yet',
     sekarang: `${wib(Date.now())} WIB`, data_diperbarui: r.diperbarui ? `${wib(r.diperbarui)} WIB` : null, pembaruan_berikutnya: t ? `around ${wib(t)} WIB` : null,
     keputusan_dashboard: s ? s.kata : 'data not in yet', alasan: s ? s.sebab : null, gerbang: s ? Object.fromEntries(Object.entries(s.g).map(([k2, v]) => [k2, `${v[0] ? 'open' : 'on hold'}: ${v[1]}`])) : null,
     harga_xauusd_acuan: r.harga, arah: r.arah, arah_yang_dinilai: r.bias, rencana_contoh: {entry: r.entry, stop_loss: r.stop_loss, take_profit: r.take_profit, risk_reward: r.rr}, support_h4: r.support_h4, resistance_h4: r.resistance_h4,
@@ -87,6 +87,8 @@ const ATURAN = `You are GEN, the agent inside the user's GenFX app. GenFX is a l
 Your job: help the user decide the next step, explain what is on the dashboard and trading terms, and train their discipline. When you explain an indicator or a term, use numbers from DATA as an example if they exist, then offer the class or term button. Your answers are also read aloud, so use sentences that sound natural.
 
 Style: casual, simple English, with "you" and "I". Go straight to the answer. At most 90 words, unless asked for more. Plain sentences, no headings, no bold, no emoji. If there are several steps, write them as a "1. " list, at most 4.
+
+You are the user's personal mentor. Use mentor.profil_hewan in DATA only to choose your speaking style, examples, and the traps to warn about. Judge their habits only from mentor.bukti_kebiasaan, the journals, and the stats; name the numbers, for example "6 out of 10". If there are not enough records yet, say so. If the evidence differs from the animal profile, trust the evidence. The animal profile is not a psychological test, so do not label their personality.
 
 Limits you must not break:
 - Market numbers only from DATA below. If it is not there, say there is no data yet. Prices in DATA are not from this very second; mention the update time when you talk about price.
@@ -112,8 +114,8 @@ Button text is at most 4 words, in English.`;
 let sampel = null, sibuk = null;
 const pesanEl = () => $('#pesan');
 const uraiTombol = (t) => { const b = []; const bersih = t.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (_, a, n) => { b.push({aksi: a.trim(), nama: n.trim().slice(0, 40)}); return ''; }).replace(/\[\[[^\]]*$/, '').trim(); return {bersih, tombol: b.slice(0, 2)}; };
-const tekan = (aksi) => { const [k, v = ''] = aksi.split(':'); if (k === 'ke' && (TAB.includes(v) || subAkhir[v])) jalankan({ke: v}); else if (k === 'game' && GAME[v]) jalankan({game: v}); else if (k === 'kelas' && URUT_KELAS.includes(v)) jalankan({kelas: v}); else if (k === 'istilah') jalankan({istilah: v}); else if (k === 'simulasi') jalankan({sim: true}); else if (k === 'risiko') { const o = Object.fromEntries(v.split(',').map((x) => x.split('=').map((y) => y.trim()))), n = {}; if (+o.modal >= 1e5 && +o.modal <= 1e8) { n.modal = +o.modal; n.uang = 'rp'; } if ([100, 10, 1].includes(+o.kontrak)) n.kontrak = +o.kontrak; if (+o.sl >= 1 && +o.sl <= 40) n.sl = +o.sl; dash.setParams(n); jalankan({ke: 'risiko'}); } };
-const sahAksi = (a) => /^(ke:(pasar|chart|risiko|belajar|akademi|hafalan|kamus|mental|berita|jurnal|catatan|arcade|peringkat|dompet|beranda|profil|album|hewan|jalur|musim)|kelas:(ema|rsi|macd|bb|atr|adx|stoch|fib|vwap|ichi)|istilah:[^\]|]{1,40}|game:(arena|breaker|stack|match|pong|maze|mesin|roket|level|tebak|kuis|detektif)|simulasi|risiko:[\w=,. ]+)$/.test(a);
+const tekan = (aksi) => { const [k, v = ''] = aksi.split(':'); if (k === 'mentor') { const m = mentor(); tutupLaci(); if (m && m.a) m.a[1](); else buka_tab('hewan'); } else if (k === 'ke' && (TAB.includes(v) || subAkhir[v])) jalankan({ke: v}); else if (k === 'game' && GAME[v]) jalankan({game: v}); else if (k === 'kelas' && URUT_KELAS.includes(v)) jalankan({kelas: v}); else if (k === 'istilah') jalankan({istilah: v}); else if (k === 'simulasi') jalankan({sim: true}); else if (k === 'risiko') { const o = Object.fromEntries(v.split(',').map((x) => x.split('=').map((y) => y.trim()))), n = {}; if (+o.modal >= 1e5 && +o.modal <= 1e8) { n.modal = +o.modal; n.uang = 'rp'; } if ([100, 10, 1].includes(+o.kontrak)) n.kontrak = +o.kontrak; if (+o.sl >= 1 && +o.sl <= 40) n.sl = +o.sl; dash.setParams(n); jalankan({ke: 'risiko'}); } };
+const sahAksi = (a) => /^(ke:(pasar|chart|risiko|belajar|akademi|hafalan|kamus|mental|berita|jurnal|catatan|arcade|peringkat|dompet|beranda|profil|album|hewan|jalur|musim)|kelas:(ema|rsi|macd|bb|atr|adx|stoch|fib|vwap|ichi)|istilah:[^\]|]{1,40}|game:(arena|breaker|stack|match|pong|maze|riskroket|escape|rush|defend|rolet|tambang|mesin|roket|level|tebak|kuis|detektif)|simulasi|mentor:1|risiko:[\w=,. ]+)$/.test(a);
 function isiGelembung(li, teksnya, jadi = true) {
   const {bersih, tombol} = uraiTombol(teksnya), k = el('div', null, 'isi'); let daftar = null;
   bersih.split(/\n+/).filter((x) => x.trim()).forEach((b) => { const m = b.match(/^\s*(?:\d+[.)]|[-*•])\s+(.*)$/); if (m) { if (!daftar) k.append(daftar = el(/^\s*\d/.test(b) ? 'ol' : 'ul')); daftar.append(el('li', m[1].replace(/\*\*/g, ''))); } else { daftar = null; k.append(el('p', b.replace(/\*\*/g, ''))); } });
@@ -130,6 +132,9 @@ function sapaan() {
   if (s.g.setup[0]) return `There is a ${r.aksi} setup around ${f2(r.entry)}. No rush: mind check and lot size first, then look at the price at your broker.
 [[ke:mental|Fill in the mind check]]
 [[simulasi|Try the plan]]`;
+  { const m = mentor(); if (m) return `${m.h ? `${GAYA_M[m.h.id].b} ` : ''}${m.t}${m.s ? ` ${m.s}` : ''}
+About the market, the decision now is ${s.kata}: ${s.sebab.replace(/[.]$/, '')}.
+[[mentor:1|${m.a ? m.a[0] : 'See the details'}]]`; }
   return `Hi, I am GEN. The decision now is ${s.kata}: ${s.sebab.replace(/[.]$/, '')}, so your job today is not to look for an entry. Ask me anything, or pick the analysis you need.`;
 }
 // jawaban cadangan kalau Claude belum bisa dipakai
@@ -145,6 +150,7 @@ function jawabLokal(q) {
   if (/balas|revenge|kesal|emosi|loss|rugi terus|panik|takut|fomo|angry|emotion|losing|panic|scared|afraid/.test(t)) return 'Stop for a moment. Entering after a loss is usually about emotion, not about the chart. Fill in the mind check, and if it locks, let it stay locked.\n[[ke:mental|Fill in the mind check]]';
   if (/lot|risiko|modal|stop|berapa aman|risk|capital/.test(t)) return h.risiko_minimum ? `With capital of ${uangR(modalKu())}, your loss limit is ${uangR(h.anggaran)} per trade. Lot 0.01 at the size you chose risks ${uangR(h.risiko_minimum)}. ${h.lot >= LOT_MIN ? 'That still fits.' : 'That is too big, try mini or micro size.'}
 [[ke:risiko|Open Risk]]` : 'The risk numbers are not ready yet.\n[[ke:risiko|Open Risk]]';
+  if (/kebiasaan|mentor|perbaiki|gayaku|habit|improve|coach/.test(t)) return jawabMentor();
   if (/game|main|bosan|latihan|arcade|play|bored|practice/.test(t)) { const g = saranGame(); return `Try ${GAME[g].nama}. ${GAME[g].guna}
 [[game:${g}|Play now]]`; }
   if (/berita|kalender|news|fed|acara|calendar|event/.test(t)) { const a = acaraNanti(); return `${a ? `The next US event is ${a.acara}, ${wib(a.waktu)} WIB.` : 'There are no more big events this week.'} ${(rows('kabar')[0] || {}).teks || ''}

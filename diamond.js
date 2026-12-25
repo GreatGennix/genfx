@@ -43,7 +43,7 @@ dash.draw('ajak', (e) => {
   [[String(s.teman), 'teman membuka link'], [String(s.sah), 'sudah bergabung'], [`${s.sah >= 5 ? '✓' : `${s.sah}/5`}`, '+1 Raffle Ticket'], [`${s.sah >= 10 ? '✓' : `${s.sah}/10`}`, '+2 Raffle Ticket']].forEach(([a, b]) => { const d = el('div'); d.append(el('b', a), el('small', b)); P.append(d); }); e.replaceChildren(...X, rzJudul('Ajak teman, dapat koin', 'Belajar lebih betah kalau ada temannya.'), L, kd, A, P, el('p', `Hadiah paling banyak untuk ${DM_MAKS} teman. Red Diamond tidak termasuk, karena hanya datang dari top up.`, 'mut kecil'));
 });
 { // kode ajakan di alamat halaman disimpan dulu, lalu alamatnya dibersihkan
-  try { const u = new URL(location.href), k = (u.searchParams.get('ajak') || '').toUpperCase(); if (u.searchParams.has('ajak')) { if (/^[A-Z2-9]{7}$/.test(k)) ingat.tulis('gx-ajak', k); u.searchParams.delete('ajak'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch {}
+  try { const u = new URL(location.href), k = (u.searchParams.get('ajak') || '').toUpperCase(); if (u.searchParams.has('ajak')) { if (/^[A-Z2-9]{7}$/.test(k)) ingat.tulis('gx-ajak', k); u.searchParams.delete('ajak'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } } catch {}
 }
 document.addEventListener('gx-bagian', (ev) => { if (['dompet', 'musim', 'beranda'].includes(ev.detail)) DM.muat(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) DM.muat(); });
 
