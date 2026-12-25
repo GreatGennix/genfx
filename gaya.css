@@ -956,6 +956,8 @@ body[data-kua="smooth"] *, body[data-kua="smooth"] *::before, body[data-kua="smo
 .aj, #topup { scroll-margin-top: 80px; }
 body:is([data-kua="smooth"], [data-kua="medium"]) .hw-putar .hw:first-child { opacity: 1; animation: none !important; }
 @media (max-width: 700px) { .gx .bpx .bpx-o { margin-inline: -16px !important; padding-inline: 16px !important; } }
+.rd-u svg, .rd-g svg, .bpx svg, .ik-b svg { stroke: none; }
+.gx [data-draw="kamus-acara"] .xp { margin: 8px 0 16px; }
 
 /* versi web: kotak pendapat */
 .pd-kartu { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; margin-top: 34px; padding: 22px 26px; border-radius: 28px; background: linear-gradient(100deg, #1B5A42, #14463A 60%, #1A5148); }
