@@ -1,21 +1,45 @@
-// Uji mesin Market Roulette: peluang yang tampil benar, lawan tidak mengintip, aksi tidak sah ditolak. Jalankan: node uji/mesin.js
-const fs = require('fs'), path = require('path'), vm = require('vm'), D = path.join(__dirname, '..');
-const muat = () => vm.runInNewContext(['rolet-aturan.js', 'rolet-mesin.js'].map((f) => fs.readFileSync(path.join(D, f), 'utf8')).join('\n') + '\n;({RO, ROM, RO_TIPE})', {console, Math, Date, JSON, Uint32Array, crypto: require('crypto').webcrypto});
-const {RO,ROM,RO_TIPE}=muat();const J=JSON.stringify;let gagal=0;const cek=(n,ok,x='')=>{console.log(ok?'OK   ':'GAGAL',n,x);if(!ok)gagal++;};
-let z=3;const r=()=>{z=(z*16807)%2147483647;return z/2147483647};const W=['volt','revolver','laser'],T=['novice','trader','master'];
-// 1. contoh persis dari brief: 2 bull, 1 bear, 1 vola, 2 kosong
-{const {S}=ROM.baru({seed:'a'});S.sisi.p.mag=['bull','bull','bear','vola','kosong','kosong'];S.sisi.p.isiTahu=true;const P=ROM.peluang(S,'p').P;cek('contoh brief 33,33 / 16,67 / 16,67 / 33,33',[P.bull,P.bear,P.vola,P.kosong].map(x=>(x*100).toFixed(2)).join('/')==='33.33/16.67/16.67/33.33');}
-// 2. peluang yang ditampilkan = kejadian sungguhan (dikelompokkan per keadaan pengetahuan)
-{const G={};for(let i=0;i<26000;i++){const {S}=ROM.baru({seed:'p'+i,p:W[i%3],k:W[(i/3|0)%3],tingkat:T[i%3]});while(!S.usai){const s=S.giliran,a=ROM.giliranLawan(S);if(a.j==='serang'){const {P,tahu}=ROM.peluang(S,s),t=S.sisi[s].mag[0];for(const q of RO_TIPE){const k=tahu+'|'+Math.round(P[q]*20)/20;const g=G[k]=G[k]||[0,0,0];g[0]++;g[1]+=P[q];g[2]+=t===q;}}ROM.jalan(S,a);}}
- let mx=0,bar=0;for(const k in G){const [n,p,h]=G[k];if(n<400)continue;bar++;const se=Math.sqrt(Math.max(1e-6,p/n*(1-p/n))/n);mx=Math.max(mx,Math.abs(h/n-p/n)/Math.max(se,.0012));if(Math.abs(h/n-p/n)>.012)console.log('  ',k,n,(p/n).toFixed(3),(h/n).toFixed(3));}cek(`peluang di layar cocok dengan kejadian, ${bar} kelompok`,mx<4.2,'simpangan terbesar '+mx.toFixed(1)+' galat baku');}
-// 3. lawan komputer tidak bisa mengintip: urutan tersembunyi diacak, keputusannya tetap sama
-{let beda=0,n=0;for(let i=0;i<2500;i++){const {S}=ROM.baru({seed:'c'+i,p:W[i%3],k:W[(i/3|0)%3],tingkat:T[i%3]});let q=0;while(!S.usai&&q++<60){if(S.giliran==='k'){const U=JSON.parse(J(S)),k=U.sisi.k,p=U.sisi.p,sisa=(X)=>{const h={...X.stok};X.keluar.forEach(t=>h[t]--);return RO_TIPE.flatMap(t=>Array(h[t]).fill(t)).sort(()=>r()-.5)};if(k.isiTahu){const d=k.depan;let L=[...k.mag];if(d)L.splice(L.indexOf(d),1);L.sort(()=>r()-.5);k.mag=d?[d,...L]:L;}else if(!k.depan)k.mag=sisa(k).slice(0,k.mag.length);p.mag=sisa(p).slice(0,p.mag.length);p.kartu=p.kartu.map(()=>Object.keys(RO.kartu)[Math.floor(r()*6)]);p.isiTahu=!p.isiTahu;n++;const S2=JSON.parse(J(S));if(J(ROM.giliranLawan(U))!==J(ROM.giliranLawan(S2)))beda++;}ROM.jalan(S,ROM.giliranLawan(S));}}cek(`lawan tidak curang, ${n} keputusan`,beda===0,beda);}
-// 4. aksi tidak sah ditolak tanpa mengubah keadaan, dan batas selalu terjaga
-{let tolak=0,ubah=0,rusak=0,lompat=0;for(let i=0;i<2500;i++){const {S}=ROM.baru({seed:'d'+i,p:W[i%3],k:W[(i/3|0)%3]});let q=0,sk={p:0,k:0};while(!S.usai&&q++<6000){const A=[{j:'serang'},{j:'scan'},{j:'kunci'},{j:'lewat'},{j:'item',id:'da'},{j:'item',id:'dd'},{j:'item',id:'pulih'},{j:'item',id:'sabot'},{j:'item',id:'xx'},{j:'kartu',i:0},{j:'kartu',i:1},{j:'kartu',i:2},{j:'kartu',i:3},{j:'kartu',i:9},{j:'curang'}],a=A[Math.floor(r()*A.length)],b=J(S),h=ROM.jalan(S,a);if(!h.sah){tolak++;if(J(S)!==b)ubah++;}else h.ev.forEach(e=>{if(e.e==='dilewati'){sk[e.s]++;if(sk[e.s]>1)lompat++;}if(e.e==='giliran')sk[e.s]=0;});for(const s of 'pk'){const X=S.sisi[s];if(X.hp<0||X.hp>100||X.pulih>RO.pulihMaks||X.kartu.length>RO.tanganMaks||Object.values(X.item).some(v=>v<0)||X.mag.length>RO.senjata[X.sj].isi)rusak++;}}if(!S.usai)rusak++;}cek(`aksi tidak sah ditolak ${tolak} kali`,ubah===0);cek('HP, item, kartu, dan penyembuhan tidak pernah lewat batas, semua duel selesai',rusak===0,rusak);cek('tidak ada giliran yang dilewati dua kali beruntun',lompat===0,lompat);}
-// 5. seed sama hasilnya sama, dan isi ronde 2 tidak tergantung pilihan pemain
-{const a=ROM.baru({seed:'2026-12-25',p:'laser'}),b=ROM.baru({seed:'2026-12-25',p:'laser'});cek('seed sama, awal sama',J(a.S)===J(b.S));const main=(S,f)=>{while(S.ronde<2&&!S.usai){S.sisi.p.hp=S.sisi.k.hp=100;ROM.jalan(S,f(S));}return J([S.pasar,S.sisi.p.mag,S.sisi.k.mag]);};cek('magasin ronde 2 tidak berubah karena pilihan pemain',main(a.S,()=>({j:'lewat'}))===main(b.S,(S)=>ROM.semuaAksi(S)[0]));}
-// 6. kocokan adil: tiap posisi punya peluang yang sama
-{const N=60000,C=[0,0,0,0,0,0];for(let i=0;i<N;i++){const {S}=ROM.baru({seed:'f'+i,p:'revolver'});const m=S.sisi.p.mag;m.forEach((t,j)=>{if(t==='emas')C[j]++;});}const e=N/12,x=C.reduce((a,c)=>a+(c-e)**2/e,0);cek('Golden Round tersebar rata di enam posisi',x<20,'chi2 '+x.toFixed(1)+' '+C.join(','));}
-// 7. damage: angka dasar dan aturan
-{const {S}=ROM.baru({seed:'h',p:'laser',k:'volt'}),A=S.sisi.p,B=S.sisi.k;B.efek.tameng=false;const d=(t,o)=>ROM.damage(t,A,B,o);cek('laser 35, tameng ditembus separuh 26, dengan lock 43',d('bull')===35&&(B.efek.tameng=true,d('bull')===26)&&(A.efek.kunci=true,d('bull')===43),[d('bull')]);A.efek.kunci=false;B.efek.tameng=false;A.efek.dd=true;A.efek.papar=true;cek('sekali serang paling besar '+RO.sekaliMaks,d('crash')===RO.sekaliMaks);cek('peluru kosong 0',d('kosong')===0);}
-process.exitCode=gagal?1:0;console.log(gagal?gagal+' GAGAL':'SEMUA LOLOS');
+// Uji mesin duel Market Roulette: peluang di tombol benar, lawan tidak mengintip, aksi tidak sah ditolak, dan tidak ada lawan yang mustahil dikalahkan. Jalankan: node uji/mesin.js
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const {DU, DUM, DU_SKILL, DU_TOKOH} = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'duel-mesin.js'), 'utf8') + '\n;({DU, DUM, DU_SKILL, DU_TOKOH})', {console, Math, Date, JSON, Uint32Array, crypto: require('crypto').webcrypto});
+const J = JSON.stringify, salin = (x) => JSON.parse(J(x)); let gagal = 0; const cek = (n, ok, x = '') => { console.log(ok ? 'OK   ' : 'GAGAL', n, x); if (!ok) gagal++; };
+const T = Object.keys(DU.tingkat), duel = (i, o = {}) => DUM.baru({seed: `u${i}`, p: {buff: DU.sifat[DU_TOKOH[i % 4]].buff}, k: {sifat: DU_TOKOH[i % 4]}, tingkat: T[(i / 4 | 0) % 3], mulai: i % 2 ? 'k' : 'p', ...o}).S;
+
+// 1. angka persen di tombol Serang sama dengan yang benar-benar terjadi
+{
+  const G = {}; for (let i = 0; i < 6000; i++) { const S = duel(i); let q = 0; while (!S.usai && q++ < 300) { const a = DUM.pikir(S); if (a.j === 'serang') { const O = DUM.pandang(S, S.giliran), p = DUM.kenaP(O), k = p.toFixed(2); (G[k] = G[k] || [0, 0, 0]); G[k][0]++; G[k][1] += p; G[k][2] += +(S.mag[0] !== 'k'); } DUM.jalan(S, a); } }
+  let maks = 0, n = 0; for (const [m, p, h] of Object.values(G)) { if (m < 500) continue; n++; maks = Math.max(maks, Math.abs(h / m - p / m)); } cek('persen di tombol sama dengan kenyataan', maks < .035, `${n} kelompok, selisih terbesar ${(maks * 100).toFixed(1)} poin`);
+}
+// 2. lawan tidak bisa mengintip: urutan tersembunyi dikocok ulang, keputusannya tetap sama
+{
+  let beda = 0, n = 0; for (let i = 0; i < 1200; i++) { const S = duel(i); let q = 0; while (!S.usai && q++ < 60) { if (S.giliran === 'k' && !S.sisi.k.tahu) { const U = salin(S); U.mag.reverse(); n++; if (J(DUM.pikir(salin(S))) !== J(DUM.pikir(U))) beda++; } DUM.jalan(S, DUM.pikir(S)); } }
+  cek('lawan tidak mengintip urutan candle', !beda, `${n} keputusan`); const O = DUM.pandang(duel(1), 'k'); cek('pandangan lawan tidak berisi magasin', !('mag' in O) && O.B.tahu === null);
+}
+// 3. aksi tidak sah ditolak tanpa mengubah apa pun, dan batasnya terjaga
+{
+  let tolak = 0, ubah = 0, rusak = 0, tak = 0; for (let i = 0; i < 1500; i++) { const S = duel(i, {p: {sifat: DU_TOKOH[(i + 1) % 4]}}); let q = 0; while (!S.usai && q++ < 400) {
+    const A = [{j: 'serang'}, {j: 'tahan'}, {j: 'xx'}, {j: 'skill', id: 'salah'}, ...DU_SKILL.map((id) => ({j: 'skill', id}))], a = A[Math.floor(Math.random() * A.length)], s0 = J(S), r = DUM.jalan(S, a); if (!r.sah) { tolak++; if (J(S) !== s0) ubah++; }
+    for (const X of Object.values(S.sisi)) if (X.hp < 0 || X.hp > DU.hp || Object.values(X.skill).some((v) => v < 0)) rusak++; for (const e of r.ev) if (e.e === 'kena' && e.d > DU.maks * DUM.panas(S.n) + 1) rusak++; }
+    if (!S.usai) tak++; }
+  cek('aksi tidak sah ditolak tanpa mengubah keadaan', tolak > 1000 && !ubah, `${tolak} ditolak`); cek('HP, skill, dan damage selalu dalam batas', !rusak); cek('setiap duel berakhir', !tak);
+  const S = duel(0, {mulai: 'p'}); DUM.jalan(S, {j: 'tahan'}); DUM.jalan(S, {j: 'serang'}); cek('Tahan tidak bisa dua kali berturut-turut', S.usai || S.giliran !== 'p' || DUM.jalan(S, {j: 'tahan'}).alasan === 'beruntun');
+  let maksP = 0; for (let i = 0; i < 300; i++) { const D = duel(i); let n = 0, q = 0; while (!D.usai && q++ < 300) { const s = D.giliran, a = DUM.semua(D).find((x) => x.id === 'pulih') || {j: 'serang'}; if (s === 'p' && a.id === 'pulih') n++; DUM.jalan(D, a); } maksP = Math.max(maksP, n); } cek('Recovery hanya sekali per duel', maksP === 1);
+}
+// 4. kemampuan khas empat lawan
+{
+  const atur = (t, f) => { const S = duel(0, {k: {sifat: t}, p: {}, mulai: 'k'}); S.n = 1; f && f(S); return S; };
+  let S = atur('fomo'), lagi = 0; for (let i = 0; i < 8 && !S.usai; i++) { S.sisi.p.hp = S.sisi.k.hp = 100; if (S.giliran === 'k' && S.sisi.k.lagi) lagi++; DUM.jalan(S, {j: 'serang'}); } cek('Annoying menyerang dua kali di giliran keempat', lagi === 1);
+  S = atur('naif', (S) => { S.giliran = 'p'; S.mag[0] = 'h'; S.sisa = [3, 0, 3]; S.sisi.k.hp = 60; }); DUM.jalan(S, {j: 'serang'}); cek('Innocent berubah di HP 50 ke bawah, damage +50%', S.sisi.k.ef.psycho && DUM.damage('h', S.sisi.k, S.sisi.p, 1) === 30);
+  S = atur('grit', (S) => { S.mag[0] = 'e'; S.sisi.k.hp = 50; }); DUM.jalan(S, {j: 'serang'}); cek('Grit memulihkan sepertiga damage', S.sisi.k.hp === 62, S.sisi.k.hp);
+  S = atur('void', (S) => { S.giliran = 'p'; S.mag[0] = 'h'; }); DUM.jalan(S, {j: 'serang'}); cek('Void membalas 30% lebih sakit', S.sisi.k.ef.dendam && DUM.damage('h', S.sisi.k, {ef: {}}, 1) === 26);
+}
+// 5. seed sama hasilnya sama, dan kocokannya rata
+{
+  cek('seed sama, duelnya sama', J(DUM.baru({seed: 'harian|2026-12-25'}).S) === J(DUM.baru({seed: 'harian|2026-12-25'}).S)); const N = 40000, C = [0, 0, 0, 0, 0, 0]; let m = 0; for (let i = 0; i < N; i++) { const M = DUM.baru({seed: `f${i}`}).S.mag, j = M.indexOf('e'); if (M.length === 6 && j >= 0) { C[j]++; m++; } } const e = m / 6, x = C.reduce((a, c) => a + (c - e) ** 2 / e, 0); cek('candle emas tersebar rata di enam posisi', x < 20.5, `chi2 ${x.toFixed(1)}`);
+}
+// 6. seimbang: pemain yang berpikir sederhana tetap punya peluang di semua lawan
+{
+  const santai = (S) => { const O = DUM.pandang(S, 'p'), q = DUM.kenaP(O), B = DUM.semua(S), b = (id) => B.find((x) => x.id === id), X = S.sisi.p; return (X.hp <= 60 && b('pulih')) || (q > .6 && b('dobel')) || (q < .7 && b('intip')) || (X.hp <= 40 && b('lindung')) || (q < .5 && B.find((x) => x.j === 'tahan')) || {j: 'serang'}; };
+  const menang = (t, tk) => { let w = 0; const n = 400; for (let i = 0; i < n; i++) { const S = DUM.baru({seed: `s${t}${tk}${i}`, p: {buff: DU.sifat[t].buff}, k: {sifat: t}, tingkat: tk, mulai: i % 2 ? 'p' : 'k'}).S; let q = 0; while (!S.usai && q++ < 400) DUM.jalan(S, S.giliran === 'p' ? santai(S) : DUM.pikir(S)); if (S.usai === 'p') w++; } return w / n * 100; };
+  for (const [tk, a, b] of [['easy', 52, 85], ['medium', 33, 65], ['hard', 20, 52]]) { const L = DU_TOKOH.map((t) => menang(t, tk)); cek(`${tk}: semua lawan bisa dikalahkan`, L.every((v) => v >= a && v <= b), L.map((v) => `${Math.round(v)}%`).join(' ')); }
+}
+process.exitCode = gagal ? 1 : 0; console.log(gagal ? `${gagal} GAGAL` : 'SEMUA LOLOS');

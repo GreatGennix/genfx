@@ -51,6 +51,14 @@ Toko barang tampilan dan latihan. Dibuat oleh `server/market.sql`, jalankan sesu
 - **Melihat ekonominya:** `select * from ekonomi_ringkas;` dan `select * from barang_laris;`
 - `katalog.json` hanya cadangan untuk melihat-lihat saat server tidak terjangkau. Tidak bisa dipakai membeli.
 
+## Market Roulette dan duel online
+
+Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh `server/duel.sql`, jalankan sesudah `siapkan-ranking.sql`. Server yang memegang urutan candle, menghitung damage, dan menentukan giliran, jadi tidak bisa dicurangi dari browser.
+
+- **Tidak ada taruhan:** tidak ada GenCoin atau Red Diamond yang berpindah. XP duel teman kecil dan tetap, dan duel yang ditinggal di tengah jalan tidak dihitung.
+- **Batasnya:** 45 detik per giliran, 60 room per pemain per hari. Room yang lewat dua hari dihapus saat ada room baru dibuat.
+- **Aturannya ditulis dua kali:** `duel-mesin.js` untuk lawan komputer, `server/duel.sql` untuk lawan teman. Kalau satu angka diubah, ubah juga yang lain.
+
 ## Dua bahasa
 
 Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung ke versi Inggris: tambahkan `?lang=en`. Isi folder `en/` dirakit otomatis dari kamus, jadi jangan diubah satu per satu.
@@ -79,7 +87,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin Market Roulette dan 51 pemeriksaan interaksi, termasuk Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dan 60 pemeriksaan interaksi, termasuk Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

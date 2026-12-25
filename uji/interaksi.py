@@ -63,14 +63,23 @@ with sync_playwright() as pw:
     cek('dua ketukan sampai pelajaran pertama', J(p, '!!ruang')); cek('GenCoin pertama masuk', J(p, 'DOM().saldo') == 20, J(p, 'DOM().saldo'))
     J(p, 'tutupRuang()'); W(p, 600); cek('Beranda pemula ringkas', J(p, "document.body.classList.contains('pemula')")); p.context.close()
 
-    # 3. Market Roulette: pemain baru, bantuan, dan duel yang tersimpan
-    p = buka(); J(p, "jalankan({game: 'rolet'})"); W(p, 1500); cek('pemain baru melihat satu mode', J(p, "document.querySelectorAll('.mr-menu .mr-md').length") == 1)
-    p.click('.mr-md.utama'); p.wait_for_selector('.mr-aku', timeout=12000); W(p, 300)
-    cek('petunjuk GEN tampil', J(p, "!document.querySelector('.mr-sa').hidden")); p.click('.mr-a.sc'); W(p, 1800); cek('SCAN menampilkan isi peluru', J(p, "!document.querySelector('.mr-im').hidden"))
-    p.click('.mr-a.bn'); W(p, 400); p.click('.mr-db >> nth=0'); W(p, 300); cek('bantuan memperlihatkan akibatnya', J(p, "document.querySelectorAll('.mr-ub b').length") == 2)
-    kembali(p); cek('Back menutup laci, bukan duel', J(p, "document.querySelector('.mr-dr').hidden && !document.querySelector('.gk-jd')"))
-    J(p, 'keLobi()'); J(p, "jalankan({game: 'rolet'})"); W(p, 1500); cek('duel tersimpan bisa dilanjutkan', 'Lanjutkan' in J(p, "document.querySelector('.mr-md.utama').textContent"))
-    p.click('.mr-md.utama'); W(p, 900); cek('lanjut di giliran pemain', J(p, "!!document.querySelector('.mr-aku')")); cek('tidak ada galat', not p.galat, p.galat); p.context.close()
+    # 3. Market Roulette: tiga tombol, sembilan arena, lawan bergantian, duel tersimpan, dan duel teman
+    p = buka(); J(p, "jalankan({game: 'rolet'})"); W(p, 1800)
+    cek('sembilan arena dan satu Acak', J(p, "document.querySelectorAll('.du-al .du-ft').length") == 10); cek('gambar arena termuat', J(p, "[...document.querySelectorAll('.du-al img')].slice(0, 5).every((i) => i.complete && i.naturalWidth > 100)"))
+    J(p, "document.querySelectorAll('.du-al .du-ft')[4].click()"); W(p, 1100); cek('album bergeser ke arena yang dipilih', J(p, "document.querySelectorAll('.du-al .du-ft')[4].classList.contains('ini')"))
+    p.click('.du-mn .pill.emas'); p.wait_for_selector('.du-vs .pill', timeout=12000); W(p, 900); L1 = J(p, "document.querySelector('.du-vs h2').textContent"); cek('perkenalan lawan dan buff-mu', J(p, "document.querySelectorAll('.gk-l .du-vs .du-i').length") == 2)
+    p.click('.du-vs .pill'); W(p, 1700); cek('pemain baru melihat tiga kalimat cara main', J(p, "document.querySelectorAll('.du-kt .du-cr').length") == 3); p.click('.du-kt .pill'); W(p, 400)
+    AKTIF = "!!document.querySelector('.du-aku') && !document.querySelector('.dt-sr').classList.contains('mati')"; p.wait_for_function(AKTIF, timeout=30000)
+    cek('tiga tombol saja', J(p, "[...document.querySelectorAll('.gk-l .du-tm button')].filter((b) => b.offsetParent).length") == 3)
+    J(p, "document.querySelector('.dt-sk').click()"); W(p, 500); cek('empat skill dalam satu tab', J(p, "document.querySelectorAll('.du-sk button').length") == 4); kembali(p); cek('Back menutup tab skill, bukan duel', J(p, "document.querySelector('.du-sk').hidden && !document.querySelector('.gk-jd')"))
+    J(p, "document.querySelector('.dt-sr').click()"); W(p, 2600); cek('hasil serangan muncul di notifikasi', J(p, "document.querySelector('.du-nt').textContent.length") > 5); p.wait_for_function(AKTIF + " || !!document.querySelector('.du-hs')", timeout=40000)
+    J(p, 'keLobi()'); W(p, 500); J(p, "jalankan({game: 'rolet'})"); W(p, 1600); cek('duel tersimpan bisa dilanjutkan', 'Lanjutkan' in J(p, "document.querySelector('.du-mn .pill.emas').textContent")); p.click('.du-mn .pill.emas'); W(p, 900); cek('lanjut di giliran pemain', J(p, AKTIF)); J(p, 'keLobi()')
+    L = [L1]
+    for _ in range(9):
+        J(p, "ingat.tulis('gx-duel-sela', null); jalankan({game: 'rolet'})"); W(p, 900); p.click('.du-mn .pill.emas'); p.wait_for_selector('.du-vs h2', timeout=12000); W(p, 250); L.append(J(p, "document.querySelector('.du-vs h2').textContent")); J(p, 'keLobi()'); W(p, 200)
+    cek('lawan yang sama tidak datang dua kali berturut-turut', all(x != y for x, y in zip(L, L[1:])), L); cek('keempat lawan bergantian', len(set(L)) == 4, L)
+    J(p, "jalankan({game: 'rolet'})"); W(p, 1200); p.click('.du-mn .du-dua .pill >> nth=0'); W(p, 600); cek('memilih satu dari empat tokoh', J(p, "document.querySelectorAll('.du-pr button').length") == 4); p.fill('.du-in', 'Uji') if J(p, "document.querySelectorAll('.du-in').length") > 1 else None
+    p.click('.du-kt .pill.emas'); p.wait_for_function("!document.querySelector('.du-kt .pill.emas').disabled", timeout=25000); cek('server mati: room gagal dengan tenang, tombolnya kembali', J(p, "!document.querySelector('.du-kt .pill.emas').disabled && !document.querySelector('.du-ko')")); kembali(p); cek('Back kembali ke menu', J(p, "!!document.querySelector('.du-mn')")); cek('tidak ada galat', not p.galat, p.galat); p.context.close()
 
     # 4. hadiah: sekali ambil, dan yang lupa diambil masuk sendiri
     p = buka(); J(p, "for (let i = 0; i < 30; i++) ['modul', 'kartu', 'kelas', 'game', 'mental', 'jurnal'].forEach((k) => majuMisi(k, 1, 'g' + i % 5)); pilihHd('minggu')"); W(p, 400)
