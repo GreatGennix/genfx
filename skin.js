@@ -1,8 +1,8 @@
 // Skin hewan: potongan yang sama dengan hewan aslinya, bahannya diganti. Dipakai sebagai avatar dan pendamping di kartu pemain.
-const RARITAS = [['Umum', '#9FB3A8'], ['Langka', '#4DB4F0'], ['Epik', '#B572FF'], ['Legendaris', '#FFB52E'], ['Mitos', '#FF3B4E']];
+const RARITAS = [['Common', '#9FB3A8'], ['Rare', '#4DB4F0'], ['Epic', '#B572FF'], ['Legendary', '#FFB52E'], ['Mythic', '#FF3B4E']];
 const SKIN = [
-  {id: 'cheetah-es', h: 'cheetah', n: 'Cheetah Es', r: 1, m: 'es'}, {id: 'serigala-neon', h: 'serigala', n: 'Serigala Neon', r: 2, m: 'neon'}, {id: 'gajah-batik', h: 'gajah', n: 'Gajah Batik', r: 2, m: 'batik'}, {id: 'elang-magma', h: 'elang', n: 'Elang Magma', r: 3, m: 'magma'}, {id: 'cheetah-merah', h: 'cheetah', n: 'Cheetah Red Diamond', r: 4, m: 'merah'},
-  {id: 'owl-galaksi', h: 'owl', n: 'Burung Hantu Galaksi', r: 2, m: 'galaksi', u: 1}, {id: 'kurakura-zamrud', h: 'kurakura', n: 'Kura-kura Zamrud', r: 2, m: 'zamrud', u: 1}, {id: 'buaya-emas', h: 'buaya', n: 'Buaya Emas', r: 3, m: 'emas', u: 1}, {id: 'semut-prisma', h: 'semut', n: 'Semut Prisma', r: 4, m: 'prisma', u: 1}
+  {id: 'cheetah-es', h: 'cheetah', n: 'Ice Cheetah', r: 1, m: 'es'}, {id: 'serigala-neon', h: 'serigala', n: 'Neon Wolf', r: 2, m: 'neon'}, {id: 'gajah-batik', h: 'gajah', n: 'Batik Elephant', r: 2, m: 'batik'}, {id: 'elang-magma', h: 'elang', n: 'Magma Eagle', r: 3, m: 'magma'}, {id: 'cheetah-merah', h: 'cheetah', n: 'Red Diamond Cheetah', r: 4, m: 'merah'},
+  {id: 'owl-galaksi', h: 'owl', n: 'Galaxy Owl', r: 2, m: 'galaksi', u: 1}, {id: 'kurakura-zamrud', h: 'kurakura', n: 'Emerald Turtle', r: 2, m: 'zamrud', u: 1}, {id: 'buaya-emas', h: 'buaya', n: 'Golden Crocodile', r: 3, m: 'emas', u: 1}, {id: 'semut-prisma', h: 'semut', n: 'Prism Ant', r: 4, m: 'prisma', u: 1}
 ];
 const BAHAN = { // t = lima warna dari gelap ke terang, e = tepi, a = acak tiap segi, p = dipecah jadi segi kecil, i = warna mata
   es: {t: ['#06203A', '#1F6FA8', '#6CC1F0', '#C4ECFF', '#FFFFFF'], e: ['#FFFFFF', .5, .7], a: .2, p: 1, i: '#FFD978'}, neon: {t: ['#05070F', '#0B1226', '#131D3C', '#1C2A55', '#2C3E78'], e: ['neon', 1, 1.7], a: .08, i: '#FF4FD8'}, batik: {t: ['#160A03', '#4A2410', '#8A4A1C', '#D9A24A', '#FFF0CC'], e: ['#FFE2A0', .4, .6], a: .05, i: '#FFD25E'}, magma: {t: ['#120504', '#33100A', '#64200E', '#C2461A', '#FFB65A'], e: ['#FF8A2A', .9, 1.5], a: .16, i: '#FFF3C0'},

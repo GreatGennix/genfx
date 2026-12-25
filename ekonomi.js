@@ -33,7 +33,7 @@ const sudahKlaim = () => DOM().terakhir === hariKe();
 const seriNanti = () => { const d = DOM(), h = hariKe(); if (d.terakhir === h) return {seri: d.seri}; if (!d.terakhir) return {seri: 1}; const beda = h - d.terakhir; if (beda === 1) return {seri: d.seri + 1}; if (beda === 2 && (d.beku !== pekanKe(h) || (punya('perisai2') && (d.bekuN || 1) < 2))) return {seri: d.seri + 1, beku: true}; const sisa = MS().ps, perlu = beda - 1 - (d.beku !== pekanKe(h) ? 1 : 0); if (perlu > 0 && perlu <= sisa) return {seri: d.seri + 1, beku: true, ps: perlu}; return {seri: Math.max(1, Math.floor(d.seri / 2)), turun: d.seri > 1}; };
 function klaimHarian(tombol) {
   if (!GX.termuat || sudahKlaim()) return; const d = DOM(), h = hariKe(), s = seriNanti(), n = HARIAN[(s.seri - 1) % 7]; d.seri = s.seri; if (s.beku) { d.bekuN = d.beku === pekanKe(h) ? (d.bekuN || 1) + 1 : 1; d.beku = pekanKe(h); } if (s.ps) { MS().ps -= s.ps; simpanMs(); } d.terpanjang = Math.max(d.terpanjang || 0, d.seri); d.terakhir = h; d.klaim.push(h); beri(n, `Daily login hari ke-${d.seri}`, {dari: tombol}); SFX.main('naik'); tambahXp(5, true); tambahPoin(10); statCatat('disiplin', .9, 'login'); setTimeout(cekKartu, 3200);
-  if (SERI_BESAR[d.seri]) setTimeout(() => { if (beri(SERI_BESAR[d.seri], `Seri ${d.seri} hari`, {kunci: `seri${d.seri}`})) { hujanKoin(30); kabari(`Seri ${d.seri} hari`, `Bonus ${SERI_BESAR[d.seri]} GenCoin`, 'mahkota'); } }, 1100); if (s.beku) setTimeout(() => kabari('Pelindung seri terpakai', 'Satu hari terlewat tidak memutus serimu', 'bintang'), 900); cekLencana();
+  if (SERI_BESAR[d.seri]) setTimeout(() => { if (beri(SERI_BESAR[d.seri], `Seri ${d.seri} hari`, {kunci: `seri${d.seri}`})) { hujanKoin(30); kabari(`Seri ${d.seri} hari`, `Bonus ${SERI_BESAR[d.seri]} GenCoin`, 'mahkota'); } }, 1100); if (s.beku) setTimeout(() => kabari('Streak Shield terpakai', 'Satu hari terlewat tidak memutus serimu', 'bintang'), 900); cekLencana();
 }
 
 // misi: tiga tiap hari, tidak ada yang meminta membuka posisi
@@ -43,7 +43,7 @@ const majuMisi = (k, n = 1) => { const d = DOM().harian, a = d.misi[k] || 0; d.m
 const ambilMisi = (k, tombol) => { const m = misiHari().find((x) => x.k === k); if (!m || !m.beres || m.diambil) return; DOM().harian.ambil.push(k); statCatat('disiplin', 1, 'misi'); tambahPoin(15); beri(UPAH_MISI, `Misi: ${m.nama}`, {dari: tombol}); if (misiHari().every((x) => x.diambil)) { beri(10, 'Tiga misi selesai', {dari: tombol}); hujanKoin(16); } };
 
 // rank: 15 batu berbeda (permata.js). Naiknya dari XP belajar dan latihan, bukan dari untung
-const BATU = [['Perunggu', '#E0A06A', '#8A4B1F'], ['Perak', '#E4ECEA', '#7E8F8B'], ['Emas', '#FFD978', '#A8741A'], ['Zamrud', '#5FF0B4', '#0B7A50'], ['Berlian', '#D6F1FF', '#4B8FC4']];
+const BATU = [['Bronze', '#E0A06A', '#8A4B1F'], ['Silver', '#E4ECEA', '#7E8F8B'], ['Gold', '#FFD978', '#A8741A'], ['Emerald', '#5FF0B4', '#0B7A50'], ['Diamond', '#D6F1FF', '#4B8FC4']];
 const AMBANG = [0, 60, 140, 240, 360, 500, 660, 850, 1080, 1350, 1700, 2100, 2600, 3300, 4200], ROMA = ['III', 'II', 'I'];
 const rankDari = (xp) => { const i = AMBANG.findLastIndex((a) => xp >= a), t = Math.floor(i / 3), n = AMBANG[i + 1]; return {xp, no: i + 1, tier: t, nama: `${BATU[t][0]} ${ROMA[i % 3]}`, isi: n ? (xp - AMBANG[i]) / (n - AMBANG[i]) : 1, sisa: n ? n - xp : 0}; };
 let idG = 0;
