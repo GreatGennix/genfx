@@ -12,6 +12,8 @@ const GAME = {
   riskroket: {nama: 'Risk Rocket', guna: 'Practice weighing risk against reward.', satuan: 'points'},
   escape: {nama: 'Stop Loss Escape', guna: 'Practice getting out before a loss grows.', satuan: 'points'},
   rush: {nama: 'Session Rush', guna: 'Get to know the Tokyo, London, and New York sessions.', satuan: 'points'},
+  rolet: {nama: 'Market Roulette', guna: 'Practice reading the odds before you decide.', satuan: 'points'},
+  tambang: {nama: 'Gold Mine Runner', guna: 'Practice staying calm while you get to know gold.', satuan: 'points'},
   defend: {nama: 'Portfolio Defender', guna: 'Practice spreading risk across several assets.', satuan: 'points'},
   mesin: {nama: 'Risk Guard', guna: 'Practice judging lot size before entry.', satuan: 'correct'},
   roket: {nama: 'Rocket Discipline', guna: 'Practice dodging FOMO, revenge, and overlot.', satuan: 'points'},
@@ -99,7 +101,7 @@ Limits you must not break:
 
 Buttons: at the end of an answer you may add at most 2 truly useful buttons, each on its own line in exactly one of these forms:
 [[ke:pasar|Button text]] (other targets: chart, risiko, mental, berita, catatan for the trading journal, jurnal for the simulation, akademi, hafalan, arcade, peringkat, musim for Bull Run Pass and Raffle, profil for stats and medals, album, hewan, dompet)
-[[game:mesin|Button text]] (other games: arena, breaker, stack, match, pong, maze, riskroket, escape, rush, defend, roket, level, tebak, kuis, detektif)
+[[game:mesin|Button text]] (other games: arena, breaker, stack, match, pong, maze, riskroket, escape, rush, defend, rolet, tambang, roket, level, tebak, kuis, detektif)
 [[kelas:rsi|Button text]] (other animated classes: ema, macd, bb, atr, adx, stoch, fib, vwap, ichi)
 [[istilah:Spread|Button text]] (one term from the glossary)
 [[risiko:modal=1000000,kontrak=1,sl=12|Button text]] (kontrak: 100 standard, 10 mini, 1 micro; sl in dollars)

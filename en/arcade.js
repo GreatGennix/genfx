@@ -9,7 +9,7 @@ const isiPanggung = () => $('#isi-game');
 function mulaiGame(nama) {
   hentikanGame(); if (!GAME[nama]) return;
   semua('#lobi', (e) => { e.hidden = true; }); semua('#panggung', (e) => { e.hidden = false; e.dataset.game = nama; }); semua('#nama-game', (e) => { e.textContent = GAME[nama].nama; });
-  document.body.classList.add('main'); tutupLaci(); papan([]); aktif = {nama, henti: () => {}}; ({arena: gameArena, breaker: gameBreaker, stack: gameStack, match: gameMatch, pong: gamePong, maze: gameMaze, riskroket: gameRiskRocket, escape: gameEscape, rush: gameRush, defend: gameDefend, mesin: gameMesin, roket: gameRoket, level: gameLevel, tebak: gameTebak, kuis: gameKuis, detektif: gameDetektif})[nama](); $('#panggung').scrollIntoView({block: 'start', behavior: tenang ? 'auto' : 'smooth'});
+  document.body.classList.add('main'); tutupLaci(); papan([]); aktif = {nama, henti: () => {}}; ({arena: gameArena, breaker: gameBreaker, stack: gameStack, match: gameMatch, pong: gamePong, maze: gameMaze, riskroket: gameRiskRocket, escape: gameEscape, rush: gameRush, defend: gameDefend, tambang: gameTambang, rolet: gameRoulette, mesin: gameMesin, roket: gameRoket, level: gameLevel, tebak: gameTebak, kuis: gameKuis, detektif: gameDetektif})[nama](); $('#panggung').scrollIntoView({block: 'start', behavior: tenang ? 'auto' : 'smooth'});
 }
 function hentikanGame() { if (aktif) { aktif.henti(); aktif = null; } }
 function keLobi() { hentikanGame(); document.body.classList.remove('main'); isiPanggung().replaceChildren(); semua('#panggung', (e) => { e.hidden = true; }); semua('#lobi', (e) => { e.hidden = false; dash.gambarDi(e); }); }
@@ -21,10 +21,13 @@ const kait = (fn) => { const h = (ev) => { if (ev.target.closest && ev.target.cl
 const tunda = (fn, ms) => { const a = aktif, i = setTimeout(() => { if (aktif === a) fn(); }, ms); return i; };
 
 // akhir permainan: simpan XP, nilai, dan rekor
+function catatHasil(n, {skor, nilai, xp, rinci = []}) {
+  const a = GX.arcade, lama = (a.terbaik || {})[n] ?? null, rekor = lama === null || skor > lama;
+  const kS = {roket: 'tenang', pong: 'tenang', breaker: 'chart', match: 'chart', maze: 'sabar', stack: 'disiplin', riskroket: 'risiko', escape: 'risiko', rush: 'tenang', defend: 'risiko', tambang: 'tenang', rolet: 'risiko'}[n]; if (kS) { statCatat(kS, nilai, n); statCatat(kS, nilai, n); } if (n === 'kuis') { const b = +(rinci[0] || [])[1] || 0, x = +(rinci[1] || [])[1] || 0; if (b + x > 3) [0, 1, 2, 3].forEach(() => statCatat('tahu', b / (b + x), 'kuis')); } const tk0 = tingkat().no, koin = hadiahGame(n, skor, nilai); catatHari('x', xp); GX.arcade = {...a, xp: (a.xp || 0) + xp, terbaik: {...a.terbaik, [n]: rekor ? skor : lama}, main: {...a.main, [n]: ((a.main || {})[n] || 0) + 1}, nilai: {...a.nilai, [n]: nilai}, terakhir: Date.now()};
+  GX.simpan('arcade', GX.arcade); if (tingkat().no > tk0) naikRank(tingkat().no); else if (nilai >= .6) setTimeout(() => hujanKoin(rekor ? 24 : 12), 420); return {rekor, lama, koin};
+}
 function selesai({skor, nilai, xp, judul, pesan, rinci = []}) {
-  const n = aktif.nama, a = GX.arcade, lama = (a.terbaik || {})[n] ?? null, rekor = lama === null || skor > lama;
-  const kS = {roket: 'tenang', pong: 'tenang', breaker: 'chart', match: 'chart', maze: 'sabar', stack: 'disiplin', riskroket: 'risiko', escape: 'risiko', rush: 'tenang', defend: 'risiko'}[n]; if (kS) { statCatat(kS, nilai, n); statCatat(kS, nilai, n); } if (n === 'kuis') { const b = +(rinci[0] || [])[1] || 0, x = +(rinci[1] || [])[1] || 0; if (b + x > 3) [0, 1, 2, 3].forEach(() => statCatat('tahu', b / (b + x), 'kuis')); } const tk0 = tingkat().no, koin = hadiahGame(n, skor, nilai); catatHari('x', xp); GX.arcade = {...a, xp: (a.xp || 0) + xp, terbaik: {...a.terbaik, [n]: rekor ? skor : lama}, main: {...a.main, [n]: ((a.main || {})[n] || 0) + 1}, nilai: {...a.nilai, [n]: nilai}, terakhir: Date.now()};
-  GX.simpan('arcade', GX.arcade); if (tingkat().no > tk0) naikRank(tingkat().no); else if (nilai >= .6) setTimeout(() => hujanKoin(rekor ? 24 : 12), 420); hentikanGame(); dash.segar(); suasana(nilai >= .6 ? 'senang' : 'santai');
+  const n = aktif.nama, {rekor, lama, koin} = catatHasil(n, {skor, nilai, xp, rinci}); hentikanGame(); dash.segar(); suasana(nilai >= .6 ? 'senang' : 'santai');
   const k = el('div', null, 'hasil'), p = el('img'); p.src = `img/${rekor && nilai >= .6 ? 'mahkota' : nilai >= .5 ? 'bintang' : 'koin'}.webp`; p.alt = '';
   const dl = el('dl', null, 'led'); rinci.concat([['Score', skor], ['Your record', rekor ? skor : lama], ['XP earned', `+${xp}`], ['GenCoin earned', koin ? `+${koin}` : 'Not yet, go for the next medal']]).forEach(([x, y]) => { const d = el('div'); d.append(el('dt', x), el('dd', String(y))); dl.append(d); });
   const b = el('div', null, 'btns'), u = el('button', 'Play again', 'pill'), t = el('button', 'Discuss with GEN', 'pill alt'), l = el('button', 'Other games', 'pill alt'); [u, t, l].forEach((x) => { x.type = 'button'; }); u.addEventListener('click', () => mulaiGame(n)); l.addEventListener('click', keLobi);
