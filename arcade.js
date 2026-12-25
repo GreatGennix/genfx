@@ -1,4 +1,4 @@
-// Arcade: empat latihan. Tidak ada uang, yang dinilai kebiasaannya.
+// Arcade: ruang latihan. Tidak ada uang, yang dinilai kebiasaannya.
 const gambarFile = (n) => { const i = new Image(); i.src = `img/${n}.webp`; return i; };
 const acak = (a) => a[Math.floor(Math.random() * a.length)];
 let LATIH = null; const muatLatih = async () => { if (!LATIH) { const r = await fetch('latihan.json'); LATIH = lengkapi((await r.json()).map(([t, o, h, l, c]) => ({t, o, h, l, c}))); } return LATIH; };
@@ -9,7 +9,7 @@ const isiPanggung = () => $('#isi-game');
 function mulaiGame(nama) {
   hentikanGame(); if (!GAME[nama]) return;
   semua('#lobi', (e) => { e.hidden = true; }); semua('#panggung', (e) => { e.hidden = false; e.dataset.game = nama; }); semua('#nama-game', (e) => { e.textContent = GAME[nama].nama; });
-  document.body.classList.add('main'); tutupLaci(); papan([]); aktif = {nama, henti: () => {}}; ({arena: gameArena, kartu: gameKartu, mesin: gameMesin, roket: gameRoket, level: gameLevel, tebak: gameTebak, arah: gameArah, kuis: gameKuis, detektif: gameDetektif})[nama](); $('#panggung').scrollIntoView({block: 'start', behavior: tenang ? 'auto' : 'smooth'});
+  document.body.classList.add('main'); tutupLaci(); papan([]); aktif = {nama, henti: () => {}}; ({arena: gameArena, breaker: gameBreaker, stack: gameStack, match: gameMatch, pong: gamePong, maze: gameMaze, mesin: gameMesin, roket: gameRoket, level: gameLevel, tebak: gameTebak, kuis: gameKuis, detektif: gameDetektif})[nama](); $('#panggung').scrollIntoView({block: 'start', behavior: tenang ? 'auto' : 'smooth'});
 }
 function hentikanGame() { if (aktif) { aktif.henti(); aktif = null; } }
 function keLobi() { hentikanGame(); document.body.classList.remove('main'); isiPanggung().replaceChildren(); semua('#panggung', (e) => { e.hidden = true; }); semua('#lobi', (e) => { e.hidden = false; dash.gambarDi(e); }); }
@@ -23,56 +23,13 @@ const tunda = (fn, ms) => { const a = aktif, i = setTimeout(() => { if (aktif ==
 // akhir permainan: simpan XP, nilai, dan rekor
 function selesai({skor, nilai, xp, judul, pesan, rinci = []}) {
   const n = aktif.nama, a = GX.arcade, lama = (a.terbaik || {})[n] ?? null, rekor = lama === null || skor > lama;
-  if (n === 'roket') { statCatat('tenang', nilai, 'roket'); statCatat('tenang', nilai, 'roket'); } if (n === 'kuis') { const b = +(rinci[0] || [])[1] || 0, x = +(rinci[1] || [])[1] || 0; if (b + x > 3) [0, 1, 2, 3].forEach(() => statCatat('tahu', b / (b + x), 'kuis')); } const tk0 = tingkat().no, koin = hadiahGame(n, skor, nilai); catatHari('x', xp); GX.arcade = {...a, xp: (a.xp || 0) + xp, terbaik: {...a.terbaik, [n]: rekor ? skor : lama}, main: {...a.main, [n]: ((a.main || {})[n] || 0) + 1}, nilai: {...a.nilai, [n]: nilai}, terakhir: Date.now()};
+  const kS = {roket: 'tenang', pong: 'tenang', breaker: 'chart', match: 'chart', maze: 'sabar', stack: 'disiplin'}[n]; if (kS) { statCatat(kS, nilai, n); statCatat(kS, nilai, n); } if (n === 'kuis') { const b = +(rinci[0] || [])[1] || 0, x = +(rinci[1] || [])[1] || 0; if (b + x > 3) [0, 1, 2, 3].forEach(() => statCatat('tahu', b / (b + x), 'kuis')); } const tk0 = tingkat().no, koin = hadiahGame(n, skor, nilai); catatHari('x', xp); GX.arcade = {...a, xp: (a.xp || 0) + xp, terbaik: {...a.terbaik, [n]: rekor ? skor : lama}, main: {...a.main, [n]: ((a.main || {})[n] || 0) + 1}, nilai: {...a.nilai, [n]: nilai}, terakhir: Date.now()};
   GX.simpan('arcade', GX.arcade); if (tingkat().no > tk0) naikRank(tingkat().no); else if (nilai >= .6) setTimeout(() => hujanKoin(rekor ? 24 : 12), 420); hentikanGame(); dash.segar(); suasana(nilai >= .6 ? 'senang' : 'santai');
   const k = el('div', null, 'hasil'), p = el('img'); p.src = `img/${rekor && nilai >= .6 ? 'mahkota' : nilai >= .5 ? 'bintang' : 'koin'}.webp`; p.alt = '';
   const dl = el('dl', null, 'led'); rinci.concat([['Skor', skor], ['Rekormu', rekor ? skor : lama], ['XP didapat', `+${xp}`], ['GenCoin didapat', koin ? `+${koin}` : 'Belum, kejar medali berikutnya']]).forEach(([x, y]) => { const d = el('div'); d.append(el('dt', x), el('dd', String(y))); dl.append(d); });
   const b = el('div', null, 'btns'), u = el('button', 'Main lagi', 'pill'), t = el('button', 'Bahas dengan GEN', 'pill alt'), l = el('button', 'Game lain', 'pill alt'); [u, t, l].forEach((x) => { x.type = 'button'; }); u.addEventListener('click', () => mulaiGame(n)); l.addEventListener('click', keLobi);
   t.addEventListener('click', () => { buka_tab('agen'); tanya(`Aku baru main ${GAME[n].nama}. ${rinci.map(([x, y]) => `${x}: ${y}`).join(', ')}, skor ${skor}. Apa yang harus aku perbaiki?`); });
   b.append(u, t, l); const w = el('div'); w.append(el('h3', judul), el('p', pesan), dl, b); k.append(p, w); isiPanggung().replaceChildren(k); papan([]); (nilai >= .5 ? nadaBenar : nadaSalah)(); u.focus({preventScroll: true});
-}
-
-// chart kecil untuk dua game
-function chartKecil(wadah, d, {n, garis = [], ema = true, H = 340, pad = 0, tanda = null}) {
-  const W = wadah.clientWidth, P = W - 58, svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('width', '100%').attr('role', 'img').attr('aria-label', 'Chart latihan');
-  const all = [...d.flatMap((v) => [v.l, v.h]), ...garis.map((g) => g[0])], lo = d3.min(all), hi = d3.max(all), m = (hi - lo) * (.08 + pad), y = d3.scaleLinear([lo - m, hi + m], [H - 10, 10]), x = d3.scaleBand(d3.range(n), [0, P]).padding(.28);
-  svg.selectAll('g.y').data(y.ticks(5)).join('g').attr('transform', (t) => `translate(0,${y(t)})`).call((q) => { q.append('line').attr('x2', P).style('stroke', '#13221C'); q.append('text').attr('x', P + 8).attr('dy', '.32em').text((t) => t); });
-  const g = svg.append('g').selectAll('g').data(d).join('g').style('color', (v) => v.c >= v.o ? '#24DB8C' : '#F0685A');
-  g.append('line').attr('x1', (v, i) => x(i) + x.bandwidth() / 2).attr('x2', (v, i) => x(i) + x.bandwidth() / 2).attr('y1', (v) => y(v.h)).attr('y2', (v) => y(v.l)).style('stroke', 'currentColor').style('stroke-width', 1.5);
-  g.append('rect').attr('x', (v, i) => x(i)).attr('width', x.bandwidth()).attr('y', (v) => y(Math.max(v.o, v.c))).attr('height', (v) => Math.max(1.5, Math.abs(y(v.o) - y(v.c)))).attr('rx', 2).style('stroke', 'currentColor').style('stroke-width', 1.3).style('fill', (v) => v.c >= v.o ? '#060807' : 'currentColor');
-  if (ema) [['e20', '#C8921F'], ['e50', '#3D8BE6']].forEach(([k, w]) => svg.append('path').attr('d', d3.line().x((v, i) => x(i) + x.bandwidth() / 2).y((v) => y(v[k]))(d)).style('fill', 'none').style('stroke', w).style('stroke-width', 2.2));
-  garis.forEach(([v, nama, w]) => { svg.append('line').attr('x2', P).attr('y1', y(v)).attr('y2', y(v)).style('stroke', w).style('stroke-width', 2).style('stroke-dasharray', '5 5'); svg.append('text').attr('x', 6).attr('y', y(v) - 6).text(nama).style('fill', '#EDF6F2').style('paint-order', 'stroke').style('stroke', '#060807').style('stroke-width', 5); });
-  if (tanda !== null) svg.append('line').attr('x1', x(tanda) - 3).attr('x2', x(tanda) - 3).attr('y1', 6).attr('y2', H - 6).style('stroke', '#EBF0EE').style('stroke-dasharray', '2 5');
-  wadah.querySelectorAll('svg').forEach((s) => s.remove()); wadah.prepend(svg.node()); return {x, y, P, H, W};
-}
-
-// 1. Kartu Misteri: chart sungguhan, sisanya tertutup kartu
-async function gameKartu() {
-  const d = await muatLatih(); if (!aktif || aktif.nama !== 'kartu') return;
-  const RONDE = 8, LIHAT = 34, DEPAN = 12; let no = 0, proses = 0, R = 0, menang = 0, entry = 0, i0 = 0, bisa = false; const terpakai = [];
-  const akar = isiPanggung(), c = el('div', null, 'arena'), k = el('div', null, 'kartu-tutup'), ket = el('p', null, 'ket'), t = el('div', null, 'pilih');
-  k.append(el('span', '?')); c.append(k); [['BUY', 'buy'], ['TUNGGU', 'tunggu'], ['SELL', 'sell']].forEach(([x, w]) => { const b = el('button', x, w); b.type = 'button'; b.addEventListener('click', () => pilih(x)); t.append(b); }); const lanjut = el('button', 'Ronde berikutnya', 'pill'); lanjut.type = 'button'; lanjut.hidden = true; lanjut.addEventListener('click', ronde);
-  akar.replaceChildren(ket, c, t, lanjut);
-  const hud = () => papan([['Ronde', `${no}/${RONDE}`], ['Proses', proses], ['Hasil', `${R >= 0 ? '+' : ''}${R.toFixed(1)}R`]]);
-  function ronde() {
-    if (no >= RONDE) return selesai({skor: Math.round(proses * 10) / 10, nilai: proses / RONDE, xp: Math.round(proses * 8), judul: proses >= 6 ? 'Prosesmu rapi' : 'Prosesnya masih bolong', pesan: 'Hasil 8 ronde gampang kebetulan. Yang dinilai di sini: kamu searah tren, dan menunggu saat trennya tidak jelas.', rinci: [['Keputusan yang rapi', `${proses} dari ${RONDE}`], ['Total hasil', `${R >= 0 ? '+' : ''}${R.toFixed(1)}R`], ['Entry yang untung', `${menang} dari ${entry}`]]});
-    no++; do { i0 = 60 + Math.floor(Math.random() * (d.length - 60 - DEPAN - 1)); } while (terpakai.some((x) => Math.abs(x - i0) < 10)); terpakai.push(i0); bisa = true; lanjut.hidden = true; t.hidden = false; k.className = 'kartu-tutup'; k.style.display = '';
-    ket.textContent = 'Candle emas sungguhan, tanggalnya disembunyikan. Apa langkahmu?'; const s = chartKecil(c, d.slice(i0 - LIHAT, i0), {n: LIHAT + DEPAN, pad: .12}); k.style.left = `${s.x(LIHAT) / s.W * 100}%`; k.style.right = `${(s.W - s.P) / s.W * 100}%`; hud();
-  }
-  function pilih(x) {
-    if (!bisa) return; bisa = false; bunyi(420); t.hidden = true; k.classList.add('buka');
-    const a = d[i0 - 1], beda = (a.e20 - a.e50) / a.atr, tren = beda > .35 ? 'naik' : beda < -.35 ? 'turun' : 'datar', arah = x === 'BUY' ? 1 : x === 'SELL' ? -1 : 0; let hasil = 0;
-    const sl = a.c - arah * a.atr, tp = a.c + arah * 1.5 * a.atr;
-    if (arah) { hasil = null; for (let j = i0; j < i0 + DEPAN; j++) { const v = d[j]; if (arah > 0 ? v.l <= sl : v.h >= sl) { hasil = -1; break; } if (arah > 0 ? v.h >= tp : v.l <= tp) { hasil = 1.5; break; } } if (hasil === null) hasil = Math.max(-1, Math.min(1.5, arah * (d[i0 + DEPAN - 1].c - a.c) / a.atr)); entry++; if (hasil > 0) menang++; R += hasil; }
-    const nilai = tren === 'datar' ? (arah ? 0 : 1) : !arah ? .5 : (arah > 0) === (tren === 'naik') ? 1 : 0; proses += nilai;
-    const garis = arah ? [[sl, 'Stop', '#FF5A45'], [tp, 'Target', '#24DB8C']] : []; let j = 0;
-    const jalan = () => { j++; chartKecil(c, d.slice(i0 - LIHAT, i0 + j), {n: LIHAT + DEPAN, garis, pad: .12, tanda: LIHAT}); bunyi(260 + j * 18, .04, 'sine'); if (j < DEPAN) tunda(jalan, tenang ? 0 : 95); else {
-      const T = {naik: 'EMA 20 di atas EMA 50, trennya naik', turun: 'EMA 20 di bawah EMA 50, trennya turun', datar: 'EMA 20 dan EMA 50 berdempetan, trennya datar'}[tren], P = nilai === 1 ? (arah ? `${x} searah tren.` : 'Menunggu itu keputusan yang tepat.') : nilai ? 'Menunggu tidak salah, tapi arahnya sebenarnya terbaca.' : tren === 'datar' ? 'Entry tanpa arah itu menebak.' : `${x} melawan tren.`;
-      ket.textContent = `${T}. ${P}${arah ? ` Hasilnya ${hasil >= 0 ? '+' : ''}${hasil.toFixed(1)}R.` : ''}`; puji(nilai >= .5, {tema: 'chart', kecil: true, game: 'kartu'}); if (tren === 'datar') statCatat('sabar', arah ? 0 : 1, 'kartu'); lanjut.textContent = no >= RONDE ? 'Lihat hasil' : 'Ronde berikutnya'; lanjut.hidden = false; lanjut.focus({preventScroll: true}); hud(); } };
-    tunda(jalan, tenang ? 0 : 380);
-  }
-  kait((ev) => { const x = {b: 'BUY', s: 'SELL', t: 'TUNGGU'}[ev.key.toLowerCase()]; if (x && bisa) pilih(x); });
-  ronde();
 }
 
 // 4. Berburu Level: tancapkan pin di level yang paling sering memantul
