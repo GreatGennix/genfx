@@ -1,6 +1,6 @@
 // GenCoin, daily login, misi, rank, dan lencana. Satu dompet per orang; ranking membaca ringkasannya saja.
 const hariKe = (t = Date.now()) => Math.floor((t + 7 * 36e5) / 864e5), pekanKe = (h = hariKe()) => Math.floor((h + 3) / 7), tglHari = (h) => new Date(h * 864e5), bulanKe = (h = hariKe()) => { const d = tglHari(h); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
-const HARIAN = [20, 20, 30, 20, 20, 20, 50], SERI_BESAR = {14: 50, 30: 100}, ULANG_MAKS = 40;
+const HARIAN = [20, 20, 30, 20, 20, 20, 50], SERI_BESAR = {14: 50, 30: 100, 60: 150, 100: 250}, ULANG_MAKS = 40;
 const BIAYA = {xau: 10, teknikal: 5, skenario: 15, makro: 8, valas: 8, rencana: 5, jurnal: 5, tanya: 2, strategi: 0}, GRATIS_TANYA = 5;
 const DOM = () => { if (!GX.dompet) GX.dompet = {saldo: 0, seri: 0, terpanjang: 0, terakhir: 0, klaim: [], catatan: [], masuk: 0, keluar: 0, capai: {}, log: {}, harian: null}; const d = GX.dompet, h = hariKe(); if (!d.harian || d.harian.h !== h) d.harian = {h, tanya: 0, ulang: 0, misi: {}, ambil: []}; d.capai = d.capai || {}; d.log = d.log || {}; return d; };
 const PROFIL = () => GX.profil || (GX.profil = {});

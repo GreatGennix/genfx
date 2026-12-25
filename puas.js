@@ -3,7 +3,7 @@ const PUAS = (() => {
   const Z = ['#2BD491', '#7CF0C0', '#E9B949', '#F1F6F3', '#1FBF82'], EMAS = ['#FFD978', '#E9B949', '#FFF0C2', '#D9A22E'], ES = ['#D6F1FF', '#9AD4F5', '#F1F6F3', '#5FB0E0'], API = ['#F0685A', '#FF9C4A', '#FFD978', '#E9B949'];
   const pilih = (a) => a[Math.floor(Math.random() * a.length)], acakA = (a, b) => a + Math.random() * (b - a);
   const cv = document.createElement('canvas'); cv.className = 'puas-cv'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); const x2 = cv.getContext('2d'); let W = 0, H = 0, P = [], raf = 0, lalu = 0;
-  const ukur = () => { const r = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; x2.setTransform(r, 0, 0, r, 0, 0); }; addEventListener('resize', ukur); ukur();
+  const ukur = () => { const r = Math.min(2, KUA.v().tajam, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; x2.setTransform(r, 0, 0, r, 0, 0); }; addEventListener('resize', ukur); document.addEventListener('gx-kualitas', ukur); ukur();
   const segi = (g, r) => { g.beginPath(); g.arc(0, 0, Math.max(.1, r), 0, 6.2832); };
   const G = { // bentuk butiran
     segi: (g, p) => { g.scale(1, Math.cos(p.u + p.k * p.vu)); g.fillStyle = p.w; segi(g, p.s); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(-p.s * .5, -p.s); g.lineTo(p.s * .5, -p.s); g.lineTo(-p.s, p.s * .5); g.lineTo(-p.s, -p.s * .5); g.fill(); },
@@ -17,8 +17,8 @@ const PUAS = (() => {
     batang: (g, p, q) => { const n = Math.min(1, q * 3.2), h = p.tg * (1 - (1 - n) ** 3); g.fillStyle = p.w; g.globalAlpha *= .55; g.fillRect(-1.5, -h - 14, 3, h + 24); g.fillRect(-p.s, -h, p.s * 2, h); }
   };
   const f = (t) => { const d = Math.min(.04, (t - lalu) / 1000 || .016); lalu = t; x2.clearRect(0, 0, W, H); P = P.filter((p) => { p.t += d; if (p.t < 0) return true; const q = p.t / p.h; if (q >= 1 || p.y > H + 60) return false; p.k = p.t; p.vx *= 1 - (p.gx || 0) * d; p.vy = p.vy * (1 - (p.gy || 0) * d) + (p.g || 0) * d; p.x += (p.vx + (p.ay ? Math.sin(p.t * 5 + p.u) * p.ay : 0)) * d; p.y += p.vy * d; p.rot += p.vr * d; x2.save(); x2.globalAlpha = Math.min(1, (1 - q) * (p.pd || 3)) * (p.o || 1); x2.translate(p.x, p.y); x2.rotate(p.rot); G[p.b](x2, p, q); x2.restore(); return true; }); if (P.length) raf = requestAnimationFrame(f); else { raf = 0; x2.clearRect(0, 0, W, H); } };
-  const tambah = (o) => { if (tenang || P.length > 640) return; P.push({b: 'segi', x: W / 2, y: H * .36, vx: 0, vy: 0, g: 0, s: 6, w: pilih(Z), h: 1, t: 0, u: Math.random() * 6, vu: acakA(4, 11), rot: 0, vr: 0, k: 0, ...o}); if (!raf) { lalu = performance.now(); raf = requestAnimationFrame(f); } };
-  const sebar = (n, fn) => { for (let i = 0; i < n; i++) tambah(fn(i, i / n)); };
+  const tambah = (o) => { if (tenang || P.length > 640 * KUA.v().butir) return; P.push({b: 'segi', x: W / 2, y: H * .36, vx: 0, vy: 0, g: 0, s: 6, w: pilih(Z), h: 1, t: 0, u: Math.random() * 6, vu: acakA(4, 11), rot: 0, vr: 0, k: 0, ...o}); if (!raf) { lalu = performance.now(); raf = requestAnimationFrame(f); } };
+  const sebar = (n, fn) => { if (n > 20) n = KUA.n(n); for (let i = 0; i < n; i++) tambah(fn(i, i / n)); };
   let papanP = null;
   const pecah = (x, y, n, w, b = 'segi', v = 420, s = [4, 10]) => sebar(n, () => { const a = Math.random() * 6.283, k = acakA(.3, 1) * v; return {b, x, y, vx: Math.cos(a) * k, vy: Math.sin(a) * k - 90, g: 620, gx: 1.6, s: acakA(...s), w: pilih(w), h: acakA(.8, 1.5), vr: acakA(-7, 7)}; });
   const cincin = (x, y, w, r1 = 300, tunda = 0, s = 9) => tambah({b: 'cincin', x, y, r0: 24, r1, s, w, h: .75, t: -tunda, pd: 2});

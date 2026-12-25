@@ -23,13 +23,25 @@ Untuk pindah ke project Supabase lain: jalankan `server/siapkan-ranking.sql` di 
 - **Menyembunyikan pemain:** Table Editor > `peringkat`, ubah kolom `sembunyi` menjadi `true`.
 - **Mengosongkan ranking sebelum rilis:** hapus semua baris di `peringkat`.
 
+## Red Diamond dan ajak teman
+
+Tabelnya `harga`, `dompet`, dan `catatan_diamond`, dibuat oleh `server/diamond.sql`. Pembayaran belum dipasang, jadi diamond hanya bisa ditambah pemilik.
+
+- **Mengisi diamond pemain:** minta kode pemainnya (ada di tab Dompet), lalu di SQL Editor jalankan `select gx.isi_diamond('KODEPEMAIN', 1000, 'top up 25 Des');`. Angka minus mengurangi.
+- **Mengubah harga:** Table Editor > `harga`. `aktif = false` berarti berhenti dijual.
+- **Ajak teman:** teman dihitung sah kalau sudah ikut ranking dan punya 50 XP. Hadiahnya GenCoin, paling banyak 20 teman.
+
+## Dua bahasa
+
+Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung ke versi Inggris: tambahkan `?lang=en`. Isi folder `en/` dirakit otomatis dari kamus, jadi jangan diubah satu per satu.
+
 ## Batasnya
 
 - Isi repo publik bisa dilihat dan disalin siapa saja.
 - Skor dihitung di browser pemain. Server menolak lonjakan yang mustahil, tetapi belum anti curang sepenuhnya, jadi jangan dipakai untuk lomba berhadiah.
 - Progres terikat ke browser. Ganti HP atau hapus data browser berarti mulai dari awal.
 - Paket gratis Supabase dijeda kalau seminggu tidak dipakai (tinggal dinyalakan lagi dari dashboard), dan membatasi 30 pemain baru per jam dari satu jaringan internet.
-- GitHub Pages tidak untuk situs yang menjual sesuatu. Pindahkan ke hosting lain sebelum top up GenCoin dibuka.
+- GitHub Pages tidak untuk situs yang menjual sesuatu. Pindahkan ke hosting lain sebelum top up Red Diamond dibuka.
 - GEN menjawab dari hitungan data, belum memakai AI.
 
 ## Isi folder

@@ -18,28 +18,29 @@ dash.calc('statistik', {inputs: ['analisis'], title: 'Statistik uji maju', descr
 }});
 
 // Risiko: hitungannya sama dengan Risk Engine di aplikasi GenFX.
-const RISIKO = 0.0025, LOT_MIN = 0.01, SLIP = 0.10;
+// Batas rugi dipilih pengguna: 0,25% sampai 2% dari modal, bawaannya 1%.
+const RISIKO = 0.01, LOT_MIN = 0.01, SLIP = 0.10, risikoKu = () => { const p = +dash.params().persen; return [.25, .5, 1, 2].includes(p) ? p / 100 : RISIKO; };
+const uangKu = () => dash.params().uang === 'usd' ? 'usd' : 'rp', kursKu = () => (satu('kurs') || {}).nilai || 18000, modalKu = (k = kursKu()) => { const p = dash.params(); return uangKu() === 'usd' ? (+p.musd || 100) * k : +p.modal; };
 const ukur = (jarak, ons, modal, kurs) => {
-  const perLot = (jarak + SLIP) * ons * kurs, anggaran = modal * RISIKO, min = perLot * LOT_MIN;
+  const batas = risikoKu(), perLot = (jarak + SLIP) * ons * kurs, anggaran = modal * batas, min = perLot * LOT_MIN;
   const lot = Math.floor(anggaran / perLot / LOT_MIN + 1e-9) * LOT_MIN;
   return {jarak, anggaran: Math.round(anggaran), lot: Math.round(lot * 100) / 100, risiko: Math.round(min), persen: Math.round(min / modal * 10000) / 100,
-    modal_dibutuhkan: Math.round(min / RISIKO), sl_terjauh: Math.max(0, Math.round((anggaran / (LOT_MIN * ons * kurs) - SLIP) * 100) / 100), keputusan: lot >= LOT_MIN ? 'Boleh' : 'NO TRADE'};
+    modal_dibutuhkan: Math.round(min / batas), sl_terjauh: Math.max(0, Math.round((anggaran / (LOT_MIN * ons * kurs) - SLIP) * 100) / 100), keputusan: lot >= LOT_MIN ? 'Boleh' : 'NO TRADE'};
 };
 dash.calc('hitungan', {inputs: ['analisis', 'berita'], title: 'Hitungan risiko', description: 'Risiko dari modal, ukuran kontrak, jarak stop loss, dan kurs.', fn: (analisis, berita) => {
   const p = dash.params(), r = isi(analisis, 'ringkas')[0] || {}, k = (isi(berita, 'kurs')[0] || {}).nilai, jarak = Number(p.sl) || r.jarak_sl;
   if (!k || !jarak) return [];
-  const u = ukur(jarak, Number(p.kontrak), Number(p.modal), k);
+  const u = ukur(jarak, Number(p.kontrak), modalKu(k), k);
   return [{...u, risiko_minimum: u.risiko, persen_minimum: u.persen}];
-}});
-dash.calc('kelayakan', {inputs: ['berita'], title: 'Risiko per ukuran lot dan stop loss', description: 'Rugi di 0.01 lot untuk tiap ukuran kontrak dan jarak stop loss.', fn: (berita) => {
-  const p = dash.params(), k = (isi(berita, 'kurs')[0] || {}).nilai;
-  return k ? [[100, 'Standar'], [10, 'Mini'], [1, 'Mikro']].flatMap(([ons, ukuran]) => [5, 8, 12, 16, 24].map((j) => ({ukuran, ons, ...ukur(j, ons, Number(p.modal), k)}))) : [];
 }});
 
 // bantuan tampilan
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const wib = (x, jam = true) => { const d = new Date(new Date(x).getTime() + 7 * 36e5); const t = `${d.getUTCDate()} ${BLN[d.getUTCMonth()]}`; return jam ? `${t} ${String(d.getUTCHours()).padStart(2, '0')}.${String(d.getUTCMinutes()).padStart(2, '0')}` : t; };
+const angkaB = (x, d = 0) => Number(x).toLocaleString('id-ID', {minimumFractionDigits: d, maximumFractionDigits: d});
 const rp = (x) => 'Rp' + Math.round(x).toString().replace(/\B(?=(\d{3})+$)/g, '.');
+// semua uang di aplikasi mengikuti satu pilihan: rupiah atau dolar
+const usd = (x) => `$${Math.abs(x) >= 1000 ? Math.round(x).toLocaleString('en-US') : Math.abs(x) >= 100 ? Math.round(x) : Number(x).toFixed(2)}`, uangR = (x) => uangKu() === 'usd' ? usd(x / kursKu()) : rp(x), uangS = (x) => uangKu() === 'usd' ? usd(x / kursKu()) : rpS(x);
 const f2 = (x) => Number(x).toFixed(2);
 const rows = (id) => { const g = dash.data(id); return g.status === 'ok' && Array.isArray(g.data) ? g.data : []; };
 const satu = (id) => rows(id)[0];
@@ -67,7 +68,7 @@ function gerbang(now = Date.now()) {
   g.berita = aktif ? [false, `${aktif.acara}, ${wib(aktif.waktu)} WIB`] : !adaKal ? [false, 'Kalender ekonomi belum diperbarui'] : [true, nanti ? `Berikutnya ${nanti.acara}, ${wib(nanti.waktu)} WIB` : 'Tidak ada berita besar yang tersisa minggu ini'];
   const hidup = now < new Date(r.berlaku).getTime();
   g.setup = r.aksi !== 'WAIT' && hidup ? [true, `${r.aksi}, risk/reward 1:${f2(r.rr)}`] : [false, r.aksi !== 'WAIT' ? `Setup ${r.aksi} sudah lewat waktunya` : r.jumlah_syarat ? `${r.lolos} dari ${r.jumlah_syarat} syarat ${r.bias} terpenuhi` : 'Arah pasar belum jelas'];
-  g.risiko = !h ? [false, 'Dihitung setelah ada arah setup'] : h.lot >= 0.01 ? [true, `${h.lot} lot masih di dalam batas`] : [false, `Lot minimum berisiko ${rp(h.risiko_minimum)}, batasnya ${rp(h.anggaran)}`];
+  g.risiko = !h ? [false, 'Dihitung setelah ada arah setup'] : h.lot >= 0.01 ? [true, `Lot ${lotT(h.lot)} masih di dalam batasmu`] : [false, `Lot terkecil berisiko ${uangR(h.risiko_minimum)}, batasmu ${uangR(h.anggaran)}`];
   const kunci = m.kunciSampai > now, lolos = !kunci && m.lolos && m.pada > now - 4 * 36e5;
   g.mental = kunci ? [false, `Terkunci: ${m.alasan}`] : lolos ? [true, 'Tenang dan siap'] : [false, 'Pemeriksaan belum diisi'];
   const tutup = Object.keys(g).filter((k) => !g[k][0]);
@@ -119,7 +120,7 @@ dash.draw('bias', (e) => { const r = satu('ringkas'); teks(e, r && (r.bias || 'b
 const baris = (...sel) => { const tr = el('tr'); sel.forEach((s) => { const [x, cls, nada] = Array.isArray(s) ? s : [s]; const td = el('td', x ?? '—', cls); if (nada) td.dataset.tone = nada; tr.append(td); }); return tr; };
 dash.draw('kejadian', (e) => e.replaceChildren(...rows('kejadian').slice(0, 9).map((x) => baris(wib(x.waktu), x.tf, x.kejadian, [f2(x.harga), 'n']))));
 dash.draw('kabar', (e) => { const k = rows('kabar')[0]; teks(e, k && k.teks); });
-dash.draw('setup', (e) => e.replaceChildren(...rows('setup').slice(0, 30).map((x) => { const tr = baris(wib(x.waktu), [x.arah, '', x.arah === 'BUY' ? 'go' : 'stop'], x.setup, [f2(x.entry), 'n'], [f2(x.stop_loss), 'n'], [f2(x.take_profit), 'n'], x.hasil || 'Berjalan', [x.r === null ? '—' : f2(x.r), 'n', x.r > 0 ? 'go' : x.r < 0 ? 'stop' : ''], x.mode); tr.dataset.key = x.id; return tr; })));
+dash.draw('setup', (e) => e.replaceChildren(...rows('setup').slice(0, 30).map((x) => { const tr = baris(wib(x.waktu), [x.arah, '', x.arah === 'BUY' ? 'go' : 'stop'], x.setup, [f2(x.entry), 'n'], [f2(x.stop_loss), 'n'], [f2(x.take_profit), 'n'], x.hasil || 'Berjalan', [x.r === null ? '—' : f2(x.r), 'n', x.r > 0 ? 'go' : x.r < 0 ? 'stop' : ''], kataD(x.mode)); tr.dataset.key = x.id; return tr; })));
 dash.draw('riwayat', (e) => e.replaceChildren(...rows('riwayat').slice(0, 12).map((x) => { const tr = baris(wib(x.waktu), [x.aksi, '', x.aksi === 'WAIT' ? 'hold' : 'go'], x.arah, [f2(x.harga), 'n'], [x.lolos, 'n']); tr.dataset.key = x.waktu; return tr; })));
 angka('s-jumlah', 'statistik', 'selesai', String); angka('s-menang', 'statistik', 'untung', String); angka('s-r', 'statistik', 'total_r', String);
 
@@ -232,33 +233,10 @@ dash.draw('dial', (e) => {
 dash.draw('syarat', (e) => { e.replaceChildren(...rows('syarat').map((c, i) => { const li = el('li', null, c.lolos ? 'ok' : ''), b = el('button'), p = el('p'); b.type = 'button'; b.append(el('i'), document.createTextNode(c.syarat), el('span', c.lolos ? 'Lolos' : 'Belum')); b.addEventListener('click', () => pilihSyarat(i, document)); p.append(el('span', c.catatan)); li.append(b, p); return li; })); if (syaratAktif === null) { const i = rows('syarat').findIndex((c) => !c.lolos); syaratAktif = i < 0 ? null : i; } tandaiSyarat(document); });
 
 // risiko
-const MODAL = [1e5, 25e4, 5e5, 1e6, 2e6, 3e6, 5e6, 75e5, 1e7, 15e6, 2e7, 3e7, 5e7, 75e6, 1e8];
-const rpS = (x) => x >= 1e6 ? `Rp${(x / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',')} jt` : x >= 1e4 ? `Rp${Math.round(x / 1e3)} rb` : rp(x);
-dash.draw('r-uang', (e) => teks(e, rp(dash.params().modal)));
-angka('r-jarak', 'hitungan', 'jarak');
-dash.draw('r-keputusan', (e) => { const r = satu('hitungan'); teks(e, r && r.keputusan); if (r) e.dataset.tone = r.keputusan === 'Boleh' ? 'go' : 'stop'; });
-angka('r-lot', 'hitungan', 'lot', (x) => x ? String(x) : '0'); angka('r-persen', 'hitungan', 'persen_minimum', String); angka('r-modal', 'hitungan', 'modal_dibutuhkan', rp); angka('r-maks', 'hitungan', 'sl_terjauh');
-dash.draw('duel', {mount: (e) => { const b = [['Batas risikomu', '#176342'], ['Rugi di 0.01 lot', '#A9321B']].map(([t, w]) => { const a = el('p', null, 't'), v = el('b', '—'), k = el('div', null, 'k'), i = el('i'); a.append(el('span', t), v); i.style.background = w; k.append(i); e.append(a, k); return {v, i}; }); return b; },
-  update: (e, [a, b]) => { const r = satu('hitungan'); if (!r) { a.v.textContent = b.v.textContent = '—'; return; } const m = Math.max(r.anggaran, r.risiko_minimum); a.v.textContent = rp(r.anggaran); b.v.textContent = rp(r.risiko_minimum); a.i.style.width = `${r.anggaran / m * 100}%`; b.i.style.width = `${r.risiko_minimum / m * 100}%`; b.i.style.background = r.risiko_minimum > r.anggaran ? '#A9321B' : '#7A5200'; }, unmount: () => {}});
-dash.draw('kisi', (e) => {
-  const d = rows('kelayakan'), p = dash.params(); if (!d.length) { e.replaceChildren(); return; }
-  const fokus = e.contains(document.activeElement) ? document.activeElement.dataset.sel : null;
-  const t = el('table', null, 'heat'), js = [...new Set(d.map((x) => x.jarak))], h = el('tr'); h.append(el('th', 'Stop loss'), ...js.map((j) => el('th', `$${j}`))); t.append(h);
-  [...new Set(d.map((x) => x.ukuran))].forEach((u) => { const tr = el('tr'); tr.append(el('th', u)); d.filter((x) => x.ukuran === u).forEach((x) => { const td = el('td'), ya = x.keputusan === 'Boleh', b = el('button', rpS(x.risiko), ya ? 'ok' : ''); b.type = 'button'; b.dataset.sel = `${x.ons}-${x.jarak}`; b.append(el('small', ya ? 'Boleh' : 'Terlalu besar')); if (+p.kontrak === x.ons && +p.sl === x.jarak) b.classList.add('now'); b.setAttribute('aria-label', `${u}, stop loss ${x.jarak} dolar, rugi ${rp(x.risiko)}, ${ya ? 'boleh' : 'terlalu besar'}`); b.addEventListener('click', () => dash.setParams({kontrak: x.ons, sl: x.jarak})); td.append(b); tr.append(td); }); t.append(tr); });
-  e.replaceChildren(t); if (fokus) { const b = e.querySelector(`[data-sel="${fokus}"]`); if (b) b.focus(); }
-});
+const rpS = (x) => x >= 1e9 ? `Rp${angkaB(x / 1e9, x >= 1e10 ? 0 : 1)} M` : x >= 1e6 ? `Rp${angkaB(x / 1e6, x >= 1e7 || x % 1e6 < 5e4 ? 0 : 1)} jt` : x >= 1e4 ? `Rp${Math.round(x / 1e3)} rb` : rp(x);
 let antre = 0, titip = {};
 const setel = (x) => { Object.assign(titip, x); if (!antre) antre = requestAnimationFrame(() => { antre = 0; const y = titip; titip = {}; dash.setParams(y); }); };
-semua('#gx-modal', (i) => i.addEventListener('input', () => setel({modal: MODAL[+i.value]})));
-semua('#gx-sl', (i) => i.addEventListener('input', () => setel({sl: +i.value})));
-semua('[data-kontrak]', (i) => i.addEventListener('change', () => dash.setParams({kontrak: +i.value})));
-semua('[data-ikut]', (b) => b.addEventListener('click', () => dash.setParams({sl: 0})));
 const selaras = () => {
-  const p = dash.params(), r = satu('ringkas'), sl = +p.sl || (r && r.jarak_sl) || 12, isiRel = (i) => i.style.setProperty('--v', `${(i.value - i.min) / (i.max - i.min) * 100}%`);
-  semua('#gx-modal', (i) => { const k = d3.minIndex(MODAL, (m) => Math.abs(m - p.modal)); if (+i.value !== k) i.value = k; isiRel(i); i.setAttribute('aria-valuetext', rp(p.modal)); });
-  semua('#gx-sl', (i) => { if (Math.abs(+i.value - sl) > .26) i.value = sl; isiRel(i); });
-  semua('[data-kontrak]', (i) => { i.checked = +i.value === +p.kontrak; });
-  semua('[data-ikut]', (b) => { b.setAttribute('aria-pressed', !+p.sl); });
   pesanSim(); penanda();
 };
 
@@ -293,9 +271,9 @@ dash.draw('mundur', {mount: (e) => { let hidup = false; const jalan = () => { co
 
 // berita
 let saring = '';
-semua('[data-saring]', (b) => b.addEventListener('click', () => { saring = b.dataset.saring; semua('[data-saring]', (x) => x.setAttribute('aria-pressed', x === b)); dash.draw('kalender'); }));
+semua('[data-saring]', (b) => b.addEventListener('click', () => { saring = b.dataset.saring; semua('[data-saring]', (x) => x.setAttribute('aria-pressed', x === b)); dash.draw('kalender'); dash.draw('kamus-acara'); }));
 dash.draw('kalender', (e) => { const d = rows('kalender').filter((x) => !saring || x.dampak === saring);
-  e.replaceChildren(...(d.length ? d.map((x) => { const li = el('li', null, new Date(x.waktu) < Date.now() ? 'lewat' : ''), k = el('div'); k.append(document.createTextNode(x.acara)); const ket = [x.perkiraan && `Perkiraan ${x.perkiraan}`, x.sebelumnya && `sebelumnya ${x.sebelumnya}`].filter(Boolean).join(', '); if (ket) k.append(el('small', ket)); li.append(el('span', wib(x.waktu)), el('span', x.dampak, `tag ${{Tinggi: 't', Sedang: 's'}[x.dampak] || ''}`), k); return li; }) : [el('li', 'Tidak ada acara dengan dampak ini.')])); });
+  e.replaceChildren(...(d.length ? d.map((x) => { const li = el('li', null, new Date(x.waktu) < Date.now() ? 'lewat' : ''), k = el('div'); k.append(document.createTextNode(x.acara)); const ket = [x.perkiraan && `Perkiraan ${x.perkiraan}`, x.sebelumnya && `sebelumnya ${x.sebelumnya}`].filter(Boolean).join(', '); if (ket) k.append(el('small', ket)); const a = acaraDari(x.acara); if (a) { const q = el('button', 'Apa ini?', 'ac-b'); q.type = 'button'; q.setAttribute('aria-label', `Apa itu ${x.acara}?`); q.addEventListener('click', () => lihatAcara(a, x, q)); k.append(q); } li.append(el('span', wib(x.waktu)), el('span', kataD(x.dampak), `tag ${{Tinggi: 't', Sedang: 's'}[x.dampak] || ''}`), k); return li; }) : [el('li', 'Tidak ada acara dengan dampak ini.')])); });
 const acaraNanti = () => rows('kalender').filter((x) => new Date(x.waktu) > Date.now()).sort((a, b) => new Date(a.waktu) - new Date(b.waktu))[0];
 const lagi = (ms) => { const m = Math.round(ms / 6e4), h = Math.floor(m / 60); return h >= 24 ? `${Math.floor(h / 24)} hari ${h % 24} jam lagi` : h ? `${h} jam ${m % 60} menit lagi` : `${m} menit lagi`; };
 dash.draw('acara', (e) => { const x = acaraNanti(); teks(e, x ? x.acara : rows('kalender').length ? 'Tidak ada lagi minggu ini' : null); });
@@ -322,9 +300,9 @@ dash.draw('b-waktu', (e) => { const v = titik(); teks(e, v && `${wib(v.waktu)} W
 ['buka', 'tinggi', 'rendah', 'tutup'].forEach((k) => dash.draw(`b-${k}`, (e) => { const v = titik(); teks(e, v && f2(v[k])); }));
 dash.draw('b-rsi', (e) => { const v = titik(); teks(e, v && v.rsi !== null ? String(v.rsi) : null); });
 const rencanaAwal = () => { const r = satu('ringkas'); if (!r) return null; return r.entry && r.stop_loss && r.take_profit ? {entry: r.entry, stop: r.stop_loss, target: r.take_profit} : {entry: r.harga, stop: r.harga - 10, target: r.harga + 20}; };
-const hitungSim = () => { const s = C.sim, p = dash.params(), k = (satu('kurs') || {}).nilai; if (!s || !k) return null; const jarak = Math.abs(s.entry - s.stop), sah = jarak > 0 && (s.stop - s.entry) * (s.target - s.entry) < 0, u = ukur(jarak, +p.kontrak, +p.modal, k); return {sah, arah: s.stop > s.entry ? 'SELL' : 'BUY', jarak, rr: sah ? Math.abs(s.target - s.entry) / jarak : 0, risiko: u.risiko, untung: Math.abs(s.target - s.entry) * p.kontrak * k * LOT_MIN, batas: u.anggaran}; };
+const hitungSim = () => { const s = C.sim, p = dash.params(), k = (satu('kurs') || {}).nilai; if (!s || !k) return null; const jarak = Math.abs(s.entry - s.stop), sah = jarak > 0 && (s.stop - s.entry) * (s.target - s.entry) < 0, u = ukur(jarak, +p.kontrak, modalKu(k), k); return {sah, arah: s.stop > s.entry ? 'SELL' : 'BUY', jarak, rr: sah ? Math.abs(s.target - s.entry) / jarak : 0, risiko: u.risiko, untung: Math.abs(s.target - s.entry) * p.kontrak * k * LOT_MIN, batas: u.anggaran}; };
 const simDraw = (n, fn) => dash.draw(n, (e) => { const h = hitungSim(); teks(e, h && (h.sah || n === 'sim-batas') ? fn(h, e) : null); });
-simDraw('sim-arah', (h, e) => { e.dataset.tone = h.arah === 'BUY' ? 'go' : 'stop'; return h.arah; }); simDraw('sim-rr', (h) => f2(h.rr)); simDraw('sim-jarak', (h) => f2(h.jarak)); simDraw('sim-risiko', (h) => rp(h.risiko)); simDraw('sim-untung', (h) => rp(h.untung)); simDraw('sim-batas', (h) => rp(h.batas));
+simDraw('sim-arah', (h, e) => { e.dataset.tone = h.arah === 'BUY' ? 'go' : 'stop'; return h.arah; }); simDraw('sim-rr', (h) => f2(h.rr)); simDraw('sim-jarak', (h) => uangR(h.jarak * kursKu())); simDraw('sim-risiko', (h) => uangR(h.risiko)); simDraw('sim-untung', (h) => uangR(h.untung)); simDraw('sim-batas', (h) => uangR(h.batas));
 function pesanSim() { const h = hitungSim(), k = !h ? '' : !h.sah ? 'salah' : h.risiko > h.batas ? 'rugi' : h.rr < 1.5 ? 'rr' : 'baik'; semua('[data-sim-pesan]', (p) => { p.hidden = p.dataset.simPesan !== k; }); }
 const simUlang = () => { SIM.forEach((n) => dash.draw(n)); pesanSim(); };
 const GRIP = [['entry', 'Entry', '#FFC63A'], ['stop', 'Stop', '#FF5A45'], ['target', 'Target', '#24DB8C']];

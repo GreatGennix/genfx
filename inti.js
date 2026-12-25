@@ -1,7 +1,7 @@
 // Inti data: sumber dari database, nilai turunan, gambar yang ikut berubah, dan setelan risiko.
 const dash = (() => {
   const sumber = {emas: {status: 'loading', data: []}, analisis: {status: 'loading', data: []}, berita: {status: 'loading', data: []}, mental: {status: 'loading', data: []}};
-  const turunan = {}, gambar = {}, dengar = [], keadaan = new WeakMap(), bawaan = {modal: 1e6, kontrak: 100, sl: 0};
+  const turunan = {}, gambar = {}, dengar = [], keadaan = new WeakMap(), bawaan = {modal: 1e6, musd: 100, uang: 'rp', kontrak: 1, sl: 0, lot: .01, persen: 1};
   let p = {...bawaan}, versi = 0;
   try { p = {...p, ...JSON.parse(localStorage.getItem('gx-setelan') || '{}')}; } catch {}
   const data = (id) => {
@@ -26,7 +26,7 @@ const dash = (() => {
     data, draw, segar, gambarDi: semuaGambar,
     calc: (id, c) => { turunan[id] = c; }, onData: (f) => { dengar.push(f); },
     params: () => ({...p}), setParams: (x) => { p = {...p, ...x}; try { localStorage.setItem('gx-setelan', JSON.stringify(p)); } catch {} segar(); },
-    isi: (id, status, d) => { sumber[id] = {status, data: d}; segar(); }, setLink: (k) => { try { history.replaceState(null, '', `#${k}`); } catch { location.hash = k; } }
+    isi: (id, status, d) => { sumber[id] = {status, data: terjemahData(id, d)}; segar(); }, setLink: (k) => { try { history.replaceState(null, '', `#${k}`); } catch { location.hash = k; } }
   };
 })();
 

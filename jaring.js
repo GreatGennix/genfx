@@ -83,5 +83,7 @@ const JARING = (() => {
 
   A.ket = () => rahasia ? 'Ranking dimatikan: kunci yang dipasang salah' : !A.ada ? 'Ranking bersama belum dinyalakan' : A.putus ? 'Server ranking belum terjangkau, dicoba lagi otomatis' : 'Menyambungkan';
   A.pendapat = async (d) => { if (!sb) throw new Error('belum dinyalakan'); await Promise.race([masuk(), tidur(12e3).then(() => { throw new Error('server tidak terjangkau'); })]); const {error: e} = await sb.rpc('kirim_pendapat', d); if (e) throw e; };
+  // dompet diamond dan ajak teman: server yang menghitung, browser hanya menampilkan
+  A.rpc = async (n, d = {}) => { if (!sb) throw new Error('belum dinyalakan'); await Promise.race([masuk(), tidur(12e3).then(() => { throw new Error('server tidak terjangkau'); })]); const {data, error: e} = await sb.rpc(n, d); if (e) throw e; return data; };
   return A;
 })();

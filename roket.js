@@ -16,7 +16,7 @@ function gameRoket() {
   atas.append(bJeda, jb, kn); K.append(cv, atas, ny, gs, bJam, pesan);
 
   // ukuran layar
-  let W = 0, H = 0, r = 1, s = 1, v0 = 160, mutu = 2, raf = 0, keadaan = 'siap', mati = false, galat = 0;
+  let W = 0, H = 0, r = 1, s = 1, v0 = 160, mutu = KUA.v().tajam, raf = 0, keadaan = 'siap', mati = false, galat = 0;
   const X0 = () => W * (W < 700 ? .22 : .2);
   const kanvas = (w, h, f, k = r) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * k)); c.height = Math.max(1, Math.ceil(h * k)); const q = c.getContext('2d'); q.scale(k, k); f(q, w, h); c._w = w; c._h = h; return c; };
   const G = {roket: gambarFile('roket'), koin: gambarFile('koin'), bintang: gambarFile('bintang')}, BT = RACUN.map((x) => dariSvg(botolSvg(...x[2]))); let P = {}, langit = [], awanB = [], bukit = null, bukitL = 1, taburan = null;
@@ -38,7 +38,7 @@ function gameRoket() {
     const h0 = rows('emas').slice(-60).map((v) => v.tutup), d = h0.length > 12 ? h0 : Array.from({length: 40}, (_, i) => 50 + Math.sin(i / 3) * 20 + Math.sin(i * 1.7) * 9), lo = Math.min(...d), hi = Math.max(...d), lw = Math.max(13, W / 26), tg = H * .2; bukitL = lw * (d.length - 1); bukit = kanvas(bukitL, tg + 50, (q, w, h) => { for (let i = 0; i < d.length - 1; i++) { const f = (z) => h - 34 - (z - lo) / (hi - lo || 1) * (tg - 24), a = f(d[i]), b = f(d[i + 1]), up = b <= a; q.fillStyle = up ? '#0E7F5B' : '#C8503F'; q.fillRect(i * lw + lw * .4, Math.min(a, b) - 8, 2, Math.abs(a - b) + 22); q.beginPath(); q.roundRect(i * lw + lw * .14, Math.min(a, b), lw * .72, Math.max(7, Math.abs(a - b)), 3); q.fill(); } }, bk);
   }
   function ukur() {
-    const w = K.clientWidth, h = K.clientHeight; if (!w || !h) return; const lama = H; W = w; H = h; s = Math.max(.86, Math.min(1.3, Math.min(W / 420, H / 780) || 1)); v0 = Math.max(150, Math.min(330, W * .4)); r = Math.min(mutu, devicePixelRatio || 1, Math.sqrt(1.5e6 / (W * H))); cv.width = Math.round(W * r); cv.height = Math.round(H * r); if (lama && lama !== H) { const k = H / lama; y *= k; benda.forEach((b) => { b.y *= k; }); } else if (!lama) y = H * .5; siapkan(); lukis(0);
+    const w = K.clientWidth, h = K.clientHeight; if (!w || !h) return; const lama = H; W = w; H = h; s = Math.max(.86, Math.min(1.3, Math.min(W / 420, H / 780) || 1)); v0 = Math.max(150, Math.min(330, W * .4)); r = Math.min(mutu, devicePixelRatio || 1, Math.sqrt(KUA.v().piksel / (W * H))); cv.width = Math.round(W * r); cv.height = Math.round(H * r); if (lama && lama !== H) { const k = H / lama; y *= k; benda.forEach((b) => { b.y *= k; }); } else if (!lama) y = H * .5; siapkan(); lukis(0);
   }
 
   // keadaan permainan

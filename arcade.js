@@ -65,7 +65,7 @@ semua('canvas[data-pixel]', (cv) => { const x = cv.getContext('2d'), w = cv.widt
 Object.keys(GAME).forEach((k) => dash.draw(`rekor-${k}`, (e) => { const v = (GX.arcade.terbaik || {})[k]; e.textContent = v === undefined ? 'Belum dimainkan' : `Rekor ${v} ${GAME[k].satuan}`; }));
 
 // mulai
-GX.mulai().then(() => { modeDraw(); mulaiPeringkat(); mulaiTopup(); pakaiTema(); benihStat(); setTimeout(cekKartu, 4000); kirimPeringkat(); cekLencana(); sambut(); if (GX.obrolan.length) { disapa = true; pesanEl().replaceChildren(); GX.obrolan.slice(-14).forEach((x) => gelembung(x.d, x.l || x.t)); } });
+GX.mulai().then(() => { modeDraw(); mulaiPeringkat(); mulaiTopup(); DM.muat(true); pakaiTema(); benihStat(); setTimeout(cekKartu, 4000); kirimPeringkat(); cekLencana(); sambut(); if (GX.obrolan.length) { disapa = true; pesanEl().replaceChildren(); GX.obrolan.slice(-14).forEach((x) => gelembung(x.d, x.l || x.t)); } });
 (window.claude && claude.use ? claude.use('sample').catch(() => null) : Promise.resolve(null)).then((s) => { sampel = s || false; modeDraw(); dash.draw('layanan'); });
 VOKAL.mulai(); document.addEventListener('visibilitychange', () => { if (document.hidden) VOKAL.henti(); });
 { const k = location.hash.slice(1); buka_tab(TAB.includes(k) ? k : 'beranda', false); }

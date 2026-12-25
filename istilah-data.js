@@ -1,6 +1,7 @@
 // Glosarium GenFX. Tiap baris: [istilah, kategori, arti, contoh atau pengingat, gambar]
 // Gambar "c:" berisi candle o,h,l,c (0 sampai 100). Gambar "l:" berisi garis x,y; garis kedua sesudah "|" adalah garis bantu.
 const KATEGORI = {forex: 'Forex', emas: 'Emas', chart: 'Chart', candle: 'Candle', pola: 'Pola', order: 'Order', risiko: 'Risiko', indikator: 'Indikator', makro: 'Makro', psikologi: 'Psikologi'};
+const IST_ASAL = {}; // versi Inggris mengisi ini dengan nama asalnya, supaya catatan hafalan tetap cocok di dua bahasa
 const ISTILAH = [
   ['Forex', 'forex', 'Pasar tempat mata uang diperjualbelikan. Ini pasar terbesar di dunia, sekitar $9.5 triliun per hari pada April 2025 menurut BIS.', 'Singkatan dari foreign exchange.'],
   ['Pair', 'forex', 'Pasangan dua mata uang yang harganya dibandingkan. Yang ditulis di depan dibeli, yang di belakang dipakai membayar.', 'EUR/USD 1.08 artinya 1 euro seharga 1.08 dolar.'],
@@ -121,7 +122,7 @@ const ISTILAH = [
   ['Stop out', 'risiko', 'Broker menutup posisimu secara paksa karena dana jaminan habis.', 'Terjadi setelah margin call diabaikan.'],
   ['Balance', 'risiko', 'Saldo akun dari transaksi yang sudah ditutup.', 'Tidak berubah selama posisi masih terbuka.'],
   ['Equity', 'risiko', 'Nilai akun saat ini: balance ditambah atau dikurangi floating.', 'Angka inilah yang menentukan margin call.'],
-  ['Risiko per trade', 'risiko', 'Bagian modal yang rela hilang dalam satu transaksi.', 'GenFX memakai 0.25%, jadi Rp2.500 dari modal Rp1 juta.'],
+  ['Risiko per trade', 'risiko', 'Bagian modal yang rela hilang dalam satu transaksi.', 'GenFX menyarankan 1%, jadi Rp10.000 dari modal Rp1 juta.'],
   ['Position sizing', 'risiko', 'Menghitung ukuran lot dari jarak stop loss dan batas rugi.', 'Lot = batas rugi / (jarak stop x nilai per lot).'],
   ['Risk/reward', 'risiko', 'Perbandingan jarak stop loss dan jarak target.', 'Risiko $10 untuk target $20 berarti 1:2.', 'l:0,60 30,58 60,34 100,12|0,60 100,60|0,84 100,84|0,12 100,12'],
   ['R', 'risiko', 'Satuan risiko. 1R adalah jumlah yang kamu risikokan di satu trade.', 'Untung dua kali risiko ditulis +2R.'],
@@ -129,7 +130,7 @@ const ISTILAH = [
   ['Ekspektansi', 'risiko', 'Rata-rata hasil per trade dalam jangka panjang.', '(Win rate x rata-rata untung) dikurangi (loss rate x rata-rata rugi).'],
   ['Profit factor', 'risiko', 'Total untung dibagi total rugi.', 'Di atas 1 berarti untung, sebelum melihat jumlah sampelnya.'],
   ['Drawdown', 'risiko', 'Penurunan akun dari puncak ke titik terendah berikutnya.', 'Turun 50% butuh naik 100% untuk kembali.', 'l:0,70 22,34 34,42 50,14 72,76 88,58 100,62|0,14 100,14'],
-  ['Batas rugi harian', 'risiko', 'Batas total rugi dalam sehari. Kalau tercapai, berhenti sampai besok.', 'GenFX memakai 0.5% dari modal.'],
+  ['Batas rugi harian', 'risiko', 'Batas total rugi dalam sehari. Kalau tercapai, berhenti sampai besok.', 'GenFX menyarankan 2% dari modal, atau dua kali kalah.'],
   ['Overleverage', 'risiko', 'Memakai posisi yang terlalu besar dibanding modal.', 'Satu gerak kecil sudah bisa menghabiskan akun.'],
   ['Korelasi', 'risiko', 'Seberapa mirip dua aset bergerak. Membuka dua posisi yang berkorelasi berarti menggandakan risiko.', 'Emas dan dolar sering berlawanan arah.'],
   ['Averaging down', 'risiko', 'Menambah posisi saat rugi supaya harga rata-rata membaik.', 'Tanpa batas, satu tren panjang bisa menghabiskan akun.'],
@@ -191,7 +192,7 @@ const ISTILAH = [
   ["Gambler's fallacy", 'psikologi', 'Mengira setelah kalah beruntun pasti akan menang.', 'Tiap trade berdiri sendiri.'],
   ['Trading plan', 'psikologi', 'Aturan tertulis: kapan masuk, kapan keluar, berapa risikonya, dan kapan berhenti.', 'Dibuat saat tenang, dipakai saat panik.'],
   ['Disiplin', 'psikologi', 'Menjalankan rencana walaupun sedang tidak ingin.', 'Tidak entry juga termasuk disiplin.']
-].map(([n, k, a, c, g]) => ({n, k, a, c, g, id: n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}));
+].map(([n, k, a, c, g]) => ({n, k, a, c, g, id: (IST_ASAL[n] || n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}));
 
 const SUMBER = [
   ['BIS, survei tiga tahunan pasar valas April 2025', 'https://www.bis.org/publ/qtrpdf/r_qt2512b.pdf'],
