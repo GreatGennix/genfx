@@ -77,7 +77,7 @@ function gameRoket() {
   const DT = 1 / 120; let sisaDt = 0;
   function langkah(d) {
     tw += ((lambat > 0 ? .42 : 1) - tw) * Math.min(1, d * 7); const w = d * tw, kd = d * (tw + (1 - tw) * .55);
-    const main = keadaan === 'main', mauV = (tahan() ? -1 : 1) * H * .43; vy += (mauV - vy) * (1 - Math.exp(-kd * 5.6)); if (keadaan === 'latih' && latih === 0 && !tahan()) vy = Math.sin(performance.now() / 420) * 26; y += vy * kd; const a = Math.min(H * .2, 88 * s), b = H - 40 * s - 8; if (y < a) { y = a; vy = Math.max(0, vy); } if (y > b) { y = b; vy = Math.min(0, vy); }
+    const main = keadaan === 'main', mauV = (tahan() ? -1 : 1) * H * .43; vy += (mauV - vy) * (1 - Math.exp(-kd * 5.6)); if (keadaan === 'latih' && latih === 0 && !tahan()) vy = Math.sin(performance.now() / 420) * 26; y += vy * kd; const a = Math.min(H * .2, 88 * s), b = H - 86 * s; if (y < a) { y = a; vy = Math.max(0, vy); } if (y > b) { y = b; vy = Math.min(0, vy); }
     if (!main) { jarak += v0 * .55 * w; return; }
     waktu += w; lambat = Math.max(0, lambat - d); if (lambat === 0 && hit) { hit = 0; SFX.main('jamPulih'); } if (lambat > 0) hit = 1; kebal -= w; goyang = Math.max(0, goyang - d * 3); if (turbo > 0) { turbo = Math.max(0, turbo - w); gas = turbo / TURBO; if (!turbo) kebal = Math.max(kebal, .8); } else gas = Math.max(0, gas - w * .035);
     const tuju = turbo > 0 ? 1.85 : (1 + waktu * .0062) * (1 + gas * .32); lajuK += (tuju - lajuK) * Math.min(1, w * 4); jarak += v0 * lajuK * w; sambung();
@@ -117,7 +117,7 @@ function gameRoket() {
     try {
       if (keadaan === 'jeda' || keadaan === 'usai' || keadaan === 'siap') { if (keadaan === 'siap') { sisaDt = 0; jarak += v0 * .5 * d; y = H * .42 + Math.sin(t / 700) * 14; vy = Math.cos(t / 700) * 14; lukis(d); } return; }
       if (dr < 400) { tLaju += dr; if (++nLaju === 50) { if (tLaju / 50 > 23 && mutu > .8) { mutu = Math.max(.8, r * .74); const a = Math.min(mutu, devicePixelRatio || 1); r = a; cv.width = Math.round(W * r); cv.height = Math.round(H * r); } nLaju = tLaju = 0; } }
-      if (keadaan === 'hitung') { sisaHitung -= d; const n = Math.ceil(sisaHitung / .55); ubah('h', n, (v) => { if (v > 0) { bilang(String(v), 900, 'besar'); SFX.nada(v === 1 ? 660 : 440, .09, 'triangle', .06); } }); if (sisaHitung <= 0) { lama.h = null; keadaan = 'main'; bilang(waktu ? 'Lanjut!' : 'Ikuti jejak koin', 1500); SFX.main('kirim'); vy = 0; } lukis(d); hud(); return; }
+      if (keadaan === 'hitung') { sisaHitung -= d; if (!waktu) { y += (jalur(jarak) - y) * Math.min(1, d * 4.5); vy = 0; } const n = Math.ceil(sisaHitung / .55); ubah('h', n, (v) => { if (v > 0) { bilang(String(v), 900, 'besar'); SFX.nada(v === 1 ? 660 : 440, .09, 'triangle', .06); } }); if (sisaHitung <= 0) { lama.h = null; keadaan = 'main'; bilang(waktu ? 'Lanjut!' : 'Ikuti jejak koin', 1500); SFX.main('kirim'); vy = 0; } lukis(d); hud(); return; }
       if (keadaan === 'latih') latihan(d); sisaDt += d; let n = 0; while (sisaDt >= DT && n++ < 8 && (keadaan === 'main' || keadaan === 'latih')) { langkah(DT); sisaDt -= DT; } if (n >= 8) sisaDt = 0; if (mati) return; lukis(d); hud();
     } catch (e) { if (++galat > 30) akhir(); }
   }
