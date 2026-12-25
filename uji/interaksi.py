@@ -97,6 +97,20 @@ with sync_playwright() as pw:
             if not J(p, "!!document.querySelector('.gk-l, .rk-l') || document.querySelector('#isi-game').childElementCount > 0"): rusak.append(g)
             J(p, 'keLobi()')
         cek(f'18 game terbuka dan tertutup ({bhs})', not rusak and not p.galat, [rusak, p.galat]); p.context.close()
+
+    # 8. Show Off dan GenFX Market
+    p = buka(); W(p, 600); J(p, "buka_tab('profil')"); W(p, 700); J(p, "pamer()"); W(p, 1800)
+    ada = "(() => { const c = document.querySelector('dialog[open] canvas'); if (!c) return [0, 0]; const r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; const s = new Set(); for (let i = 0; i < d.length; i += 4 * 997) { if (d[i + 3] > 200) n++; s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); } return [Math.round(r.height), s.size]; })()"
+    v = J(p, ada); cek('kartu Show Off terlihat dan berisi gambar', v[0] > 200 and v[1] > 30, v)
+    J(p, "document.querySelectorAll('.so-t button')[2].click()"); W(p, 300); u0 = J(p, "(() => { const c = document.querySelector('dialog[open] canvas'); return c.height / c.width; })()"); J(p, "document.querySelectorAll('dialog[open] .so-c')[2].click()"); W(p, 900)
+    u1 = J(p, "(() => { const c = document.querySelector('dialog[open] canvas'); return c.height / c.width; })()"); cek('ukuran kartu bisa diganti', u0 != u1, [u0, u1])
+    kembali(p); cek('Back menutup Show Off, bukan aplikasinya', J(p, "!document.querySelector('dialog[open]') && kiniTab === 'profil'"))
+    J(p, "buka_tab('market')"); W(p, 1500); cek('Market terbuka tanpa server', J(p, "document.querySelectorAll('main .view:not([hidden]) button').length") > 20 and J(p, 'MK.siap()'))
+    s0 = J(p, 'DOM().saldo'); n = J(p, "(async () => { try { await MK.beli(MK.cari('x-c-bull'), crypto.randomUUID()); return 'terbeli'; } catch (e) { return 'ditolak'; } })()"); W(p, 300)
+    cek('tanpa server, pembelian ditolak dan saldo utuh', n == 'ditolak' and J(p, 'DOM().saldo') == s0 and not J(p, "MK.punya('x-c-bull', true)"), [n, s0, J(p, 'DOM().saldo')])
+    cek('penjaga toko hanya menawarkan yang terjangkau dan belum dimiliki', J(p, "(() => { DOM().saldo = 500; const S = saranB(9); return S.length > 0 && S.every((b) => MK.sanggup(b) && !MK.punya(b.id, true) && !MK.lewat(b)); })()"))
+    J(p, "DOM().saldo = 0"); cek('saldo nol: tidak ada saran palsu', J(p, 'saranB(9).length') == 0)
+    cek('tidak ada galat di Market', not p.galat, p.galat); p.context.close()
     b.close()
 
 print(f'{sum(hasil)} dari {len(hasil)} lolos')

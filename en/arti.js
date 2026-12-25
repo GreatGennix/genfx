@@ -9,4 +9,4 @@ const ARTI = {
 };
 const ARTI_BN = {tembaga: 'Forged copper', raksa: 'Flowing quicksilver', lantakan: 'Stacks of gold bars', rimba: 'Emerald forest', kutub: 'The cold of the North Pole', bara: 'Embers just lit', aurora: 'Northern lights made of candles', badai: 'A storm of gold dust', prisma: 'Light split apart', supernova: 'An exploding star', kawung: 'Golden kawung batik', neon: 'A city at night', galaksi: 'A swirl of stars', bullrun: 'People welcoming the fire', rubi: 'Pieces of red gem'};
 const ARTI_BK = {polos: 'No frame', perak: 'Silver frame', emas: 'Gold frame', zamrud: 'Emerald frame', berlian: 'Diamond frame'};
-const artiNick = (r) => { const id = NICKM[r.nk] && (r.lv || 0) >= lvItem('nick', r.nk) ? r.nk : /^k[0-4]$/.test(r.nk || '') ? r.nk : `r${Math.min(rankDari(r.x).no, +(/^r(\d{1,2})$/.exec(r.nk || '') || [0, 99])[1] || 1)}`; return ARTI[id] || ''; };
+const artiNick = (r) => { if (NICKX[r.nk]) return ARTI[r.nk]; const id = NICKM[r.nk] && (r.lv || 0) >= lvItem('nick', r.nk) ? r.nk : /^k[0-4]$/.test(r.nk || '') ? r.nk : `r${Math.min(rankDari(r.x).no, +(/^r(\d{1,2})$/.exec(r.nk || '') || [0, 99])[1] || 1)}`; return ARTI[id] || ''; };

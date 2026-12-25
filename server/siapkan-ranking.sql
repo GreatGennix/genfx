@@ -48,6 +48,17 @@ language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(s -> k) = 'string' and s ->> k ~ pola then s ->> k end
 $$;
 
+-- tampilan pemain: kode biasa diteruskan, kode barang market diperiksa kepemilikannya (tabelnya dibuat di market.sql)
+create or replace function gx.hias(aku uuid, s jsonb, k text, macam text) returns text
+language plpgsql stable security definer set search_path = '' as $$
+declare v text := gx.kode(s, k, '^[A-Za-z0-9_-]{1,30}$');
+begin
+  if v is null or v !~ '^x-' then return case when macam in ('tp', 'km', 'ct') then null else v end; end if;
+  if to_regclass('public.milik') is null then return null; end if;
+  return case when gx.punya_barang(aku, v, macam) then v end;
+end $$;
+revoke all on function gx.hias(uuid, jsonb, text, text) from public;
+
 create or replace function public.kirim_skor(s jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -94,8 +105,9 @@ begin
     'at', coalesce(gx.angka(s, 'at', 0, 100000), 0), 'kk', coalesce(gx.angka(s, 'kk', 0, 100), 0),
     'lv', coalesce(gx.angka(s, 'lv', 0, 30), 0), 'nu', coalesce(gx.angka(s, 'nu', 0, 100), 0),
     'a',  coalesce(nullif(gx.kode(s, 'a', '^[A-Za-z0-9_-]{1,30}$'), 'foto'), 'robot'),   -- foto pemain tidak pernah masuk server
-    'nk', coalesce(gx.kode(s, 'nk', '^[A-Za-z0-9_-]{1,30}$'), ''), 'bn', coalesce(gx.kode(s, 'bn', '^[A-Za-z0-9_-]{1,30}$'), ''),
-    'bk', coalesce(gx.kode(s, 'bk', '^[A-Za-z0-9_-]{1,30}$'), ''), 'pn', coalesce(gx.kode(s, 'pn', '^[A-Za-z0-9_,-]{0,80}$'), ''),
+    -- barang dari market diawali x- dan hanya ikut tampil kalau pemain benar-benar memilikinya menurut server
+    'nk', coalesce(gx.hias(aku, s, 'nk', 'nk'), ''), 'bn', coalesce(gx.hias(aku, s, 'bn', 'bn'), ''), 'bk', coalesce(gx.hias(aku, s, 'bk', 'bk'), ''),
+    'tp', gx.hias(aku, s, 'tp', 'tp'), 'km', gx.hias(aku, s, 'km', 'km'), 'ct', gx.hias(aku, s, 'ct', 'ct'), 'pn', coalesce(gx.kode(s, 'pn', '^[A-Za-z0-9_,-]{0,80}$'), ''),
     'pc', coalesce(gx.kode(s, 'pc', '^[0-4]{14}$'), ''), 'sk', gx.kode(s, 'sk', '^[A-Za-z0-9_-]{1,30}$'), 'h', gx.kode(s, 'h', '^[A-Za-z0-9_-]{1,30}$'));
 
   insert into public.peringkat as p (id, isi) values (aku, b)

@@ -38,6 +38,17 @@ Tabelnya `harga`, `dompet`, dan `catatan_diamond`, dibuat oleh `server/diamond.s
 - **Mengubah harga:** Table Editor > `harga`. `aktif = false` berarti berhenti dijual.
 - **Ajak teman:** teman dihitung sah kalau sudah ikut ranking dan punya 50 XP. Hadiahnya GenCoin, paling banyak 20 teman.
 
+## GenFX Market
+
+Toko barang tampilan dan latihan. Dibuat oleh `server/market.sql`, jalankan sesudah `siapkan-ranking.sql` dan `diamond.sql`. Browser hanya meminta; harga, saldo, dan kepemilikan diperiksa server.
+
+- **Mengubah harga, nama, atau berhenti menjual:** Table Editor > `barang`. Kolom `harga`, `mata` (`koin` atau `diamond`), `nama`, `aktif` (`false` berarti berhenti dijual, yang sudah punya tetap punya), dan `selesai` untuk barang terbatas. Pemain melihatnya saat membuka Market lagi. Setiap perubahan tercatat di `catatan_admin`.
+- **Barang baru:** gambarnya dibuat dulu di `barang.js` atau `teman.js`, lalu tambah barisnya di tabel `barang` dengan `id` yang sama.
+- **Batas GenCoin per hari dan per hadiah:** tabel `atur_ekonomi`.
+- **Memberi barang atau GenCoin:** `select gx.beri_barang('KODEPEMAIN', 'x-c-bull');` dan `select gx.beri_koin('KODEPEMAIN', 100, 'ganti rugi');`
+- **Melihat ekonominya:** `select * from ekonomi_ringkas;` dan `select * from barang_laris;`
+- `katalog.json` hanya cadangan untuk melihat-lihat saat server tidak terjangkau. Tidak bisa dipakai membeli.
+
 ## Dua bahasa
 
 Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung ke versi Inggris: tambahkan `?lang=en`. Isi folder `en/` dirakit otomatis dari kamus, jadi jangan diubah satu per satu.
@@ -58,7 +69,7 @@ Bahasa dipilih pemain di awal, di Settings, atau di panel suara. Link langsung k
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin Market Roulette dan 28 interaksi penting. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin Market Roulette dan 36 interaksi penting, termasuk Show Off dan Market. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

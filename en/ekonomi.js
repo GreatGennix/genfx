@@ -15,10 +15,10 @@ const awalPekan = () => { const h = hariKe(); return pekanKe(h) * 7 - 3; }, awal
 // GenCoin masuk dan keluar
 function beri(n, ket, {kunci = null, ulang = false, dari = null, senyap = false} = {}) {
   const d = DOM(); if (kunci && d.capai[kunci]) return 0; if (ulang) { n = Math.min(n, ULANG_MAKS - d.harian.ulang); if (n <= 0) return 0; d.harian.ulang += n; } if (kunci) d.capai[kunci] = hariKe();
-  d.saldo += n; d.masuk += n; d.catatan.unshift([Date.now(), n, ket]); simpanDompet(); if (!senyap) terbangKoin(n, dari); return n;
+  d.saldo += n; d.masuk += n; d.catatan.unshift([Date.now(), n, ket]); KOIN.catat(n, ket); simpanDompet(); if (!senyap) terbangKoin(n, dari); return n;
 }
-function bayar(n, ket) { const d = DOM(); if (d.saldo < n) return false; d.saldo -= n; d.keluar += n; d.catatan.unshift([Date.now(), -n, ket]); simpanDompet(); SFX.main('koin'); return true; }
-const kembalikan = (n, ket) => { const d = DOM(); d.saldo += n; d.keluar -= n; d.catatan.unshift([Date.now(), n, `Returned: ${ket}`]); simpanDompet(); };
+function bayar(n, ket) { const d = DOM(); if (d.saldo < n) return false; d.saldo -= n; d.keluar += n; d.catatan.unshift([Date.now(), -n, ket]); KOIN.catat(-n, ket); simpanDompet(); SFX.main('koin'); return true; }
+const kembalikan = (n, ket) => { const d = DOM(); d.saldo += n; d.keluar -= n; d.catatan.unshift([Date.now(), n, `Returned: ${ket}`]); KOIN.catat(n, 'Dikembalikan'); simpanDompet(); };
 
 // koin terbang dari tempat kejadian ke dompet
 let titikAkhir = null; document.addEventListener('pointerdown', (ev) => { titikAkhir = [ev.clientX, ev.clientY]; }, true);
