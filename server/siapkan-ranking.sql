@@ -62,8 +62,9 @@ create or replace function gx.kulit(aku uuid, s jsonb, k text) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare v text := gx.kode(s, k, '^[A-Za-z0-9_-]{1,30}$');
 begin
-  -- avatar juara hanya untuk yang pernah masuk 10 besar menurut server
+  -- avatar juara hanya untuk yang pernah masuk 10 besar menurut server, dan avatar Red Diamond hanya untuk yang membelinya di Market
   if v = 'm-juara' then return case when to_regclass('public.milik') is not null and gx.punya_barang(aku, 'x-juara', 'bk') then v end; end if;
+  if v = 'm-rubi' then return case when to_regclass('public.milik') is not null and gx.punya_barang(aku, 'x-a-rubi', 'fp') then v end; end if;
   if v is null or v !~ '^(s-)?x-' then return v; end if;
   if to_regclass('public.milik') is null then return null; end if;
   return case when gx.punya_barang(aku, split_part(regexp_replace(v, '^s-', ''), '_', 1), 'sk') then v end;

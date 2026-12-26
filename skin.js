@@ -2,7 +2,7 @@
 const RARITAS = [['Common', '#9FB3A8'], ['Rare', '#4DB4F0'], ['Epic', '#B572FF'], ['Legendary', '#FFB52E'], ['Mythic', '#FF3B4E']];
 const SKIN = [
   {id: 'cheetah-es', h: 'cheetah', n: 'Ice Cheetah', r: 1, m: 'es'}, {id: 'serigala-neon', h: 'serigala', n: 'Neon Wolf', r: 2, m: 'neon'}, {id: 'gajah-batik', h: 'gajah', n: 'Batik Elephant', r: 2, m: 'batik'}, {id: 'elang-magma', h: 'elang', n: 'Magma Eagle', r: 3, m: 'magma'}, {id: 'cheetah-merah', h: 'cheetah', n: 'Red Diamond Cheetah', r: 4, m: 'merah'},
-  {id: 'serigala-api', h: 'serigala', n: 'Blazing Wolf', r: 3, m: 'api'}, {id: 'kurakura-rubi', h: 'kurakura', n: 'Ruby Turtle', r: 3, m: 'rubi'}, {id: 'elang-bull', h: 'elang', n: 'Bull Run Eagle', r: 4, m: 'bullrun'},
+  {id: 'serigala-api', h: 'serigala', n: 'Blazing Wolf', r: 3, m: 'api'},
   {id: 'owl-galaksi', h: 'owl', n: 'Galaxy Owl', r: 2, m: 'galaksi', u: 1}, {id: 'kurakura-zamrud', h: 'kurakura', n: 'Emerald Turtle', r: 2, m: 'zamrud', u: 1}, {id: 'buaya-emas', h: 'buaya', n: 'Golden Crocodile', r: 3, m: 'emas', u: 1}, {id: 'semut-prisma', h: 'semut', n: 'Prism Ant', r: 4, m: 'prisma', u: 1}
 ];
 // tujuh kulit yang bisa dipakai hewan apa pun. Dibeli di Market atau didapat dari prestasi, kodenya x-h-*

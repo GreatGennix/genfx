@@ -18,7 +18,7 @@ on conflict (kunci) do nothing;
 -- Katalog. Tambah baris untuk barang baru, aktif = false untuk menariknya dari toko. Barang yang sudah dibeli tetap milik pemain.
 create table if not exists public.barang (
   id       text primary key check (id ~ '^x-[a-z0-9-]{2,28}$'),
-  jenis    text not null check (jenis in ('tp', 'km', 'bk', 'nk', 'ct', 'bn', 'sc', 'st', 'fx', 'bl', 'sk', 'wd', 'wj', 'wl', 'wm', 'wy', 'wk', 'wn', 'wr', 'wh')),
+  jenis    text not null check (jenis in ('tp', 'km', 'bk', 'nk', 'ct', 'bn', 'sc', 'st', 'fx', 'bl', 'sk', 'fp', 'tm', 'wd', 'wj', 'wl', 'wm', 'wy', 'wk', 'wn', 'wr', 'wh')),
   kategori text not null,
   langka   smallint not null default 0 check (langka between 0 and 4),   -- 0 Common, 1 Rare, 2 Epic, 3 Legendary, 4 Mythic
   mata     text not null check (mata in ('koin', 'diamond')),
@@ -35,7 +35,7 @@ create table if not exists public.barang (
 );
 -- Untuk server yang tabelnya sudah ada: jenis barang baru, dan syarat batu rank untuk barang langka.
 alter table public.barang drop constraint if exists barang_jenis_check;
-alter table public.barang add constraint barang_jenis_check check (jenis in ('tp', 'km', 'bk', 'nk', 'ct', 'bn', 'sc', 'st', 'fx', 'bl', 'sk', 'wd', 'wj', 'wl', 'wm', 'wy', 'wk', 'wn', 'wr', 'wh'));
+alter table public.barang add constraint barang_jenis_check check (jenis in ('tp', 'km', 'bk', 'nk', 'ct', 'bn', 'sc', 'st', 'fx', 'bl', 'sk', 'fp', 'tm', 'wd', 'wj', 'wl', 'wm', 'wy', 'wk', 'wn', 'wr', 'wh'));
 do $$ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'barang' and column_name = 'syarat') then
     alter table public.barang add column syarat smallint not null default 1 check (syarat between 1 and 15);   -- batu rank paling rendah untuk membeli
@@ -167,10 +167,19 @@ insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_i
   ('x-wl-awan', 'wl', 'ruang', 3, 'koin', 3400, 'Cloud Floor', 'Lantai awan yang bergerak pelan di bawah kakimu.', 'A floor of clouds drifting slowly under your feet.', null, 117, 8),
   ('x-wd-galaksi', 'wd', 'ruang', 3, 'koin', 3600, 'Galaxy Wall', 'Dinding galaksi dengan bintang yang berkelip dan jatuh.', 'A galaxy wall with stars that twinkle and fall.', null, 118, 8)
 on conflict (id) do nothing;
--- Hadiah yang tidak dijual: hanya dari Daily Login dan 10 besar LIVE RANKING.
+-- Barang Red Diamond yang dulu ada di jalur Premium Bull Run Pass. fp = foto profil, tm = tema aplikasi.
+insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, selesai, urut, syarat) values
+  ('x-t-klub', 'nk', 'profil', 3, 'diamond', 200, 'Red Diamond Club', 'Gelar anggota klub permata merah.', 'The title of the red gem club.', null, 119, 8),
+  ('x-a-rubi', 'fp', 'profil', 3, 'diamond', 250, 'Red Diamond Photo', 'Foto profil bergambar permata merah.', 'A profile photo with the red gem.', null, 120, 8),
+  ('x-m-merah', 'tm', 'profil', 3, 'diamond', 400, 'Red Diamond Theme', 'Seluruh aplikasi berganti ke warna merah permata.', 'The whole app turns ruby red.', null, 121, 8),
+  ('x-h-rubi', 'sk', 'kulit', 3, 'diamond', 450, 'Ruby Skin', 'Hewanmu dipahat dari rubi, dikelilingi delapan permata.', 'Your animal carved from ruby, circled by eight gems.', null, 122, 8),
+  ('x-h-bullrun', 'sk', 'kulit', 4, 'diamond', 980, 'Bull Run Skin', 'Tanduk emas, api hijau, dan candle yang naik di sekeliling hewanmu.', 'Golden horns, green fire, and rising candles around your animal.', null, 123, 12)
+on conflict (id) do nothing;
+-- Hadiah yang tidak dijual: hanya dari Daily Login, jalur Premium, dan 10 besar LIVE RANKING.
 insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, urut, aktif) values
   ('x-fajar', 'bk', 'profil', 2, 'koin', 1000, 'Sunrise Orbit', 'Bingkai matahari terbit dari Daily Login hari ke-15.', 'A sunrise frame from day 15 of Daily Login.', 130, false),
   ('x-juara', 'bk', 'profil', 3, 'koin', 1000, 'Top 10 Wreath', 'Bingkai khusus 10 besar LIVE RANKING. Tidak dijual.', 'The frame of the LIVE RANKING top 10. Not for sale.', 131, false),
+  ('x-tanduk', 'bk', 'profil', 2, 'koin', 1000, 'Golden Horns', 'Bingkai bertanduk emas dari Bull Run Pass Premium. Tidak dijual.', 'A golden horned frame from Bull Run Pass Premium. Not for sale.', 134, false),
   ('x-t-top10', 'nk', 'profil', 3, 'koin', 1000, 'Top 10 Elite', 'Gelar 10 besar LIVE RANKING bulanan. Tidak dijual.', 'The title of the monthly LIVE RANKING top 10. Not for sale.', 132, false),
   ('x-t-juara', 'nk', 'profil', 4, 'koin', 1000, 'Monthly Champion', 'Gelar juara 1 LIVE RANKING bulanan. Tidak dijual.', 'The title of the monthly LIVE RANKING winner. Not for sale.', 133, false)
 on conflict (id) do nothing;

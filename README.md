@@ -44,7 +44,7 @@ Toko barang tampilan dan latihan. Dibuat oleh `server/market.sql`, jalankan sesu
 
 - **Mengubah harga, nama, atau berhenti menjual:** Table Editor > `barang`. Kolom `harga`, `mata` (`koin` atau `diamond`), `nama`, `aktif` (`false` berarti berhenti dijual, yang sudah punya tetap punya), dan `selesai` untuk barang terbatas. Pemain melihatnya saat membuka Market lagi. Setiap perubahan tercatat di `catatan_admin`.
 - **Syarat batu:** kolom `syarat` berisi nomor batu rank paling rendah untuk membeli, 1 sampai 15. Sekarang Legendary mulai 8 (Topaz) dan Mythic mulai 12 (Emerald).
-- **Barang baru:** gambarnya dibuat dulu di `barang.js`, `teman.js`, `skin.js`, atau `ruang.js`, lalu tambah barisnya di tabel `barang` dengan `id` yang sama.
+- **Barang baru:** gambarnya dibuat dulu di `barang.js`, `barang3.js`, `teman.js`, `skin.js`, atau `ruang.js`, lalu tambah barisnya di tabel `barang` dengan `id` yang sama.
 - **Batas GenCoin per hari dan per hadiah:** tabel `atur_ekonomi`.
 - **Tiket Raffle gratis per hari:** baris `tiket_harian` di `atur_ekonomi`. Isi 2, 3, atau 0 untuk mematikannya.
 - **Memberi barang atau GenCoin:** `select gx.beri_barang('KODEPEMAIN', 'x-c-bull');` dan `select gx.beri_koin('KODEPEMAIN', 100, 'ganti rugi');`
@@ -91,7 +91,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dan 104 pemeriksaan interaksi, termasuk Daily Login, Bull Run Pass, 10 besar, efek batu, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dan 128 pemeriksaan interaksi, termasuk sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

@@ -19,13 +19,6 @@ const hLg = ([j, n, k]) => { if (j === 'koin') return {j, n, r: n >= 300 ? 1 : 0
 const namaLg = (H) => { const h = hLg(H); return h.b ? h.b.n : h.j === 'koin' ? `+${h.n} GenCoin` : h.j === 'bk' ? 'Bingkai' : namaH(h); }, gambarLg = (h, px, hidup = false) => h.b ? gambarB(h.b, px, hidup) : gambarH(h, px, hidup), JNS_LG = {bn: 'Banner', av: 'Avatar', bk: 'Bingkai', skin: 'Skin'};
 const pakaiLg = (h) => h.b ? pakaiB(h.b) : pakaiH(h), khususLg = (h0) => { for (let h = h0; h < h0 + 40; h++) if (LG.isi(h)[0] !== 'koin') return h; return null; };
 
-// kartu di Beranda
-dash.draw('login7', (e) => {
-  if (!GX.termuat) { e.replaceChildren(el('div', null, 'rangka')); return; } const y = LG.sudah(), n = LG.hari(), P = LG.panjang(), x = khususLg(y ? n + 1 : n), k = [n, y, MK.siap(), x, LG.singkat(), LG.singkat(1)].join('|'); if (e._k === k) return; const awal = e._k === undefined; e._k = k;
-  const b = el('button', null, `dp-b lk-b${y ? '' : ' siap'}`), g = el('span', null, 'dp-t'), t = el('span', null, 'ik-t'), h = x && hLg(LG.isi(x)); b.type = 'button'; b.dataset.sfx = y ? 'buka' : ''; g.append(el('small', 'Hari'), el('b', String((n - 1) % P + 1))); if (y) { const c = el('i'); c.innerHTML = IKON.cek; g.append(c); }
-  t.append(el('b', 'Daily Login'), el('small', y ? `Besok: ${LG.singkat(1)}` : `Ketuk, ambil ${LG.singkat()}`)); b.append(g, t); if (h) { const s = el('span', null, 'lk-p'); s.style.setProperty('--ra', RARITAS[h.r][1]); s.append(gambarLg(h, 46), el('small', x === n && !y ? 'Hari ini' : `${x - n} hari lagi`)); b.append(s); }
-  b.addEventListener('click', () => bukaLogin(b)); e.replaceChildren(b); if (!awal && y && !tenang) g.animate([{scale: '.7'}, {scale: '1.18', offset: .5}, {scale: '1'}], {duration: 420, easing: 'cubic-bezier(.2,.9,.3,1)'});
-});
 
 // kalender 30 hari
 function bukaLogin(dari = null) {

@@ -1,0 +1,55 @@
+// Beranda: GEN, satu langkah hari ini, dan tiga pintu kecil. Isinya yang lain ada di lembar atau di tabnya sendiri.
+// cara belajar tiap hewan. j = julukannya, s = kalimat di Beranda, t = penjelasannya, contoh = melihat contoh sebelum mencoba, cepat = dua bata sekali ketuk, lalu = latihan sesudah pelajaran hari ini
+const CARA_B = {
+  cheetah: {j: 'The quick one', s: 'Keep it short, then play.', t: 'You like things fast. So explanations are short, then straight to practice.', cepat: true, lalu: 'tebak'}, serigala: {j: 'The steady one', s: 'One lesson, then one practice.', t: 'You like a clear routine. So every day has one lesson, then one practice.', lalu: 'kuis'},
+  elang: {j: 'The sharp-eyed one', s: 'See the example first, then try.', t: 'You watch first, then move. So you get an example first, then you try.', contoh: true, lalu: 'match'}, gajah: {j: 'The calm one', s: 'Take it easy. One lesson is enough.', t: 'You are relaxed and patient. So one lesson a day is enough, then a short game.', lalu: 'tambang'},
+  buaya: {j: 'The one who waits', s: 'No rush. One thing at a time today.', t: 'You are good at waiting for the right moment. So your practice is about timing.', lalu: 'stack'}, kurakura: {j: 'The orderly one', s: 'One by one, no need to hurry.', t: 'You are patient and like things in order. So your lessons go slowly, one by one.', lalu: 'kartu'},
+  owl: {j: 'The curious one', s: 'Find out just one thing today.', t: 'You like to know why. So you get an example first, then you try.', contoh: true, lalu: 'kartu'}, semut: {j: 'The diligent one', s: 'Just a little, as long as it is every day.', t: 'You like going little by little. So your steps are small, but daily.', lalu: 'kartu'}
+};
+const caraKu = () => { const h = GX.termuat ? gayaKu() : null; return h ? CARA_B[h.id] : {}; };
+const bukaKartuU = () => buka_tab('hafalan');
+// latihan sesudah pelajaran hari ini, mengikuti hewannya
+function latihanKu() {
+  const c = caraKu(), main = HRX().game || [], u = ISTILAH.filter(tempo).length, kartu = () => ({b: `Review ${Math.min(u, 5)} cards`, f: bukaKartuU}), game = (g) => ({b: `Play ${GAME[g].nama}`, f: () => jalankan({game: g})});
+  if ((c.lalu === 'kartu' || !c.lalu) && u && !HRX().kartu) return kartu(); if (c.lalu && c.lalu !== 'kartu' && !main.includes(c.lalu)) return game(c.lalu); return game(['match', 'stack', 'tebak', 'tambang', 'kuis'].find((g) => !main.includes(g)) || saranGame());
+}
+const ajakan = () => {
+  const s = gerbang(), m = modulKini(), d = GX.termuat ? DOM().harian : {misi: {}}, h = GX.termuat ? gayaKu() : null, sela = ingat.baca('gx-modul-sela', null);
+  if (s && s.kunci) return {j: 'Take a break first', t: `${s.m.alasan}. Trading buttons are locked until ${jamWib(s.m.kunciSampai)} WIB, but lessons stay open.`, b: m ? `Easy lesson: ${m.j}` : 'Play Quick Quiz', f: (e) => m ? bukaModul(m.id, e) : jalankan({game: 'kuis'})};
+  if ((d.misi.modul || 0) >= 1) { const x = latihanKu(); return {j: 'That is enough for today', t: 'One lesson done. The rest is a bonus.', ...x, l: m ? [`Next lesson: ${m.j}`, (e) => bukaModul(m.id, e)] : null}; }
+  if (!m) return {j: `Good ${waktuHari()}${namaku()}`, t: 'All lessons are done. Now keep your practice going.', b: 'Open the simulator', f: () => buka_tab('jurnal')};
+  return {j: `Good ${waktuHari()}${namaku()}`, t: h ? CARA_B[h.id].s : 'Just one small step today.', b: `${modulBeres() || (sela && sela.id === m.id && sela.n) ? 'Continue' : 'Start'}: ${m.j}`, k: 'About 3 minutes', f: (e) => bukaModul(m.id, e), l: GX.termuat && !hewanKu() ? ['Find your trading animal', () => sambut('hewan')] : null};
+};
+dash.draw('sapa', (e) => {
+  const a = ajakan(), k = [a.j, a.t, a.b, a.l && a.l[0]].join('|'); if (e._k === k) return; const awal = e._k === undefined; e._k = k; const n = [el('h1', a.j), el('p', a.t), tb(a.b, () => a.f(n[2]), 'pill besar2 rmh-u')];
+  if (a.k) n.push(el('small', a.k)); if (a.l) { const q = tb(a.l[0], () => a.l[1](q), 'tautan'); n.push(q); } e.replaceChildren(...n); if (!tenang && !awal) n[2].animate([{scale: '.94'}, {scale: '1.03', offset: .5}, {scale: '1'}], {duration: 360, easing: 'cubic-bezier(.2,.9,.3,1)'});
+});
+
+// tiga pintu. Angkanya jumlah baris yang bisa diambil sekarang, bukan jumlah semua hadiah
+const RMH_IK = {misi: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.600" fill="currentColor"/>', main: '<rect x="2.800" y="7" width="18.400" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15.400 11.500v.1M17.600 13.500v.1"/>'};
+const siapRmh = () => { if (!GX.termuat) return {login: 0, pass: 0, raffle: 0, rd: 0}; return {login: LG.sudah() ? 0 : 1, pass: siapHad().length, raffle: tiketSemua(), rd: HD.siap().length}; };
+dash.draw('rumah-ikon', (e) => {
+  if (!GX.termuat) return; const s = siapRmh(), q = siapHd(), n = {hadiah: Object.values(s).filter(Boolean).length, misi: q.hari + q.minggu, main: 0}, k = JSON.stringify(n); if (e._k === k) return; const lama = e._n || {}; e._k = k; e._n = n;
+  if (!e.childElementCount) [['hadiah', 'Rewards'], ['misi', 'Missions'], ['main', 'Play']].forEach(([id, nama]) => { const b = tb('', () => bukaLembar(id, b), 'rmh-b'), g = el('span'); b.dataset.rmh = id; b.dataset.sfx = 'buka'; if (id === 'hadiah') g.append(petiEl(56)); else g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RMH_IK[id]}</g></svg>`; b.append(g, el('b', nama)); e.append(b); });
+  [...e.children].forEach((b) => { const id = b.dataset.rmh, v = n[id], g = b.firstChild; g.querySelector('em')?.remove(); if (v) { const x = el('em', String(v)); g.append(x); if (!tenang && v > (lama[id] || 0)) x.animate([{scale: '0'}, {scale: '1.25', offset: .6}, {scale: '1'}], {duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)'}); } b.setAttribute('aria-label', `${b.lastChild.textContent}${v ? `, ${v} ready to collect` : ''}`); });
+});
+
+// satu lembar dari bawah untuk tiap pintu
+const barisL = (g, n, t, tanda, f, id = '') => { const li = el('li'), b = tb('', () => f(b), 'lbr-b'), p = el('span', null, 'lbr-g'), q = el('span', null, 'lbr-t'); p.append(g); q.append(el('b', n), el('small', t)); b.append(p, q); if (tanda) b.append(el('em', tanda)); if (id) b.dataset.lbr = id; li.append(b); return li; };
+dash.draw('lbr-hadiah', (e) => {
+  if (!GX.termuat) return; const s = siapRmh(), m = MS(), l = lvMs(), n = HD.n(), p = LG.panjang(), hr = (LG.hari() - 1) % p + 1, k = JSON.stringify([s, m.p, n, hr, LG.singkat(), LG.singkat(1)]); if (e._k === k) return; e._k = k; const hari = el('span', null, 'lbr-h'), lg = el('span', null, 'lbr-l'); hari.append(el('small', 'Day'), el('b', String(hr))); lg.innerHTML = logoBRP('r');
+  e.replaceChildren(barisL(hari, 'Daily Login', s.login ? LG.singkat() : `Tomorrow ${LG.singkat(1)}`, s.login ? 'Claim' : '', (b) => bukaLogin(b), 'login'), barisL(lg, 'Bull Run Pass', s.pass ? `${s.pass} rewards waiting` : l < 30 ? `Level ${l}, ${TANGGA[l + 1] - m.p} points to go` : 'Level 30, all unlocked', s.pass ? 'Claim' : '', () => { pilihMs = null; buka_tab('musim'); }, 'pass'), barisL(petiEl(58), 'Raffle', s.raffle ? `${s.raffle} tickets ready to open` : 'New tickets arrive tomorrow', s.raffle ? 'Open' : '', (b) => lihatRaffle(b), 'raffle'), barisL(ikRD(46), 'Red Diamond', n ? `${n} waits` : 'See how to earn it', n ? 'Claim' : '', (b) => bukaDapat('d', b), 'rd'));
+});
+function isiMain(w) {
+  const U = el('ul', null, 'lbr-u'), c = caraKu(), main = HRX().game || [], g = c.lalu && GAME[c.lalu] && !main.includes(c.lalu) ? c.lalu : ['match', 'stack', 'tebak', 'tambang', 'kuis'].find((x) => !main.includes(x)) || saranGame(), seni = document.querySelector(`.gm-${g} .s-gl svg`), a = el('span', null, 'lbr-s'), foto = el('img'), cd = el('span', null, 'lbr-s'), t = document.querySelector(`.gm-${g} .kt p`);
+  if (seni) a.append(seni.cloneNode(true)); else a.innerHTML = `<svg viewBox="0 0 24 24" class="ln" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">${RMH_IK.main}</g></svg>`; foto.src = 'img/duel/kover.webp'; foto.alt = ''; const kv = el('span', null, 'lbr-s'); kv.append(foto); cd.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 14v38M32 8v40M48 6v30" stroke="#CFE6DA" stroke-width="2.600"/><rect x="10" y="26" width="12" height="20" rx="3.500" fill="#2BD491"/><rect x="26" y="18" width="12" height="22" rx="3.500" fill="#F0565A"/><rect x="42" y="10" width="12" height="20" rx="3.500" fill="#2BD491"/></svg>';
+  U.append(barisL(a, GAME[g].nama, t ? t.textContent : 'A good fit for you today', '', () => { w.close(); jalankan({game: g}); }), barisL(cd, 'Gold Arena', 'Buy and sell gold, without real money', '', () => { w.close(); jalankan({game: 'arena'}); }), barisL(kv, 'Market Roulette', 'Face fear and greed', '', () => { w.close(); jalankan({game: 'rolet'}); })); return [U, tb('See all games', () => { w.close(); buka_tab('arcade'); }, 'pill besar2 alt')];
+}
+function bukaLembar(k, dari = null, sub = null) {
+  if (!GX.termuat || document.querySelector('.lbr')) return; const N = {hadiah: 'Rewards', misi: 'Missions', main: 'Play a little'}, w = dlgM('lbr', N[k]), a = el('div', null, 'lbr-a'), x = tb('', () => w.close(), 'lbr-x'), D = (tag, n, kls, hd) => { const e = el(tag, null, kls); e.dataset.draw = n; if (hd) { e.dataset.hd = hd; e.hidden = hd !== hdTab; } return e; }; w.dataset.isi = k; x.innerHTML = IKON.silang; x.setAttribute('aria-label', 'Close'); a.append(el('h2', N[k]), x); w.append(a); hitungU(`lembar_${k}`);
+  if (k === 'hadiah') { HD.muat(); w.append(D('ul', 'lbr-hadiah', 'lbr-u'), tb('Open GenFX Market', () => { w.close(); buka_tab('market'); }, 'pill besar2 alt')); } if (k === 'main') w.append(...isiMain(w));
+  if (k === 'misi') { hdTab = sub || (siapHd().hari || !siapHd().minggu ? 'hari' : 'minggu'); const s = D('div', 'hd-tab', 'seg-t'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Time range'); w.append(s, D('ul', 'misi', 'misi', 'hari'), D('div', 'hd-minggu', '', 'minggu'), D('div', 'hd-bulan', '', 'bulan'), tb('Reward rules', lembarAturan, 'tautan')); }
+  // tombol yang membawa ke halaman lain menutup lembarnya dulu, supaya tujuannya langsung terlihat
+  w.addEventListener('click', (ev) => { const b = ev.target.closest('.misi .pill.alt'); if (b && !b.disabled) w.close(); }, true); const pergi = () => w.close(); document.addEventListener('gx-bagian', pergi); w.addEventListener('close', () => document.removeEventListener('gx-bagian', pergi)); w.buka(); dash.gambarDi(w);
+  if (tenang) return; const bawah = innerWidth <= 700; w.animate(bawah ? [{translate: '0 100%'}, {translate: '0 -8px', offset: .72}, {translate: '0 0'}] : [{scale: '.94', opacity: 0}, {scale: '1.01', opacity: 1, offset: .7}, {scale: '1'}], {duration: 340, easing: 'cubic-bezier(.2,.9,.3,1)'}); [...w.querySelectorAll('.lbr-u > li')].forEach((c, i) => c.animate([{translate: '0 22px', opacity: 0}, {translate: '0 0', opacity: 1}], {duration: 300, delay: 110 + i * 50, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards'}));
+}

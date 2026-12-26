@@ -7,18 +7,21 @@ create table if not exists public.hadiah (
   jenis    text not null check (jenis in ('diamond', 'koin', 'barang')),
   jumlah   integer not null default 0 check (jumlah >= 0),
   barang   text references public.barang (id),
-  syarat_j text not null check (syarat_j in ('xp', 'hari', 'lv', 'batu')),   -- XP, hari aktif menurut server, Season Level, atau nomor batu rank
+  syarat_j text not null check (syarat_j in ('xp', 'hari', 'lv', 'batu', 'prem')),   -- XP, hari aktif menurut server, Season Level, nomor batu rank, atau Season Level untuk pemilik Premium
   syarat_n integer not null check (syarat_n > 0),
   aktif    boolean not null default true,
   urut     integer not null default 0,
   check ((jenis = 'barang') = (barang is not null)), check (jenis = 'barang' or jumlah > 0)
 );
+alter table public.hadiah drop constraint if exists hadiah_syarat_j_check;
+alter table public.hadiah add constraint hadiah_syarat_j_check check (syarat_j in ('xp', 'hari', 'lv', 'batu', 'prem'));
 insert into public.hadiah (kunci, jenis, jumlah, barang, syarat_j, syarat_n, urut) values
   ('tester',   'diamond', 150, null, 'xp', 10, 0),                          -- hadiah masa uji coba. aktif = false untuk menghentikannya
   ('mulai',    'barang', 0, 'x-wr-zamrud', 'hari', 1, 1),                    -- karpet pertama untuk Trading Room
   ('ms1-5',    'diamond', 15, null, 'lv', 5, 10),  ('ms1-15', 'diamond', 25, null, 'lv', 15, 12),
   ('ms1-20',   'diamond', 30, null, 'lv', 20, 13), ('ms1-25', 'diamond', 35, null, 'lv', 25, 14), ('ms1-30', 'diamond', 50, null, 'lv', 30, 15),
   ('ms1-25k',  'koin', 1000, null, 'lv', 25, 17),  ('ms1-26k', 'koin', 1000, null, 'lv', 26, 18), ('ms1-29k', 'koin', 1500, null, 'lv', 29, 19), ('ms1-30k', 'koin', 2000, null, 'lv', 30, 20),   -- koin besar Bull Run Pass, diambil langsung di jalurnya
+  ('ms1-21p',  'barang', 0, 'x-tanduk', 'prem', 21, 21), ('ms1-25p', 'koin', 1000, null, 'prem', 25, 22), ('ms1-26p', 'koin', 1000, null, 'prem', 26, 23), ('ms1-29p', 'koin', 1500, null, 'prem', 29, 24), ('ms1-30p', 'koin', 2000, null, 'prem', 30, 25),   -- jalur Premium Season 1
   ('batu-3',   'diamond', 5, null, 'batu', 3, 30),   ('batu-5',  'diamond', 10, null, 'batu', 5, 31),  ('batu-7',  'diamond', 10, null, 'batu', 7, 32),
   ('batu-8',   'diamond', 15, null, 'batu', 8, 33),  ('batu-9',  'diamond', 15, null, 'batu', 9, 34),  ('batu-10', 'diamond', 20, null, 'batu', 10, 35),
   ('batu-11',  'diamond', 20, null, 'batu', 11, 36), ('batu-12', 'diamond', 25, null, 'batu', 12, 37), ('batu-13', 'diamond', 30, null, 'batu', 13, 38),
@@ -49,7 +52,8 @@ create or replace function gx.tangga(l integer) returns integer
 language sql immutable set search_path = '' as $$ select least(l, 5) * 60 + greatest(0, least(l, 15) - 5) * 100 + greatest(0, l - 15) * 130 $$;
 create or replace function gx.boleh_hadiah(d public.dompet, h public.hadiah) returns boolean
 language sql stable set search_path = '' as $$
-  select case h.syarat_j when 'xp' then d.xp >= h.syarat_n when 'hari' then d.hari >= h.syarat_n when 'lv' then d.lv >= h.syarat_n when 'batu' then gx.batu(d.xp) >= h.syarat_n else false end
+  select case h.syarat_j when 'xp' then d.xp >= h.syarat_n when 'hari' then d.hari >= h.syarat_n when 'lv' then d.lv >= h.syarat_n when 'batu' then gx.batu(d.xp) >= h.syarat_n
+    when 'prem' then d.lv >= h.syarat_n and 1 = any (d.premium) else false end
 $$;
 
 -- DAILY LOGIN. Tiga puluh hadiah berurutan. Harinya dihitung server: satu kali per tanggal WIB, dan hari yang terlewat tidak menghapus kemajuan.

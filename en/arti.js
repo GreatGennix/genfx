@@ -5,7 +5,7 @@ const ARTI = {
   r11: 'Stays calm when the market is wild.', r12: 'Knows the busy and quiet hours by heart.', r13: 'Understands where big money gathers.', r14: 'Waiting is the weapon.', r15: 'The peak of the gold learning journey.',
   k0: 'Lighting the fire of learning.', k1: 'The chart is tame in these hands.', k2: 'Cracking the market\'s code one by one.', k3: 'Never stops sharpening the mind.', k4: 'All thirty cards in hand.',
   m1: 'Mining knowledge since dawn.', m2: 'Holder of the key to the capital vault.', m3: 'Went through the gold storm calmly.', m4: 'Reached the Emerald stone in Season 1.',
-  p1: 'Runs in front with the fire bull.', p2: 'A member of the red gem club.'
+  p1: 'Runs in front with the fire bull.'
 };
 const ARTI_BN = {tembaga: 'Forged copper', raksa: 'Flowing quicksilver', lantakan: 'Stacks of gold bars', rimba: 'Emerald forest', kutub: 'The cold of the North Pole', bara: 'Embers just lit', aurora: 'Northern lights made of candles', badai: 'A storm of gold dust', prisma: 'Light split apart', supernova: 'An exploding star', kawung: 'Golden kawung batik', neon: 'A city at night', galaksi: 'A swirl of stars', bullrun: 'People welcoming the fire', rubi: 'Pieces of red gem'};
 const ARTI_BK = {polos: 'No frame', perak: 'Silver frame', emas: 'Gold frame', zamrud: 'Emerald frame', berlian: 'Diamond frame'};
