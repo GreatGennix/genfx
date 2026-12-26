@@ -60,7 +60,7 @@ with sync_playwright() as pw:
 
     # 2. sambutan: dua ketukan sampai pelajaran pertama
     p = buka(baru=True); p.click('.sb-o >> nth=0'); W(p, 500); p.click('.sb-o.utama'); W(p, 2000)
-    cek('dua ketukan sampai pelajaran pertama', J(p, '!!ruang')); cek('GenCoin pertama masuk', J(p, 'DOM().saldo') == 20, J(p, 'DOM().saldo'))
+    cek('dua ketukan sampai pelajaran pertama', J(p, '!!ruang')); cek('server mati: hadiah hari pertama tetap menunggu, tidak ditandai sudah', J(p, 'DOM().saldo') == 0 and not J(p, 'LG.sudah()'), J(p, 'DOM().saldo'))
     J(p, 'tutupRuang()'); W(p, 600); cek('Beranda pemula ringkas', J(p, "document.body.classList.contains('pemula')")); p.context.close()
 
     # 3. Market Roulette: tiga tombol, sembilan arena, lawan bergantian, duel tersimpan, dan duel teman
@@ -164,6 +164,41 @@ with sync_playwright() as pw:
     J(p, "bukaDapat('k')"); W(p, 600); cek('halaman Cara dapat terbuka', J(p, "document.querySelector('dialog[open]').innerText.length") > 200)
     J(p, "document.querySelectorAll('dialog[open]').forEach((d) => d.close()); GX.arcade.xp = 200; dash.segar(); lihatB('x-h-abadi')"); W(p, 500); cek('barang Mythic terkunci sebelum batunya tercapai', 'Emerald' in J(p, "document.querySelector('dialog[open]').innerText") and J(p, "![...document.querySelectorAll('dialog[open] button')].some((x) => x.textContent.trim() === 'Beli')"))
     cek('tidak ada galat di fitur baru', not p.galat, p.galat); p.context.close()
+
+    # 10. Daily Login: server yang membagikan, satu kali sehari, dan kalender 30 hari
+    TIRUAN = """(() => { window.PANGGIL = []; let n = 0, kini = false, koin = 0; const T = TLOGIN; JARING.rpc = async (f, a) => { PANGGIL.push(f); if (window.PUTUS) throw new Error('putus'); const login = () => ({n, kini, tabel: T});
+        if (f === 'ambil_login') { if (kini) return {koin, login: login(), ulang: true}; const h = T[n % 30]; n++; kini = true; if (h[0] === 'koin') koin += h[1]; return {koin, login: login(), hasil: h}; }
+        if (f === 'ambil_juara') { koin += 600; return {koin, d: 200, juara: {min: 300, tabel: JUARA().tabel, ku: [[a.bulan, 3, 900, true]]}, hasil: [3, 200, 600]}; }
+        if (f === 'catat_koin') return {beres: a.e.map((x) => x[0]), koin}; if (f === 'hadir') return {hari: 1, tiket: 3, hadiah: [], login: login(), juara: {min: 300, tabel: [[300, 1000], [250, 800], [200, 600]], ku: window.KU || []}}; throw new Error(f); }; })()"""
+    p = buka(); J(p, "buka_tab('beranda')"); W(p, 700); J(p, TIRUAN); J(p, 'window.PUTUS = true'); p.click('.lk-b'); W(p, 1500)
+    cek('kalender Daily Login berisi 30 hari', J(p, "document.querySelectorAll('.lk-g li').length") == 30); cek('server putus: ada pesan dan tombol coba lagi', 'tetap menunggumu' in J(p, "document.querySelector('.lk-s').textContent") and not J(p, 'LG.sudah()'))
+    J(p, 'window.PUTUS = false'); p.click('.lk-d .aksi-s .pill >> nth=0'); W(p, 1900); cek('hari pertama +100 GenCoin', J(p, 'LG.n()') == 1 and J(p, "document.querySelectorAll('.lk-g .sudah').length") == 1 and '100' in J(p, "document.querySelector('.lk-s').textContent"), J(p, 'LG.n()'))
+    s0 = J(p, 'DOM().saldo'); J(p, "document.querySelector('.lk-d').close()"); W(p, 300); p.click('.lk-b'); W(p, 1500); cek('membuka lagi tidak membayar dua kali', J(p, 'DOM().saldo') == s0 and J(p, "PANGGIL.filter((x) => x === 'ambil_login').length") == 1, J(p, 'PANGGIL.join()'))
+    J(p, "document.querySelectorAll('.lk-g li button')[19].click()"); W(p, 300); cek('hari ke-20 berisi skin Legendary', 'Magma Eagle' in J(p, "document.querySelector('.lk-s').textContent")); cek('hadiah barang hanya di tiap hari kelima', J(p, "TLOGIN.every((x, i) => (x[0] !== 'koin') === ((i + 1) % 5 === 0))")); cek('koin harian antara 100 dan 500', J(p, "TLOGIN.filter((x) => x[0] === 'koin').every((x) => x[1] >= 100 && x[1] <= 500)"))
+    kembali(p); cek('Back menutup kalender', J(p, "!document.querySelector('.lk-d') && kiniTab === 'beranda'")); cek('tidak ada galat di Daily Login', not p.galat, p.galat)
+
+    # 11. Bull Run Pass gratis, dan hadiah yang pindah tempat
+    cek('Legendary hanya di level 27 dan 28', J(p, "HAD.filter((h) => h && h.r >= 3).map((h) => h.l).join()") == '27,28', J(p, "HAD.filter((h) => h && h.r >= 3).map((h) => h.l).join()")); cek('koin 1000 ke atas hanya di level 25 sampai 30', J(p, "HAD.filter((h) => h && h.j === 'koin' && h.n >= 1000).every((h) => h.l >= 25 && h.sv)"))
+    cek('hadiah yang pindah tidak ada lagi di jalur gratis', J(p, "HADL.every((x) => !HAD.some((h) => h && h.j === x.j && h.id === x.id))")); cek('skin Epic baru di jalur', J(p, "['semut-sirkuit', 'buaya-racun', 'owl-badai'].every((id) => HAD.some((h) => h && h.id === id && h.r === 2) && !!skinDari(id))"))
+    cek('yang sudah mengambil hadiah lama tetap memilikinya', J(p, "(() => { MS().klaim[10] = PINDAH_T - 1000; const a = punyaMs('bn', 'kawung', true); MS().klaim[10] = PINDAH_T + 1000; const b = punyaMs('bn', 'kawung', true); delete MS().klaim[10]; return a && !b; })()"))
+
+    # 12. 10 besar LIVE RANKING
+    J(p, "window.KU = [[bulanKe() - 1, 3, 900, false]]; HD.muat(true); buka_tab('peringkat')"); W(p, 1500); cek('kartu juara menyebut posisinya', 'juara 3' in J(p, "document.querySelector('.jb-b').textContent"), J(p, "document.querySelector('.jb-b').textContent"))
+    J(p, "document.querySelector('.jb-b').click()"); W(p, 1400); cek('hadiah juara diambil sekali', J(p, "PANGGIL.filter((x) => x === 'ambil_juara').length") == 1 and J(p, 'siapJr().length') == 0 and '200' in J(p, "document.querySelector('.jb-h').textContent"))
+    J(p, "document.querySelectorAll('dialog[open]').forEach((d) => d.close())"); W(p, 400); J(p, "document.querySelector('.jb-b').click()"); W(p, 600); cek('daftar hadiah 10 besar terbuka', J(p, "document.querySelectorAll('.jb-l li').length") == 3 and J(p, "document.querySelectorAll('.jb-u li').length") == 3); cek('tidak ada galat di hadiah juara', not p.galat, p.galat); p.context.close()
+
+    # 13. efek batu terpasang sendiri, dan yang dimatikan tetap mati
+    p = buka(xp=1400); W(p, 900); cek('efek batu tertinggi langsung terpasang', J(p, "[efekKu('gs'), efekKu('bt'), efekKu('sw'), efekKu('gi'), efekKu('tk')].join()") == 'emas,peridot,emas,inti,debu', J(p, "[efekKu('gs'), efekKu('bt'), efekKu('sw'), efekKu('gi'), efekKu('tk')].join()"))
+    cek('GEN dan tombol ikut berubah', J(p, "document.body.dataset.bt === 'peridot' && document.querySelector('.colek .robot img').getAttribute('src') === 'img/gs/emas.webp'")); J(p, "pakaiEf(efekDari('gs', 'emas'), false)"); W(p, 300); cek('efek yang dilepas tidak kembali sendiri', J(p, "efekKu('gs') === null && document.querySelector('.colek .robot img').getAttribute('src') === 'img/robot.webp'"))
+    cek('setiap batu punya paling sedikit dua hadiah', J(p, "Array.from({length: 15}, (_, i) => i + 1).every((n) => EFEK.filter((e) => e.no === n).length + HADIAH.filter((h) => h.no === n).length + HADL.filter((h) => h.asal === 'batu' && h.no === n).length + 1 >= 2)")); p.context.close()
+
+    # 14. barang Market dan belajar yang pindah
+    p = buka(); W(p, 600); J(p, "buka_tab('market')"); W(p, 1200); cek('tab Belajar sudah tidak ada di Market', J(p, "![...document.querySelectorAll('.mk-c button')].some((x) => /Belajar/.test(x.textContent)) && !MK.semua().some((b) => b.j === 'bl')"))
+    r = J(p, "(() => { const x = []; MK.semua().forEach((b) => { try { const g = gambarB(b, 90); if (!g || !(g.innerHTML || g.tagName === 'CANVAS' || g.textContent)) x.push(b.id); } catch (e) { x.push(b.id + ' ' + e.message); } }); return [MK.semua().length, x]; })()"); cek('semua barang punya gambar', r[0] > 105 and not r[1], r)
+    cek('setiap companion punya aura sesuai kelas dan kalimat sendiri', J(p, "Object.keys(TEMAN).every((id) => KATA_TM[id] && gambarT(id, 80).classList.contains('tr' + kelasTm(id)) && (kelasTm(id) === 0 || !!TIER_TM[kelasTm(id)]))"))
+    J(p, "buka_tab('akademi')"); W(p, 900); cek('empat latihan chart di Peta Pelajaran', J(p, "document.querySelectorAll('.lp-l li').length") == 4); p.click('.lp-l button >> nth=0'); W(p, 1500); J(p, "document.querySelector('.lb-i .pill').click()"); W(p, 700); cek('latihan gratis berisi 12 soal', J(p, "document.querySelectorAll('.lb-t li').length") == 12, J(p, "document.querySelectorAll('.lb-t li').length")); J(p, "document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
+    J(p, "buka_tab('hafalan')"); W(p, 700); cek('tiga tumpukan di Kartu Ingat', J(p, "document.querySelectorAll('[data-dek]').length") == 3 and J(p, "DEK.pola.L().length") == 15 and J(p, "DEK.candle.L().length") == 9)
+    J(p, "pilihDek('pola')"); W(p, 500); x0 = J(p, 'GX.arcade.xp'); p.click('.dk-3 .putar'); W(p, 600); p.click('.nilai .pill:not(.alt)'); W(p, 700); cek('kartu pola dinilai dan berganti', J(p, "hafalDek('pola')") == 1 and J(p, 'GX.arcade.xp') == x0 + 3, [J(p, "hafalDek('pola')"), J(p, 'GX.arcade.xp'), x0]); cek('tidak ada galat di materi baru', not p.galat, p.galat); p.context.close()
     b.close()
 
 print(f'{sum(hasil)} dari {len(hasil)} lolos')

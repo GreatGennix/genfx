@@ -1,6 +1,6 @@
 // GenCoin, daily login, misi, rank, dan lencana. Satu dompet per orang; ranking membaca ringkasannya saja.
 const hariKe = (t = Date.now()) => Math.floor((t + 7 * 36e5) / 864e5), pekanKe = (h = hariKe()) => Math.floor((h + 3) / 7), tglHari = (h) => new Date(h * 864e5), bulanKe = (h = hariKe()) => { const d = tglHari(h); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
-const HARIAN = [20, 20, 30, 20, 20, 20, 50], SERI_BESAR = {14: 50, 30: 100, 60: 150, 100: 250}, ULANG_MAKS = 40;
+const SERI_BESAR = {14: 50, 30: 100, 60: 150, 100: 250}, ULANG_MAKS = 40;
 const BIAYA = {xau: 10, teknikal: 5, skenario: 15, makro: 8, valas: 8, rencana: 5, jurnal: 5, tanya: 2, strategi: 0}, GRATIS_TANYA = 5;
 const DOM = () => { if (!GX.dompet) GX.dompet = {saldo: 0, seri: 0, terpanjang: 0, terakhir: 0, klaim: [], catatan: [], masuk: 0, keluar: 0, capai: {}, log: {}, harian: null}; const d = GX.dompet, h = hariKe(); if (!d.harian || d.harian.h !== h) { if (d.harian) d.kmr = d.harian; d.harian = {h, tanya: 0, ulang: 0, misi: {}, ambil: []}; } d.capai = d.capai || {}; d.log = d.log || {}; return d; };
 const PROFIL = () => GX.profil || (GX.profil = {});
@@ -17,6 +17,8 @@ function beri(n, ket, {kunci = null, ulang = false, dari = null, senyap = false}
   const d = DOM(); if (kunci && d.capai[kunci]) return 0; if (ulang) { n = Math.min(n, ULANG_MAKS - d.harian.ulang); if (n <= 0) return 0; d.harian.ulang += n; } if (kunci) d.capai[kunci] = hariKe();
   d.saldo += n; d.masuk += n; d.catatan.unshift([Date.now(), n, ket]); KOIN.catat(n, ket); simpanDompet(); if (!senyap) terbangKoin(n, dari); return n;
 }
+// sudah masuk di server, di sini hanya ditulis di riwayat
+const catatMasuk = (n, ket) => { const d = DOM(); d.masuk += n; d.catatan.unshift([Date.now(), n, ket]); simpanDompet(); };
 function bayar(n, ket) { const d = DOM(); if (d.saldo < n) return false; d.saldo -= n; d.keluar += n; d.catatan.unshift([Date.now(), -n, ket]); KOIN.catat(-n, ket); simpanDompet(); SFX.main('koin'); return true; }
 const kembalikan = (n, ket) => { const d = DOM(); d.saldo += n; d.keluar -= n; d.catatan.unshift([Date.now(), n, `Dikembalikan: ${ket}`]); KOIN.catat(n, 'Dikembalikan'); simpanDompet(); };
 
@@ -31,8 +33,9 @@ function terbangKoin(n, dari) {
 // daily login: satu hari terlewat ditutup pelindung, lebih dari itu serinya turun separuh, tidak pernah nol
 const sudahKlaim = () => DOM().terakhir === hariKe();
 const seriNanti = () => { const d = DOM(), h = hariKe(); if (d.terakhir === h) return {seri: d.seri}; if (!d.terakhir) return {seri: 1}; const beda = h - d.terakhir; if (beda === 1) return {seri: d.seri + 1}; if (beda === 2 && (d.beku !== pekanKe(h) || (punya('perisai2') && (d.bekuN || 1) < 2))) return {seri: d.seri + 1, beku: true}; const sisa = MS().ps, perlu = beda - 1 - (d.beku !== pekanKe(h) ? 1 : 0); if (perlu > 0 && perlu <= sisa) return {seri: d.seri + 1, beku: true, ps: perlu}; return {seri: Math.max(1, Math.floor(d.seri / 2)), turun: d.seri > 1}; };
-function klaimHarian(tombol) {
-  if (!GX.termuat || sudahKlaim()) return; const d = DOM(), h = hariKe(), s = seriNanti(), n = HARIAN[(s.seri - 1) % 7]; d.seri = s.seri; if (s.beku) { d.bekuN = d.beku === pekanKe(h) ? (d.bekuN || 1) + 1 : 1; d.beku = pekanKe(h); } if (s.ps) { MS().ps -= s.ps; simpanMs(); } d.terpanjang = Math.max(d.terpanjang || 0, d.seri); d.terakhir = h; d.klaim.push(h); hitungU('hadiah_harian'); beri(n, `Daily login hari ke-${d.seri}`, {dari: tombol}); SFX.main('naik'); tambahXp(5, true); tambahPoin(10); statCatat('disiplin', .9, 'login'); setTimeout(cekKartu, 3200);
+// hadiahnya sendiri dibagikan lewat Daily Login (harian.js), di sini hanya serinya
+function catatSeri() {
+  if (!GX.termuat || sudahKlaim()) return; const d = DOM(), h = hariKe(), s = seriNanti(); d.seri = s.seri; if (s.beku) { d.bekuN = d.beku === pekanKe(h) ? (d.bekuN || 1) + 1 : 1; d.beku = pekanKe(h); } if (s.ps) { MS().ps -= s.ps; simpanMs(); } d.terpanjang = Math.max(d.terpanjang || 0, d.seri); d.terakhir = h; d.klaim.push(h); hitungU('hadiah_harian'); simpanDompet(); tambahXp(5, true); tambahPoin(10); statCatat('disiplin', .9, 'login'); setTimeout(cekKartu, 3200);
   if (SERI_BESAR[d.seri]) setTimeout(() => { if (beri(SERI_BESAR[d.seri], `Seri ${d.seri} hari`, {kunci: `seri${d.seri}`})) { hujanKoin(30); kabari(`Seri ${d.seri} hari`, `Bonus ${SERI_BESAR[d.seri]} GenCoin`, 'mahkota'); } }, 1100); if (s.beku) setTimeout(() => kabari('Streak Shield terpakai', 'Satu hari terlewat tidak memutus serimu', 'bintang'), 900); cekLencana();
 }
 
@@ -50,7 +53,7 @@ const AMBANG = [0, 60, 140, 240, 360, 500, 660, 850, 1080, 1350, 1700, 2100, 260
 const rankDari = (xp) => { const i = AMBANG.findLastIndex((a) => xp >= a), t = Math.floor(i / 3), n = AMBANG[i + 1]; return {xp, no: i + 1, tier: t, nama: `${BATU[t][0]} ${ROMA[i % 3]}`, isi: n ? (xp - AMBANG[i]) / (n - AMBANG[i]) : 1, sisa: n ? n - xp : 0}; };
 let idG = 0;
 const AVATAR = ['robot', 'bull', 'bear', 'mahkota', 'roket', 'bintang'];
-const avatar = (n, px = 40) => { const q = typeof n === 'string' ? n : ''; if (q.startsWith('s-') && skinDari(q.slice(2))) { const w = el('span', null, 'ava a-hewan a-skin'), s = skinDari(q.slice(2)); w.style.width = w.style.height = `${px}px`; w.style.setProperty('--ra', RARITAS[s.r][1]); w.append(gambarSkin(s, Math.round(px * .86), false)); return w; } if (q.startsWith('m-') && MAV[q.slice(2)]) { const w = el('span', null, `ava a-musim m-${q.slice(2)}`), i = el('img'); w.style.width = w.style.height = `${px}px`; i.src = `img/musim/${q.slice(2)}.webp`; i.alt = ''; w.append(i); return w; } const hw = typeof n === 'string' && n.startsWith('h-') && HEWAN.find((h) => h.id === n.slice(2)); if (hw) { const w = el('span', null, 'ava a-hewan'); w.style.width = w.style.height = `${px}px`; w.append(gambarHewan(hw, Math.round(px * .86))); return w; } const s = el('span', null, `ava a-${AVATAR.includes(n) ? n : 'robot'}`), i = el('img'); s.style.width = s.style.height = `${px}px`; i.src = `img/${n === 'robot' || !AVATAR.includes(n) ? 'gen-kecil' : n}.webp`; i.alt = ''; s.append(i); return s; };
+const avatar = (n, px = 40, gs = null) => { const q = typeof n === 'string' ? n : ''; if (q.startsWith('s-') && skinDari(q.slice(2))) { const w = el('span', null, 'ava a-hewan a-skin'), s = skinDari(q.slice(2)); w.style.width = w.style.height = `${px}px`; w.style.setProperty('--ra', RARITAS[s.r][1]); w.append(gambarSkin(s, Math.round(px * .86), false)); return w; } if (q.startsWith('m-') && MAV[q.slice(2)]) { const w = el('span', null, `ava a-musim m-${q.slice(2)}`), i = el('img'); w.style.width = w.style.height = `${px}px`; i.src = `img/musim/${q.slice(2)}.webp`; i.alt = ''; w.append(i); return w; } const hw = typeof n === 'string' && n.startsWith('h-') && HEWAN.find((h) => h.id === n.slice(2)); if (hw) { const w = el('span', null, 'ava a-hewan'); w.style.width = w.style.height = `${px}px`; w.append(gambarHewan(hw, Math.round(px * .86))); return w; } const s = el('span', null, `ava a-${AVATAR.includes(n) ? n : 'robot'}`), i = el('img'); s.style.width = s.style.height = `${px}px`; i.src = n === 'robot' || !AVATAR.includes(n) ? genMuka(gs) : `img/${n}.webp`; i.alt = ''; s.append(i); return s; };
 
 // medali pencapaian ada di piala.js
 const cekLencana = () => cekPiala();

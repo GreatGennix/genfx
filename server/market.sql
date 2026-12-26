@@ -134,6 +134,49 @@ insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_i
   ('x-wk-takhta', 'wk', 'ruang', 4, 'diamond', 620, 'Golden Throne', 'Takhta emas berlapis beludru merah.', 'A golden throne lined with red velvet.', null, 88, 12)
 on conflict (id) do nothing;
 
+-- Barang tambahan, Desember 2026. Epic dan Legendary baru dijual dengan GenCoin, supaya koin dari Daily Login dan Bull Run Pass punya tujuan.
+insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, selesai, urut, syarat) values
+  ('x-beret', 'tp', 'outfit', 0, 'koin', 100, 'Lofi Beret', 'Baret krem dengan pensil terselip. Teman menggambar garis tren.', 'A cream beret with a pencil tucked in. Made for drawing trend lines.', null, 89, 1),
+  ('x-bunga', 'tp', 'outfit', 1, 'koin', 260, 'Frangipani Crown', 'Mahkota bunga kamboja dari Bali. Kelopaknya bergerak pelan.', 'A frangipani flower crown from Bali. The petals move gently.', null, 90, 1),
+  ('x-astro', 'tp', 'outfit', 2, 'koin', 1100, 'Astro Helmet', 'Helm astronaut dengan bintang yang lewat di kacanya.', 'An astronaut helmet with stars passing across the glass.', null, 91, 1),
+  ('x-sihir', 'tp', 'outfit', 2, 'koin', 1200, 'Wick Wizard Hat', 'Topi penyihir dengan candle yang melayang di sekelilingnya.', 'A wizard hat with candles floating around it.', null, 92, 1),
+  ('x-kabuto', 'tp', 'outfit', 3, 'koin', 3200, 'Golden Kabuto', 'Helm samurai emas. Tanduknya memantulkan cahaya.', 'A golden samurai helmet. Light runs along its horns.', null, 93, 8),
+  ('x-malaikat', 'tp', 'outfit', 4, 'diamond', 780, 'Celestial Halo', 'Lingkaran cahaya dan sepasang sayap kecil yang mengepak.', 'A ring of light and a pair of small wings that flap.', null, 94, 12),
+  ('x-bintang', 'km', 'outfit', 1, 'koin', 220, 'Star Shades', 'Kacamata bintang berwarna emas. Untuk hari yang cerah.', 'Golden star glasses. For the bright days.', null, 95, 1),
+  ('x-vr', 'km', 'outfit', 2, 'koin', 950, 'VR Rig', 'Kacamata VR dengan chart kecil yang berjalan di depannya.', 'A VR headset with a tiny chart running across the front.', null, 96, 1),
+  ('x-laser', 'km', 'outfit', 3, 'koin', 2800, 'Laser Eyes', 'Dua sorot laser merah. Tatapannya tajam, tangannya tetap sabar.', 'Two red laser beams. Sharp eyes, patient hands.', null, 97, 8),
+  ('x-c-koin', 'ct', 'teman', 0, 'koin', 180, 'Coin Buddy', 'Koin emas kecil yang suka berputar saat senang.', 'A little gold coin that loves to spin when it is happy.', null, 98, 1),
+  ('x-c-pinguin', 'ct', 'teman', 1, 'koin', 380, 'Pip Penguin', 'Penguin mungil bersyal hijau. Jalannya goyang, rencananya lurus.', 'A tiny penguin in a green scarf. Wobbly walk, straight plan.', null, 99, 1),
+  ('x-c-kucing', 'ct', 'teman', 1, 'koin', 420, 'Lucky Kitten', 'Kucing putih yang terus melambai. Loncengnya berbunyi pelan.', 'A white cat that never stops waving. Its bell rings softly.', null, 100, 1),
+  ('x-c-axo', 'ct', 'teman', 2, 'koin', 1300, 'Crystal Axolotl', 'Axolotl kristal dengan insang yang menyala bergantian.', 'A crystal axolotl whose gills light up one by one.', null, 101, 1),
+  ('x-c-phoenix', 'ct', 'teman', 3, 'koin', 3800, 'Phoenix Chick', 'Anak phoenix yang terbakar tanpa pernah habis. Terbang memutar saat kamu menang.', 'A phoenix chick that burns without fading. It flies a loop when you win.', null, 102, 8),
+  ('x-c-paus', 'ct', 'teman', 4, 'diamond', 1000, 'Cosmic Whale', 'Paus dari luar angkasa. Galaksi berputar di tubuhnya, dan bintang mengikutinya.', 'A whale from outer space. A galaxy turns inside it, and stars follow along.', null, 103, 12),
+  ('x-h-salju', 'sk', 'kulit', 0, 'koin', 150, 'Snow Skin', 'Bulu putih bersih dengan butiran salju yang turun pelan.', 'Clean white fur with snowflakes falling slowly.', null, 104, 1),
+  ('x-h-permen', 'sk', 'kulit', 1, 'koin', 320, 'Candy Skin', 'Warna permen yang ceria, dengan taburan gula di sekelilingnya.', 'Cheerful candy colours, with sprinkles all around.', null, 105, 1),
+  ('x-h-cyber', 'sk', 'kulit', 2, 'koin', 1200, 'Cyber Skin', 'Garis cahaya biru dan cincin data yang berputar.', 'Blue lines of light and a turning ring of data.', null, 106, 1),
+  ('x-h-lava', 'sk', 'kulit', 3, 'koin', 3500, 'Lava Skin', 'Batu hitam yang retak, dengan lava dan bara yang naik.', 'Cracked black stone, with lava and rising embers.', null, 107, 8),
+  ('x-h-kosmos', 'sk', 'kulit', 4, 'diamond', 950, 'Cosmos Skin', 'Galaksi berputar di belakang hewanmu, dikelilingi planet dan bintang jatuh.', 'A galaxy turns behind your animal, with planets and shooting stars.', null, 108, 12),
+  ('x-wh-bonsai', 'wh', 'ruang', 0, 'koin', 140, 'Bonsai Tree', 'Bonsai tua di pot biru. Simbol kesabaran.', 'An old bonsai in a blue pot. A symbol of patience.', null, 109, 1),
+  ('x-wh-kucing', 'wh', 'ruang', 1, 'koin', 330, 'Maneki-neko', 'Kucing keberuntungan yang tangannya terus melambai.', 'A lucky cat whose paw never stops waving.', null, 110, 1),
+  ('x-wn-roket', 'wn', 'ruang', 2, 'koin', 900, 'Moonshot Neon', 'Roket neon yang meluncur ke bulan, lalu mengulanginya.', 'A neon rocket that flies to the moon, then does it again.', null, 111, 1),
+  ('x-wh-gramofon', 'wh', 'ruang', 2, 'koin', 980, 'Gold Gramophone', 'Gramofon emas. Piringannya berputar dan notnya melayang.', 'A gold gramophone. The record spins and the notes float.', null, 112, 1),
+  ('x-wk-telur', 'wk', 'ruang', 2, 'koin', 1050, 'Pearl Egg Chair', 'Kursi telur mutiara dengan bantalan zamrud.', 'A pearl egg chair with emerald cushions.', null, 113, 1),
+  ('x-wm-es', 'wm', 'ruang', 2, 'koin', 1150, 'Crystal Desk', 'Meja kristal biru yang membiaskan cahaya.', 'A blue crystal desk that bends the light.', null, 114, 1),
+  ('x-wj-laut', 'wj', 'ruang', 2, 'koin', 1250, 'Deep Sea View', 'Paus dan ikan lewat di luar jendelamu.', 'A whale and fish drift past your window.', null, 115, 1),
+  ('x-wr-naga', 'wr', 'ruang', 3, 'koin', 3000, 'Dragon Rug', 'Naga emas melingkar di karpet hitam. Matanya menyala.', 'A gold dragon coiled on a black rug. Its eyes glow.', null, 116, 8),
+  ('x-wl-awan', 'wl', 'ruang', 3, 'koin', 3400, 'Cloud Floor', 'Lantai awan yang bergerak pelan di bawah kakimu.', 'A floor of clouds drifting slowly under your feet.', null, 117, 8),
+  ('x-wd-galaksi', 'wd', 'ruang', 3, 'koin', 3600, 'Galaxy Wall', 'Dinding galaksi dengan bintang yang berkelip dan jatuh.', 'A galaxy wall with stars that twinkle and fall.', null, 118, 8)
+on conflict (id) do nothing;
+-- Hadiah yang tidak dijual: hanya dari Daily Login dan 10 besar LIVE RANKING.
+insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, urut, aktif) values
+  ('x-fajar', 'bk', 'profil', 2, 'koin', 1000, 'Sunrise Orbit', 'Bingkai matahari terbit dari Daily Login hari ke-15.', 'A sunrise frame from day 15 of Daily Login.', 130, false),
+  ('x-juara', 'bk', 'profil', 3, 'koin', 1000, 'Top 10 Wreath', 'Bingkai khusus 10 besar LIVE RANKING. Tidak dijual.', 'The frame of the LIVE RANKING top 10. Not for sale.', 131, false),
+  ('x-t-top10', 'nk', 'profil', 3, 'koin', 1000, 'Top 10 Elite', 'Gelar 10 besar LIVE RANKING bulanan. Tidak dijual.', 'The title of the monthly LIVE RANKING top 10. Not for sale.', 132, false),
+  ('x-t-juara', 'nk', 'profil', 4, 'koin', 1000, 'Monthly Champion', 'Gelar juara 1 LIVE RANKING bulanan. Tidak dijual.', 'The title of the monthly LIVE RANKING winner. Not for sale.', 133, false)
+on conflict (id) do nothing;
+-- Paket latihan pindah ke Peta Pelajaran dan Kartu Ingat, dan gratis untuk semua orang.
+update public.barang set aktif = false where jenis = 'bl' and aktif;
+
 alter table public.dompet add column if not exists koin integer check (koin >= 0);   -- kosong berarti belum pernah tersambung
 -- catatan kehadiran, dihitung dengan jam server. Dipakai untuk hadiah dan syarat barang langka
 alter table public.dompet add column if not exists hari integer not null default 0, add column if not exists hari_akhir date,

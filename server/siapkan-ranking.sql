@@ -62,6 +62,8 @@ create or replace function gx.kulit(aku uuid, s jsonb, k text) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare v text := gx.kode(s, k, '^[A-Za-z0-9_-]{1,30}$');
 begin
+  -- avatar juara hanya untuk yang pernah masuk 10 besar menurut server
+  if v = 'm-juara' then return case when to_regclass('public.milik') is not null and gx.punya_barang(aku, 'x-juara', 'bk') then v end; end if;
   if v is null or v !~ '^(s-)?x-' then return v; end if;
   if to_regclass('public.milik') is null then return null; end if;
   return case when gx.punya_barang(aku, split_part(regexp_replace(v, '^s-', ''), '_', 1), 'sk') then v end;
@@ -89,10 +91,13 @@ declare
   menit numeric;
   hari   integer := floor((extract(epoch from now()) + 25200) / 86400);   -- hari menurut WIB
   minggu integer := floor((hari + 3) / 7.0);
+  bulan  integer := (extract(year from now() at time zone 'Asia/Jakarta') * 12 + extract(month from now() at time zone 'Asia/Jakarta') - 1)::integer;
   x numeric; ax numeric; b jsonb;
 begin
   if aku is null then raise exception 'belum masuk' using errcode = '28000'; end if;
   if jsonb_typeof(s) is distinct from 'object' or length(s::text) > 3000 then raise exception 'isi tidak dikenal' using errcode = '22023'; end if;
+  -- bulan lalu ditutup dulu sebelum angkanya tertimpa. Fungsinya dibuat di hadiah.sql
+  if to_regprocedure('gx.tutup_bulan()') is not null then execute 'select gx.tutup_bulan()'; end if;
   nama := left(btrim(regexp_replace(regexp_replace(coalesce(s ->> 'n', ''), '[[:cntrl:]<>\u200b-\u200f\u202a-\u202e\u2060-\u206f]', '', 'g'), '\s+', ' ', 'g')), 20);
   if length(nama) < 2 then raise exception 'nama terlalu pendek' using errcode = '22023'; end if;
 
@@ -115,7 +120,7 @@ begin
     'n', nama, 'x', x, 'ax', ax,
     'xu', least(x, coalesce(gx.angka(s, 'xu', 0, 500000), 0)),
     'w',  least(minggu, coalesce(gx.angka(s, 'w', 0, 100000), 0)), 'xw', least(x, coalesce(gx.angka(s, 'xw', 0, 500000), 0)),
-    'bl', coalesce(gx.angka(s, 'bl', 0, 1000000), 0),              'xb', least(x, coalesce(gx.angka(s, 'xb', 0, 500000), 0)),
+    'bl', least(bulan, coalesce(gx.angka(s, 'bl', 0, 1000000), 0)),              'xb', least(x, coalesce(gx.angka(s, 'xb', 0, 500000), 0)),
     'hr', least(hari, coalesce(gx.angka(s, 'hr', 0, 1000000), 0)), 'xh', least(x, coalesce(gx.angka(s, 'xh', 0, 500000), 0)),
     -- bagian profil yang hanya dikirim kalau pemain mengizinkan: game yang paling sering dimainkan, XP per minggu, dan lencana bulanan
     'gb', gx.kode(s, 'gb', '^[a-z]{2,10}:[0-9]{1,7}:[0-9]{1,6}(,[a-z]{2,10}:[0-9]{1,7}:[0-9]{1,6}){0,3}$'),

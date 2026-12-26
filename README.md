@@ -79,6 +79,9 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 
 - **Menghentikan hadiah tester 150 Red Diamond:** Table Editor > `hadiah`, baris `tester`, ubah `aktif` jadi `false`.
 - **Mengubah jumlah atau syarat:** kolom `jumlah` dan `syarat_n` di tabel yang sama.
+- **Daily Login:** tabel `hadiah_login`, satu baris per hari dari 1 sampai 30. `koin` memakai kolom `jumlah`, `barang` memakai kode di tabel `barang`, `lokal` memakai kode tampilan yang gambarnya ada di aplikasi. Satu kali per tanggal WIB menurut jam server. Hari yang terlewat tidak menghapus hitungan. Sesudah hari ke-30, putaran berikutnya mengganti hadiah barang dengan GenCoin.
+- **10 besar LIVE RANKING:** tabel `hadiah_juara` berisi Red Diamond dan GenCoin per posisi. Bulan ditutup sendiri begitu ada pemain yang membuka aplikasi di bulan berikutnya, pemenangnya dicatat di tabel `juara`. Syarat minimal XP ada di `atur_ekonomi`, baris `juara_min_xp`. XP masih dihitung di HP pemain dan hanya dibatasi server, jadi hadiahnya sebaiknya tetap barang di dalam aplikasi, bukan uang.
+- **Koin besar Bull Run Pass** (level 25, 26, 29, 30) dibagikan server lewat baris `ms1-..k`, supaya tidak bisa diambil dua kali.
 - Hari aktif dihitung dengan jam server. XP dan Season Level masih dihitung di HP pemain, lalu kenaikannya dibatasi server.
 
 ## Isi folder
@@ -88,7 +91,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dan 74 pemeriksaan interaksi, termasuk Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dan 104 pemeriksaan interaksi, termasuk Daily Login, Bull Run Pass, 10 besar, efek batu, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

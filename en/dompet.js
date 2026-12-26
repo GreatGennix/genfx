@@ -6,9 +6,9 @@ dash.draw('kartu-dompet', (e) => {
   hitungNaik(e.querySelector('.kd-n'), DOM().saldo, (v) => Math.round(v).toLocaleString('en-US'));
 });
 dash.draw('dompet-aksi', (e) => {
-  if (!GX.termuat) return; const s = DOM().saldo, n = Math.floor(s / biaya('xau')), y = sudahKlaim(), M = misiHari().filter((m) => m.beres && !m.diambil).length, k = `${s}|${y}|${M}|${biaya('xau')}`; if (e._k === k) return; e._k = k;
+  if (!GX.termuat) return; const s = DOM().saldo, n = Math.floor(s / biaya('xau')), y = LG.sudah(), M = misiHari().filter((m) => m.beres && !m.diambil).length, k = `${s}|${y}|${M}|${biaya('xau')}`; if (e._k === k) return; e._k = k;
   const A = el('div', null, 'da-t'), tb = (j, t, f, c = '') => { const b = el('button', null, `da ${c}`); b.type = 'button'; b.append(el('b', j), el('small', t)); b.addEventListener('click', () => f(b)); return b; };
-  A.append(tb(y ? 'Daily reward already claimed' : `Claim +${HARIAN[(seriNanti().seri - 1) % 7]} daily`, y ? 'Come back tomorrow' : `Day ${seriNanti().seri}`, (b) => y ? buka_tab('beranda') : klaimHarian(b), y ? '' : 'emas'), tb('Do missions', M ? `${M} rewards waiting to be claimed` : 'Three missions, +40 a day', () => buka_tab('beranda')), tb('GenFX Market', 'Outfits, companions, banners', () => buka_tab('market')), tb('Use an analysis', `From ${Math.min(...Object.keys(BIAYA).filter((q) => q !== 'tanya').map(biaya))} GenCoin`, () => buka_tab('agen')));
+  A.append(tb(y ? 'Daily Login collected' : `Collect ${LG.singkat()}`, y ? `Tomorrow: ${LG.singkat(1)}` : `Daily Login day ${LG.hari()}`, (b) => bukaLogin(b), y ? '' : 'emas'), tb('Do missions', M ? `${M} rewards waiting to be claimed` : 'Three missions, +40 a day', () => buka_tab('beranda')), tb('GenFX Market', 'Outfits, companions, banners', () => buka_tab('market')), tb('Use an analysis', `From ${Math.min(...Object.keys(BIAYA).filter((q) => q !== 'tanya').map(biaya))} GenCoin`, () => buka_tab('agen')));
   e.replaceChildren(el('h1', 'Wallet'), el('p', n ? `Your balance is enough for ${n} gold analyses.` : `You need ${biaya('xau') - s} more GenCoin for one gold analysis.`), A);
 });
 dash.draw('arus', (e) => {

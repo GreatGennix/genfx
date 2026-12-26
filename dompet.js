@@ -6,9 +6,9 @@ dash.draw('kartu-dompet', (e) => {
   hitungNaik(e.querySelector('.kd-n'), DOM().saldo, (v) => Math.round(v).toLocaleString('id-ID'));
 });
 dash.draw('dompet-aksi', (e) => {
-  if (!GX.termuat) return; const s = DOM().saldo, n = Math.floor(s / biaya('xau')), y = sudahKlaim(), M = misiHari().filter((m) => m.beres && !m.diambil).length, k = `${s}|${y}|${M}|${biaya('xau')}`; if (e._k === k) return; e._k = k;
+  if (!GX.termuat) return; const s = DOM().saldo, n = Math.floor(s / biaya('xau')), y = LG.sudah(), M = misiHari().filter((m) => m.beres && !m.diambil).length, k = `${s}|${y}|${M}|${biaya('xau')}`; if (e._k === k) return; e._k = k;
   const A = el('div', null, 'da-t'), tb = (j, t, f, c = '') => { const b = el('button', null, `da ${c}`); b.type = 'button'; b.append(el('b', j), el('small', t)); b.addEventListener('click', () => f(b)); return b; };
-  A.append(tb(y ? 'Hadiah harian sudah diambil' : `Ambil +${HARIAN[(seriNanti().seri - 1) % 7]} harian`, y ? 'Kembali lagi besok' : `Hari ke-${seriNanti().seri}`, (b) => y ? buka_tab('beranda') : klaimHarian(b), y ? '' : 'emas'), tb('Kerjakan misi', M ? `${M} hadiah menunggu diambil` : 'Tiga misi, +40 per hari', () => buka_tab('beranda')), tb('GenFX Market', 'Outfit, companion, banner', () => buka_tab('market')), tb('Pakai analisis', `Mulai ${Math.min(...Object.keys(BIAYA).filter((q) => q !== 'tanya').map(biaya))} GenCoin`, () => buka_tab('agen')));
+  A.append(tb(y ? 'Daily Login sudah diambil' : `Ambil ${LG.singkat()}`, y ? `Besok: ${LG.singkat(1)}` : `Daily Login hari ke-${LG.hari()}`, (b) => bukaLogin(b), y ? '' : 'emas'), tb('Kerjakan misi', M ? `${M} hadiah menunggu diambil` : 'Tiga misi, +40 per hari', () => buka_tab('beranda')), tb('GenFX Market', 'Outfit, companion, banner', () => buka_tab('market')), tb('Pakai analisis', `Mulai ${Math.min(...Object.keys(BIAYA).filter((q) => q !== 'tanya').map(biaya))} GenCoin`, () => buka_tab('agen')));
   e.replaceChildren(el('h1', 'Dompet'), el('p', n ? `Saldomu cukup untuk ${n} analisis emas.` : `Kurang ${biaya('xau') - s} GenCoin untuk satu analisis emas.`), A);
 });
 dash.draw('arus', (e) => {
