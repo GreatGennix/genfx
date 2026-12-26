@@ -91,7 +91,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dan 140 pemeriksaan interaksi, termasuk sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dan 152 pemeriksaan interaksi, termasuk sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

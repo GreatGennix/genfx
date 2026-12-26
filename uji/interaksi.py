@@ -164,7 +164,7 @@ with sync_playwright() as pw:
     J(p, "MK.punya = (id) => ['x-mahkota', 'x-wk-takhta', 'x-wn-diamond'].includes(id); Object.assign(PROFIL(), {tp: 'x-mahkota'}); simpanProfil(); dash.segar()"); W(p, 1200)
     cek('outfit dipakai GEN di tombol tengah', J(p, "!!document.querySelector('.bawah .gen .dn svg')")); cek('outfit tidak menempel di foto profil', J(p, "!document.querySelector('.plk .ava .dn, .plk .ava .outfit')"))
     J(p, "buka_tab('beranda')"); W(p, 1200); cek('outfit dipakai GEN di Beranda', J(p, "!!document.querySelector('.colek .robot .dn svg')"))
-    J(p, "buka_tab('kamar')"); W(p, 1200); cek('Trading Room ada di bagian Profil', J(p, "document.querySelector('[data-draw=\"rg-kamar\"] svg') !== null && [...document.querySelectorAll('.subnav [data-tab]')].filter((x) => x.offsetParent).map((x) => x.dataset.tab).join() === 'profil,album,kamar,koleksi'"))
+    J(p, "buka_tab('kamar')"); W(p, 1200); cek('Trading Room ada di bagian Profil', J(p, "document.querySelector('[data-draw=\"rg-kamar\"] svg') !== null && [...document.querySelectorAll('.subnav [data-tab]')].filter((x) => x.offsetParent).map((x) => x.dataset.tab).join() === 'profil,koleksi,album,kamar'"))
     J(p, "pakaiRg(MK.cari('x-wk-takhta'))"); W(p, 500); cek('hiasan masuk ke ruangan dan kartu publik', J(p, "PROFIL().rm.wk === 'x-wk-takhta' && ringkasPublik().rm.wk === 'x-wk-takhta'"), J(p, "JSON.stringify([PROFIL().rm, ringkasPublik().rm])"))
     cek('tiga tiket raffle gratis per hari', J(p, 'tiketHari()') == 3, J(p, 'tiketHari()'))
     for _ in range(3):
@@ -225,6 +225,22 @@ with sync_playwright() as pw:
     p.click('.plk-f'); W(p, 120); cek('bingkai bereaksi saat disentuh', J(p, "!!document.querySelector('.plk-w')")); W(p, 1500); cek('reaksinya selesai sendiri', J(p, "!document.querySelector('.plk-w')"))
     J(p, "lihatPemain({...kuPublik(), aku: false, id: 'x', n: 'Sri', bn: 'x-b-komet', bk: 'x-naga'})"); W(p, 1900); cek('kartu publik punya banner, bingkai, dan tiga angka', J(p, "(() => { const c = document.querySelector('dialog[open] .plk'); return !!c.querySelector('.bn-x-b-komet .bn-i svg') && !!c.querySelector('.bkx-x-naga') && c.querySelectorAll('.plk-n > div').length === 3; })()")); kembali(p)
     cek('tidak ada galat di kartu pemain', not p.galat, p.galat); p.context.close()
+    # 16. tema: satu warna dasar di semua tab, Inventory per baris, dan tombol Market kecil
+    p = buka(xp=900); W(p, 600); RONA = "(() => { const c = getComputedStyle(document.body).getPropertyValue('--lb').match(/[\\d.]+/g).map(Number), [r, g, b] = c, M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m || 1; return Math.round(((M === r ? (g - b) / d + 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6) * 60); })()"
+    J(p, "buka_tab('koleksi')"); W(p, 1300); cek('Inventory punya baris terpisah', J(p, "[...document.querySelectorAll('.tas-r')].map((x) => x.dataset.b).slice(0, 5).join()") == 'tema,tiket,gen,hewan,kartu'); cek('enam tema, yang belum dimiliki bergembok', J(p, "document.querySelectorAll('.tas-r[data-b=\"tema\"] .tas-u').length") == 6 and J(p, "document.querySelectorAll('.tas-r[data-b=\"tema\"] .tma-k').length") == 4, J(p, "TEMAS.map((t) => temaAda(t.id))"))
+    p.click('.tas-u >> nth=1'); W(p, 1300); cek('tema dipakai dengan satu ketukan dan tersimpan', J(p, "document.body.dataset.tema === 'emas' && PROFIL().tema === 'emas'"))
+    p.click('.tas-u >> nth=0'); W(p, 1300); cek('bisa kembali ke hijau', J(p, "document.body.dataset.tema === 'zamrud' && PROFIL().tema === 'zamrud'"))
+    J(p, "document.querySelectorAll('.tas-u')[2].click()"); W(p, 900); cek('tema terkunci tidak terpasang, tapi dijelaskan', J(p, "PROFIL().tema === 'zamrud' && !!document.querySelector('.tm-d[open]')")); kembali(p); W(p, 400)
+    J(p, "Object.assign(GX.arcade, {xp: 9000}); dash.segar()"); W(p, 500); buruk = []
+    for t in ('zamrud', 'emas', 'biru', 'safir', 'putih', 'merah'):
+        J(p, f"PROFIL().tema = '{t}'; pakaiTema()"); L = []
+        for h in ('beranda', 'agen', 'akademi', 'arcade', 'risiko', 'peringkat', 'market', 'profil'): J(p, f"buka_tab('{h}')"); W(p, 1150); L.append(J(p, RONA))
+        beda = max(min(abs(a - c), 360 - abs(a - c)) for a in L for c in L)
+        if beda > 16: buruk.append([t, L])
+    cek('warna dasar tiap tema sama di semua tab', not buruk, buruk); cek('hijau untuk naik tidak ikut berubah', J(p, "(() => { const i = document.createElement('div'), h = []; i.className = 'jp plus'; i.innerHTML = '<strong>1</strong>'; document.querySelector('.gx-in').append(i); ['zamrud', 'merah', 'biru'].forEach((t) => { document.body.dataset.tema = t; h.push(getComputedStyle(i.firstChild).color); }); i.remove(); return [...new Set(h)].join('|'); })()") == 'rgb(43, 212, 145)')
+    J(p, "PROFIL().tema = 'zamrud'; pakaiTema(); buka_tab('akademi')"); W(p, 900); u = J(p, "(() => { const a = document.querySelector('.mkt-f').getBoundingClientRect(), b = document.querySelector('.suara-f').getBoundingClientRect(); return [a.bottom, b.top, a.width]; })()"); cek('tombol Market kecil tepat di atas tombol suara', u[0] <= u[1] and u[1] - u[0] < 24 and u[2] < 60, u)
+    p.click('.mkt-f'); W(p, 1300); cek('tombol Market membuka Market dan penjaganya', J(p, "kiniTab === 'market' && !!document.querySelector('.mk-hk .kpr') && document.querySelector('.mkt-f').getAttribute('aria-pressed') === 'true'")); p.click('.mkt-f'); W(p, 900); cek('ditekan lagi kembali ke halaman semula', J(p, 'kiniTab') == 'akademi')
+    J(p, "buka_tab('profil')"); W(p, 1500); p.click('.kp-tas'); W(p, 900); cek('tas di kartu pemain membuka Inventory', J(p, 'kiniTab') == 'koleksi'); cek('tidak ada galat di tema dan Inventory', not p.galat, p.galat); p.context.close()
     b.close()
 
 print(f'{sum(hasil)} dari {len(hasil)} lolos')

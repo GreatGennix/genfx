@@ -171,9 +171,15 @@ on conflict (id) do nothing;
 insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, selesai, urut, syarat) values
   ('x-t-klub', 'nk', 'profil', 3, 'diamond', 200, 'Red Diamond Club', 'Gelar anggota klub permata merah.', 'The title of the red gem club.', null, 119, 8),
   ('x-a-rubi', 'fp', 'profil', 3, 'diamond', 250, 'Red Diamond Photo', 'Foto profil bergambar permata merah.', 'A profile photo with the red gem.', null, 120, 8),
-  ('x-m-merah', 'tm', 'profil', 3, 'diamond', 400, 'Red Diamond Theme', 'Seluruh aplikasi berganti ke warna merah permata.', 'The whole app turns ruby red.', null, 121, 8),
+  ('x-m-merah', 'tm', 'profil', 3, 'diamond', 400, 'Red Diamond Theme', 'Seluruh aplikasi berganti ke merah burgundy.', 'The whole app turns burgundy red.', null, 121, 8),
   ('x-h-rubi', 'sk', 'kulit', 3, 'diamond', 450, 'Ruby Skin', 'Hewanmu dipahat dari rubi, dikelilingi delapan permata.', 'Your animal carved from ruby, circled by eight gems.', null, 122, 8),
   ('x-h-bullrun', 'sk', 'kulit', 4, 'diamond', 980, 'Bull Run Skin', 'Tanduk emas, api hijau, dan candle yang naik di sekeliling hewanmu.', 'Golden horns, green fire, and rising candles around your animal.', null, 123, 12)
+on conflict (id) do nothing;
+-- Tema aplikasi yang dijual dengan GenCoin. Tema yang sama juga terbuka gratis di batunya masing-masing.
+insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, selesai, urut, syarat) values
+  ('x-m-ombak', 'tm', 'profil', 1, 'koin', 400, 'Ocean Wave Theme', 'Seluruh aplikasi berganti ke biru laut, lengkap dengan ombaknya.', 'The whole app turns ocean blue, waves included.', null, 124, 1),
+  ('x-m-biru', 'tm', 'profil', 2, 'koin', 900, 'Blue Diamond Theme', 'Seluruh aplikasi berganti ke biru berlian.', 'The whole app turns diamond blue.', null, 125, 1),
+  ('x-m-putih', 'tm', 'profil', 2, 'koin', 900, 'White Diamond Theme', 'Seluruh aplikasi berganti ke perak mutiara.', 'The whole app turns silver pearl.', null, 126, 1)
 on conflict (id) do nothing;
 -- Hadiah yang tidak dijual: hanya dari Daily Login, jalur Premium, dan 10 besar LIVE RANKING.
 insert into public.barang (id, jenis, kategori, langka, mata, harga, nama, ket_id, ket_en, urut, aktif) values
