@@ -72,6 +72,10 @@ with sync_playwright() as pw:
     AKTIF = "!!document.querySelector('.du-aku') && !document.querySelector('.dt-sr').classList.contains('mati')"; p.wait_for_function(AKTIF, timeout=30000)
     cek('tiga tombol saja', J(p, "[...document.querySelectorAll('.gk-l .du-tm button')].filter((b) => b.offsetParent).length") == 3)
     J(p, "document.querySelector('.dt-sk').click()"); W(p, 500); cek('empat skill dalam satu tab', J(p, "document.querySelectorAll('.du-sk button').length") == 4); kembali(p); cek('Back menutup tab skill, bukan duel', J(p, "document.querySelector('.du-sk').hidden && !document.querySelector('.gk-jd')"))
+    ISI = "(() => { const M = [...document.querySelectorAll('.du-mg > *')].map((c) => c.innerHTML); return [M.length, new Set(M).size]; })()"
+    m0 = J(p, ISI); cek('candle tertutup dan semuanya terlihat sama', m0[0] >= 5 and m0[1] == 1 and 'tertutup' in J(p, "document.querySelector('.du-mg').getAttribute('aria-label')"), m0)
+    J(p, "document.querySelector('.dt-sk').click()"); W(p, 500); J(p, "document.querySelectorAll('.du-sk button')[0].click()"); p.wait_for_function("document.querySelector('.du-mg').classList.contains('buka')", timeout=8000); W(p, 700); m1 = J(p, ISI)
+    p.wait_for_function("!document.querySelector('.du-mg').classList.contains('buka')", timeout=9000); W(p, 600); m2 = J(p, ISI); cek('Market Scan membuka candle sebentar, lalu tertutup lagi', m1[1] >= 2 and m2[1] == 1, [m1, m2]); p.wait_for_function(AKTIF, timeout=20000)
     J(p, "document.querySelector('.dt-sr').click()"); W(p, 2600); cek('hasil serangan muncul di notifikasi', J(p, "document.querySelector('.du-nt').textContent.length") > 5); p.wait_for_function(AKTIF + " || !!document.querySelector('.du-hs')", timeout=40000)
     J(p, 'keLobi()'); W(p, 500); J(p, "jalankan({game: 'rolet'})"); W(p, 1600); cek('duel tersimpan bisa dilanjutkan', 'Lanjutkan' in J(p, "document.querySelector('.du-mn .pill.emas').textContent")); p.click('.du-mn .pill.emas'); W(p, 900); cek('lanjut di giliran pemain', J(p, AKTIF)); J(p, 'keLobi()')
     L = [L1]
@@ -80,6 +84,13 @@ with sync_playwright() as pw:
     cek('lawan yang sama tidak datang dua kali berturut-turut', all(x != y for x, y in zip(L, L[1:])), L); cek('keempat lawan bergantian', len(set(L)) == 4, L)
     J(p, "jalankan({game: 'rolet'})"); W(p, 1200); p.click('.du-mn .du-dua .pill >> nth=0'); W(p, 600); cek('memilih satu dari empat tokoh', J(p, "document.querySelectorAll('.du-pr button').length") == 4); p.fill('.du-in', 'Uji') if J(p, "document.querySelectorAll('.du-in').length") > 1 else None
     p.click('.du-kt .pill.emas'); p.wait_for_function("!document.querySelector('.du-kt .pill.emas').disabled", timeout=25000); cek('server mati: room gagal dengan tenang, tombolnya kembali', J(p, "!document.querySelector('.du-kt .pill.emas').disabled && !document.querySelector('.du-ko')")); kembali(p); cek('Back kembali ke menu', J(p, "!!document.querySelector('.du-mn')")); cek('tidak ada galat', not p.galat, p.galat); p.context.close()
+
+    p = buka(); J(p, "GX.arcade.rolet = {m: 4, k: 3, jauh: 3, tokoh: {}, harian: {t: tglWIB(), s: 812}}")
+    for nama, urut in (('Survival', 0), ('Daily Challenge', 1)):
+        J(p, "ingat.tulis('gx-duel-sela', null); jalankan({game: 'rolet'})"); W(p, 1200); p.click('.du-mn .du-dua .pill >> nth=1'); W(p, 600); M = J(p, "[...document.querySelectorAll('.du-kt button')].map((x) => x.textContent)")
+        if not urut: cek('Mode lain berisi dua mode dan tombol kembali, juga untuk pemain lama', len(M) == 3, M)
+        p.click(f'.du-kt .du-md >> nth={urut}'); p.wait_for_selector('.du-vs .pill', timeout=12000); W(p, 700); p.click('.du-vs .pill'); p.wait_for_function(AKTIF, timeout=40000); cek(f'{nama} bisa dimainkan', J(p, AKTIF)); J(p, 'keLobi()'); W(p, 300)
+    cek('tidak ada galat di Mode lain', not p.galat, p.galat); p.context.close()
 
     # 4. hadiah: sekali ambil, dan yang lupa diambil masuk sendiri
     p = buka(); J(p, "for (let i = 0; i < 30; i++) ['modul', 'kartu', 'kelas', 'game', 'mental', 'jurnal'].forEach((k) => majuMisi(k, 1, 'g' + i % 5)); pilihHd('minggu')"); W(p, 400)
@@ -121,6 +132,16 @@ with sync_playwright() as pw:
     cek('penjaga toko hanya menawarkan yang terjangkau dan belum dimiliki', J(p, "(() => { DOM().saldo = 500; const S = saranB(9); return S.length > 0 && S.every((b) => MK.sanggup(b) && !MK.punya(b.id, true) && !MK.lewat(b)); })()"))
     J(p, "DOM().saldo = 0"); cek('saldo nol: tidak ada saran palsu', J(p, 'saranB(9).length') == 0)
     cek('tidak ada galat di Market', not p.galat, p.galat); p.context.close()
+
+    # 8b. penjaga toko: tiga pertanyaan, bisa diganti, dan jawabannya berubah
+    p = buka(); W(p, 600); J(p, "buka_tab('beranda')"); W(p, 900); cek('kartu Market di Beranda: satu tombol utama selebar kartu', J(p, "(() => { const a = document.querySelector('.mb-a .pill').getBoundingClientRect(), c = document.querySelector('.mb-c').getBoundingClientRect(), l = document.querySelector('.mb-l').getBoundingClientRect(); return a.width > 280 && a.top - l.bottom >= 16 && c.top >= a.bottom; })()"))
+    J(p, "buka_tab('market')"); W(p, 1200); p.click('.mk-hk'); W(p, 700); TK = "[...document.querySelectorAll('.kpr-t')].map((x) => x.textContent)"; T1 = J(p, TK); cek('hanya tiga pertanyaan', len(T1) == 3, T1)
+    muat = J(p, "(() => { const d = document.querySelector('.kpr-d'); return d.scrollHeight <= d.clientHeight + 1; })()"); cek('seluruh isi obrolan muat di satu layar', muat); Q = "document.querySelector('.kpr-q').textContent"
+    q0 = J(p, Q); p.click('.kpr-b'); W(p, 500); T2 = J(p, TK); q1 = J(p, Q); cek('Pertanyaan lain mengganti ketiganya dan ucapan penjaga', len(T2) == 3 and not set(T1) & set(T2) and q0 != q1, [T1, T2]); p.click('.kpr-t >> nth=2'); W(p, 500); cek('pertanyaan dijawab', J(p, Q) not in (q0, q1))
+    U = []
+    for _ in range(8):
+        p.click('.kpr-b'); W(p, 120); U.append(J(p, Q))
+    cek('ucapannya tidak berulang', len(set(U)) == 8, U); kembali(p); cek('Back menutup obrolan', J(p, "!document.querySelector('.kpr-d') && kiniTab === 'market'")); cek('tidak ada galat di obrolan', not p.galat, p.galat); p.context.close()
 
     # 9. bingkai, outfit GEN, Trading Room, tiket harian, hadiah batu
     p = buka(xp=4300); W(p, 600); J(p, "buka_tab('profil')"); W(p, 900)

@@ -1,68 +1,115 @@
-// Market Roulette, empat lawan. Tiap lawan mewakili satu kebiasaan trading yang harus dihindari. Semua kalimatnya ada di sini.
+// Market Roulette, empat lawan. Tiap lawan mewakili satu kebiasaan trading yang harus dihindari, dengan watak dan cara bicaranya sendiri.
+// k: kalimat menurut kejadian. ilmu: pelajaran singkat yang diselipkan di sela ejekan. pribadi: kalimat yang memakai kejadian nyata pemain, dan hanya muncul kalau memang terjadi.
 const DT = {
-  fomo: {n: 'Annoying', s: 'FOMO', g: 'The Noise Trader', w: '#FFD42E', w2: '#1FC77E', mata: null, nada: [520, 'square', 1.2], lengan: .5,
+  // Annoying: berisik, pamer, selalu buru-buru. Gue, lo, bro
+  fomo: {n: 'Annoying', s: 'FOMO', g: 'The Noise Trader', w: '#FFD42E', w2: '#1FC77E', mata: null, suara: {f: 318, jenis: 'sawtooth', bentuk: 1.14, ayun: .5},
     obat: 'The cure for FOMO: wait for your setup. Another chance always comes.',
     k: {
-      mulai: ['Still thinking? I cashed out ages ago!', 'You think too much, bro! Just send it!'],
-      besar: ['BOOM! That is what you get for buying the top!', 'Hurts? Then stop buying tips from group chats!', 'Hahaha! Late entry, right on time for the loss!', 'Was that analysis or a coin flip, bro?', 'Your account is so red, it looks like Christmas!'],
-      kena: ['Got you! Speed is free, thinking costs extra!', 'That all? I am just warming up!', 'See? Fast hands eat first!'],
-      kosong: ['Huh, a dud? That was lag, for sure!', 'Relax, that was just for show!'],
-      zonk: ['BLANK! Empty, just like your analysis!', 'Hahaha! Who gave you that signal?', 'Too rushed! Hey, that is my move!'],
-      luka: ['Ow! Pure luck!', 'Hey, no fair! You waited, didn\'t you?', 'Okay, okay, that was decent.'],
-      lukaB: ['HEY! Who taught you patience?!', 'Wow, what a clean entry. I hate it!'],
-      tahan: ['Waiting? The price will fly without you!', 'Oh look, staring at the chart. Thrilling!'],
-      skill: ['Using tools? I trade on vibes!', 'Keep counting, maybe you will enter next year!'],
-      unik: ['Once is not enough! Again, again!', 'Overtrading? That is a lifestyle, bro!'],
-      menang: ['Thanks for the donation! Same FOMO tomorrow?', 'Told you, do not follow the crowd!'], kalah: ['What?! I lost to someone patient?', 'Fine, you win. But I am still the loudest!']
-    }},
-  naif: {n: 'Innocent', s: 'Naivety', g: 'The Sweet Trap', w: '#FF8FC4', w2: '#FF3B6B', mata: null, nada: [880, 'sine', 1.05], lengan: .5,
+      mulai: ['Still thinking? Dude, I\'ve been in profit for ages!', 'You study charts? I study group chat notifications!', 'Sit down, bro. My candle already took off!', 'The whole group says up. You wanna argue?', 'Hurry! Every second you think, price goes up!'],
+      besar: ['BOOM! You bought the top again. Cozy up there, huh?', 'That\'s not an entry, bro. That\'s a donation!', 'What\'s your analysis? "Feels like up"? Hahaha!', 'Late to get in, right on time to lose!', 'Your account is red so consistently. Only thing that\'s consistent!', 'You\'re the liquidity, bro. Thank you!', 'You followed the signal and still got it wrong. That\'s talent, bro!', 'Where\'s your stop loss? Oh right, in your prayers!', 'You\'re not a trader. You\'re a fan who paid for the ticket!', 'Everyone\'s out and you just walked in. Great teamwork!', 'Your face on a red candle? Priceless, bro!'],
+      kena: ['Got you! Speed is free, thinking costs extra!', 'Your reflexes look like a holiday chart. Flat!', 'There it is. That\'s what chasing price feels like!', 'Relax, that was nothing. Night\'s still young!', 'See? Fast hands eat first!', 'Outpaced, outearned, outstyled!', 'That\'s called slippage, bro. Mental slippage!'],
+      kosong: ['Uh, a dud? Gotta be lag!', 'Relax, that was just for show!', 'My group said it was loaded! Who\'s the admin?!', 'Okay, that was a fake breakout. I meant to do that!'],
+      zonk: ['DUD! Empty, just like your analysis!', 'You shot the air, bro. The air won!', 'Was that a gut feeling? Your gut is on vacation!', 'Should\'ve scanned first. But hey, it\'s you!', 'So impatient! Wait, that\'s MY thing!', 'Congrats, you just bought empty hype!', 'Click first, regret later. Classic!'],
+      luka: ['Ow! Pure luck!', 'Hey, no fair! You waited, didn\'t you?', 'Okay, okay, not bad. Don\'t get emotional!', 'Ouch, bro! I just posted my wins!', 'You memorized the order? Who even does that?!', 'Wait, I wasn\'t ready! Redo, redo!', 'Admin! Someone here is using their brain!'],
+      lukaB: ['HEY! Who taught you patience?!', 'Damn, that entry was clean. I hate it!', 'Stop, stop! I\'m not a punching bag!', 'Aaah! My followers can see all this!', 'That wasn\'t luck... that was a plan?! Gross!'],
+      tahan: ['Waiting? The price will fly without you!', 'Oh look, staring at the chart. Thrilling!', 'Patience, patience. Are you a trader or a monk?', 'Scared? Just admit it, I won\'t screenshot it!', 'Everyone\'s partying and you\'re guarding the parking lot!', 'Every time you sit still, a rocket takes off!'],
+      skill: ['You use tools? I use vibes!', 'Memorizing? I cheated on every exam!', 'You research, I make noise. Let\'s see who wins!', 'Keep counting, maybe you will enter next year!'],
+      unik: ['Once is not enough! Again, again!', 'Overtrading? That is a lifestyle, bro!', 'Two positions! No, three! Wait, I lost count!'],
+      lama: ['Hello? Are you trading or meditating?', 'I\'ve entered three times and you\'re still reading the question!', 'Too slow, bro. That candle will retire first!', 'What are you waiting for? Your in-laws\' blessing?'],
+      menang: ['Thanks for the donation! Same FOMO tomorrow?', 'Hold on, making content: "How to Beat You in 3 Minutes"!', 'Followed the crowd, panicked, lost. The full package, bro!', 'Don\'t be sad. You\'re great... at getting in late!'],
+      kalah: ['What?! I lost to someone patient?', 'Fine, you win. But I\'m still the loudest!', 'You don\'t follow anyone... Kinda scary.', 'Delete the recording! Delete it!'],
+      ilmu: ['Free one: price already ran far? Wait for the pullback. Don\'t chase it.', 'Serious for a sec. A group signal isn\'t a plan. A plan is yours.', 'I never do this: write your reason before you click. One line is enough.', 'A long green candle isn\'t an invitation. It\'s often someone else\'s exit.', 'Market opens again tomorrow. Chances don\'t run out, capital does.', 'Cap your entries per day. I don\'t, and look at me.', 'On big news, spreads widen. Getting in later is fine.', 'FOMO shows up when you have no plan. Make a plan and I\'m out of a job.']
+    },
+    pribadi: [
+      ['mulai besar', (x) => x.kalah >= 2 && `Lost to me ${x.kalah} times and still back. That's loyalty, bro!`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} shots without a scan. Eyes closed, bro?`], ['zonk', (x) => x.zonk >= 2 && `Dud number ${x.zonk}! You collecting them?`], ['mulai lama', (x) => x.hewan && `Trading type: ${x.hewan}? All I've seen so far is a snail!`],
+      ['mulai lama kena', (x) => x.nama && `Hey, ${x.nama}! I saved your contact as "Buys the Top"!`], ['mulai lama', (x) => (x.jam >= 23 || x.jam < 4) && 'Still on the chart at this hour? Your eyes look like red candles!'], ['besar kena', (x) => x.hp <= 30 && `${x.hp} HP left! Looks like a wallet before payday!`], ['luka lukaB', (x) => x.run >= 2 && `${x.run} hits in a row?! You've got a cheat sheet, don't you?!`],
+      ['mulai', (x) => x.menang >= 2 && `You've beaten me ${x.menang} times. I told the group it was edited!`], ['mulai besar', (x) => x.runtun >= 3 && `${x.runtun} wins in a row? That's the top, bro. Time to drop!`], ['tahan', (x) => x.tahan >= 3 && `Holding again? That's ${x.tahan} times. You selling patience?`]
+    ]},
+  // Innocent: manis, bertanya polos tapi menusuk. Begitu Psycho Mode aktif, kalimatnya dingin (akhiran P)
+  naif: {n: 'Innocent', s: 'Naivety', g: 'The Sweet Trap', w: '#FF8FC4', w2: '#FF3B6B', mata: null, suara: {f: 560, jenis: 'triangle', bentuk: 1.28, ayun: .34},
     obat: 'The cure for being naive: check first, then trust. No price is sure to rise forever.',
     k: {
-      mulai: ['Oh, really? This only goes up, right?', 'Come on, ALL IN! Hehe... hehe...'],
-      besar: ['Oops! Sorry, you did trust me, though.', 'Huh, it hurts? I thought it was a sure win?', 'Hehe... you didn\'t read the risks, did you?', 'Poor thing. All your money in one place?', 'I only said "it always goes up". You believed me.'],
-      kena: ['Oh, did that hit? Not on purpose!', 'Hihi, all those red numbers are cute!', 'Relax, it will come back. Maybe.'],
-      kosong: ['Aw, empty. But they said it was a sure thing?', 'Hmm? Why no bang?'],
-      zonk: ['Empty! You were so sure, weren\'t you?', 'Hihi, the odds were written right there.', 'Aw... and I was ready to get hurt.'],
-      luka: ['Ouch! How could you do that to me?', 'It hurts... I was only asking!', 'You checked first? No fun.'],
-      lukaB: ['You... don\'t trust me anymore?', 'OW! That is no way to treat a friend!'],
-      tahan: ['So quiet? Come on, just trust me!', 'Doubts? I told you it\'s a sure thing!'],
-      skill: ['Checking again? You don\'t believe me?', 'Why count the risk? It only goes up!'],
-      unik: ['Hehe... hehe... HAHAHA! Playtime is over.', 'You thought I was innocent? How sweet.'],
-      menang: ['Thanks for trusting me. Hehe... hehe...', 'Read it first next time. Too late now.'], kalah: ['What? You really checked everything?', 'Fine... You were not fooled this time.']
-    }},
-  grit: {n: 'Grit', s: 'Greed', g: 'The Red Vampire', w: '#FF4A55', w2: '#D8A23A', mata: [[371, 171], [545, 222]], nada: [196, 'triangle', .96], lengan: .5,
+      mulai: ['Hi! This only goes up, right? Right? Right?', 'I brought all my savings. You too, right? Hehe.', 'You look so easy to convince. I like you!', 'People on the internet say we can\'t lose!', 'Come on, ALL IN! Don\'t read it, it\'s too long!'],
+      besar: ['Oops! Sorry, you did trust me though.', 'Huh, that hurt? You said you were experienced!', 'Hehe... you didn\'t read the risks, did you?', 'Poor thing. All your eggs in one basket, huh?', 'I only said "it always goes up". You believed me.', 'You\'re so kind. Giving all your money to the market!', 'Did you forget the stop loss, or not know about it? Hehe.', 'Don\'t cry. You\'ll get the chart wet.', 'Your innocence is real, isn\'t it? I\'m just pretending.', 'Wow, what a pretty red! Red really suits you.', 'That was on page one, you know. You skipped it, right?'],
+      kena: ['Oh, did that hit? Not on purpose!', 'Hehe, look how cute that number is going down!', 'Relax, it will come back. Maybe.', 'Does it hurt? Come here, I\'ll blow on it. Phew.', 'Surprised? It was written right there.', 'Aww. Want another sweet promise from me?', 'Why do you keep believing me? Adorable!'],
+      kosong: ['Aw, empty. But they said it was guaranteed...', 'Hmm? Why no bang?', 'Wait, someone lied to me? So this is how it feels?', 'Maybe the candle is just shy.'],
+      zonk: ['Empty! You were so sure, weren\'t you?', 'Aw... and I was ready to get hurt.', 'You didn\'t check first? Me neither! Hehe.', 'Being confident and just believing are different, you know.', 'Poor candle. You forced it and it was empty.', 'A hundred percent sure, zero result. Math is so cute!', 'It\'s okay, everyone is naive once. You, quite often.'],
+      luka: ['Ouch! How could you do that to me?', 'It hurts... I was only asking!', 'You checked first? No fun.', 'Sniff. You used to be nice. Now you\'re smart.', 'Don\'t memorize it! That\'s cheating!', 'You\'ve changed. You used to trust everyone.', 'Ow! I\'m telling my group admin!'],
+      lukaB: ['You... don\'t trust me anymore?', 'OW! That is no way to treat a friend!', 'How can you tell a promise from proof?!', 'I don\'t like you when you\'re careful.', 'Stop reading! Stop checking!'],
+      tahan: ['So quiet? Come on, just trust me!', 'Doubts? I told you it\'s a sure thing!', 'You\'re thinking? Oh no, don\'t. You\'ll get a headache.', 'Scared? I only mean well. Hehe.', 'Waiting for proof? Was my promise not sweet enough?', 'Aw, so careful. Who taught you that?'],
+      skill: ['Checking again? You don\'t believe me?', 'Why count the risk? It only goes up!', 'You read the terms and conditions? Seriously?', 'You memorized it? I can\'t even remember my password.'],
+      unik: ['Hehe... hehe... HAHAHA! Playtime is over.', 'You thought I was innocent? How sweet.', 'This mask is getting warm. I\'ll take it off.'],
+      lama: ['Still there? I miss your money. I mean, you.', 'You think so long. It\'s just one click!', 'I\'ll count to three. One, two, trust me!', 'You read it all? Me too! Just kidding.'],
+      menang: ['Thanks for trusting me. Hehe. Same time tomorrow!', 'Read it first next time, okay? Too late now, though.', 'You\'re my favorite victim today!', 'Don\'t be mad. You\'re the one who clicked.'],
+      kalah: ['What? You really checked everything?', 'Fine... You were not fooled this time.', 'You\'re no fun. You\'re... smart.', 'Cheater. You used your brain.'],
+      ilmu: ['Psst. Someone promises sure profit? That\'s red flag number one.', 'Secret tip: set your stop loss before you enter, not after you panic.', 'Don\'t put all your capital in one position. I\'d love it, but don\'t.', 'Practice on a demo account first. Same mistakes, less pain.', 'Check a broker\'s license on the regulator\'s site, not in the comments. Hehe.', 'Leverage grows wins and losses equally. The brochure tends to forget that.', 'No price goes up forever. Not even the one with the prettiest chart.', 'Never give anyone your account password. Including me. Especially me.'],
+      besarP: ['That\'s the price of one click without reading.', 'Everyone is sweet before they ask for your money.', 'You only noticed now? Being too late is funny.', 'I never lied. You never asked.', 'Look into my eyes. Still trust me?'],
+      kenaP: ['One more. I\'m not done playing.', 'Don\'t blink.', 'Red. Finally, we share a favorite color.'],
+      zonkP: ['Empty. Just like the promise you bought.', 'Still guessing? In front of me?', 'You hope. I count.'],
+      lukaP: ['Hahaha! Again. Again!', 'You\'re learning. What a pity.', 'Okay. Now I\'m serious.'], lukaBP: ['HAHAHA! You finally checked!', 'Who woke you up?!'],
+      tahanP: ['Staying still won\'t make you safe.', 'Good. Be a little afraid.'],
+      ilmuP: ['The most dangerous scammer looks the kindest. Remember my face from before.', 'Feels too good to be true? Stop. Ask for proof.', 'Regret doesn\'t bring back money lost to trust. Check first.']
+    },
+    pribadi: [
+      ['mulai', (x) => x.kalah >= 2 && `You came back! I fooled you ${x.kalah} times and you still trust me?`], ['besar zonk', (x) => x.buta >= 3 && `${x.buta} shots without checking. Who are you trusting, exactly?`], ['zonk', (x) => x.zonk >= 2 && `Empty again, number ${x.zonk}. You're so consistent!`], ['mulai lama', (x) => x.hewan && `${x.hewan} type, huh? I thought you were the easy-to-fool type. Hehe.`],
+      ['mulai kena', (x) => x.nama && `${x.nama}? Lovely name for my victim list. Hehe.`], ['mulai lama', (x) => (x.jam >= 23 || x.jam < 4) && 'It\'s late, you know. Sleepy people are the easiest to convince.'], ['besar kena', (x) => x.hp <= 30 && `You have ${x.hp} HP left. Want to borrow some hope?`], ['luka lukaB', (x) => x.run >= 2 && `${x.run} hits?! You peeked, didn't you? Meanie!`],
+      ['mulai', (x) => x.menang >= 2 && `You've beaten me ${x.menang} times. I'm not bitter. I'm not.`], ['mulai', (x) => x.runtun >= 3 && `${x.runtun} wins in a row? So the next one is a sure win too, right? Sure!`], ['tahan', (x) => x.tahan >= 3 && `That's ${x.tahan} times you held. Scared of little old me?`]
+    ]},
+  // Grit: bangsawan yang haus. Bicaranya halus, penuh perumpamaan minuman, dan selalu membujuk untuk tambah lagi. Aku, kau
+  grit: {n: 'Grit', s: 'Greed', g: 'The Red Vampire', w: '#FF4A55', w2: '#D8A23A', mata: [[371, 171], [545, 222]], suara: {f: 142, jenis: 'sawtooth', bentuk: .93, ayun: .16},
     obat: 'The cure for greed: set your profit target before you enter, then stick to it.',
     k: {
-      mulai: ['Is that all? A bigger profit is right there...', 'Do not stop now. Add more...'],
-      besar: ['Delicious. Tastes like a margin call.', 'You were in profit, no? Why did you not leave?', 'Your greed pressed the button. I only drink.', 'Thank you. Your oversized lot was filling.', 'Just a little more, you said. My favorite words.'],
-      kena: ['Mm. Sweet, like profit never taken.', 'Keep holding. I am still thirsty.', 'One more sip.'],
-      kosong: ['An empty glass. No matter, the night is long.', 'Patience. My prey is going nowhere.'],
-      zonk: ['Empty. You paid for hope.', 'Missed. This is where you usually add to the lot.', 'Air. I will drink something else.'],
-      luka: ['Bold. But you will want more.', 'Taking profit? How boring.', 'A scratch. I can always drink again.'],
-      lukaB: ['You... know when to stop?!', 'My cloak! It costs more than your account!'],
-      tahan: ['Waiting? With profit right in front of you?', 'Self-control. How irritating.'],
-      skill: ['A plan? I prefer appetite.', 'Stop losses are for people afraid of riches.'],
-      unik: ['Your profit is mine now.', 'Ah... refreshed.'],
-      menang: ['You were almost rich. Almost.', 'Come back when it never feels like enough.'], kalah: ['Impossible. You walked away with enough?', 'Enough... that word hurts me.']
-    }},
-  void: {n: 'Void', s: 'Revenge', g: 'The Black Devil', w: '#FF2A2A', w2: '#8A1020', mata: [[350, 482], [492, 478]], nada: [104, 'sawtooth', .9], lengan: .5,
+      mulai: ['Sit down. Tonight I drink from your account.', 'That\'s all your capital? Let\'s grow it... slowly.', 'I like guests who don\'t know the word enough.', 'A bigger profit is right in front of you. It always is.', 'Pour it. I\'m thirsty, and you look greedy.'],
+      besar: ['Delicious. Tastes like a margin call.', 'You were in profit, no? Why did you not leave?', 'Your greed pressed the button. I only drink.', 'Thank you. Your oversized lot was filling.', '"Just a little more," you said. My favorite sentence.', 'You held it until it became a loss. So loyal.', 'Your profit was beautiful. Shame you only got to stare at it.', 'The market didn\'t beat you. "Just add more" did.', 'What was your profit target? Oh. None. Perfect.', 'Thin account, thick dreams. My favorite pairing.', 'Patient people taste bland. You... are very savory.'],
+      kena: ['Sweet, like a profit never taken.', 'Keep holding. I am still thirsty.', 'One more sip.', 'Don\'t wipe it off. Red suits you.', 'You call it a loss. I call it dinner.', 'Hmm. A bad year for your account.', 'Slowly. I want to savor your mistake.'],
+      kosong: ['An empty glass. No matter, the night is long.', 'Patience. My prey is going nowhere.', 'Bland. Who poured this?', 'Air. Even I pick the wrong bottle sometimes.'],
+      zonk: ['Empty. You paid for hope.', 'Missed. This is where you usually add to the lot.', 'You poured from an empty bottle. With such confidence, too.', 'Greed made you shoot. Laziness kept you from checking.', 'Air. Your air is very expensive.', 'You wanted everything and got nothing. Poetic.', 'That\'s how it feels to chase what isn\'t there.'],
+      luka: ['Bold. But you will want more.', 'Taking profit? How boring.', 'A scratch. I can always drink again.', 'Relax. That spill is wine. Probably.', 'A clean shot. Who taught you to stop?', 'You memorized it? Discipline stinks.', 'Just a drop. You\'ll owe me more than that.'],
+      lukaB: ['You... know when to stop?!', 'My cloak! It costs more than your account!', 'Enough! ...No. I hate that word.', 'You took profit from me?! From ME?!', 'My glass broke. You\'ll be the one refilling it.'],
+      tahan: ['Waiting? With profit right in front of you?', 'Self-control. How irritating.', 'Fasting? At my dinner party?', 'Come on. One more position won\'t hurt you.', 'You closed the bottle. How cruel.', 'Patience is for people who sleep well.'],
+      skill: ['A plan? I prefer appetite.', 'Protection? It ruins the flavor.', 'You peeked into the bottle first? How rude.', 'Memorize it, then. Desire will make you forget.'],
+      unik: ['Your profit is mine now.', 'Ah... refreshed.', 'You bleed red, I stay young.'],
+      lama: ['I\'m immortal. You\'re not. Hurry up.', 'Counting? Good. Count how much I\'m about to drink.', 'My drink went warm waiting for you.', 'Afraid to choose? Greedy people are usually faster.'],
+      menang: ['You were almost rich. Almost.', 'Come back when it never feels like enough.', 'All gone. You didn\'t even save some for tomorrow.', 'Thank you for dinner. Your account was delicious.'],
+      kalah: ['Impossible. You walked away with enough?', 'Enough... that word hurts me.', 'You won, then stopped. What kind of monster are you?', 'Keep your profit. I can\'t drink from the disciplined.'],
+      ilmu: ['A whisper: set your profit target before you enter. After that, you\'re not yourself.', 'Profit on the screen isn\'t yours yet. It\'s yours once the position is closed.', 'On a winning streak? Don\'t raise your lot size. That\'s where I usually wait.', 'Take some off at the first target. I hate that, so it must be right.', 'Risk one, target two. Wrong half the time, and you still survive.', 'Already in profit? Move your stop loss to your entry. Then I starve.', 'The greedy chase the highest price. Nobody knows where it is, not even me.', 'Write down your "enough" number and stick it on the monitor. That thing scares me.']
+    },
+    pribadi: [
+      ['mulai', (x) => x.kalah >= 2 && `You're back. I drank from you ${x.kalah} times and you still stand. Durable.`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} shots without peeking. Greedy, or lazy?`], ['zonk', (x) => x.zonk >= 2 && `Empty bottle number ${x.zonk}. What a wasteful guest.`], ['mulai lama', (x) => x.hewan && `${x.hewan} type. I haven't tasted that one yet.`],
+      ['mulai kena', (x) => x.nama && `${x.nama}... a lovely name to say before a margin call.`], ['mulai lama', (x) => (x.jam >= 23 || x.jam < 4) && 'This late and still on the chart. We\'re alike. That\'s not a compliment.'], ['besar kena', (x) => x.hp <= 30 && `${x.hp} left. The last sip is always the sweetest.`], ['luka lukaB', (x) => x.run >= 2 && `${x.run} in a row. Now you feel unbeatable. Good...`],
+      ['mulai', (x) => x.menang >= 2 && `You escaped me ${x.menang} times. Tonight I'm adding ice.`], ['mulai besar', (x) => x.runtun >= 3 && `${x.runtun} wins in a row. Smells lovely. The smell of someone about to overdo it.`], ['tahan', (x) => x.tahan >= 3 && `Held back ${x.tahan} times. You're torturing me.`]
+    ]},
+  // Void: penagih yang mencatat semua kesalahan. Kalimatnya pendek, dingin, dan tidak pernah berteriak
+  void: {n: 'Void', s: 'Revenge', g: 'The Black Devil', w: '#FF2A2A', w2: '#8A1020', mata: [[350, 482], [492, 478]], suara: {f: 82, jenis: 'sawtooth', bentuk: .8, ayun: .08},
     obat: 'The cure for revenge: after a loss, stop for a while. The market has nothing personal against you.',
     k: {
-      mulai: ['You mocked the market... Now it is the market\'s turn.', 'Every mistake sends a bill.'],
-      besar: ['One loss, then you double the lot. I know the pattern.', 'You are not trading. You are just angry.', 'Feel that. It is the interest on your own grudge.', 'The market does not know you. I do.', 'You want to break even? I want it all.'],
-      kena: ['One.', 'Small mistake, small price.', 'I am not finished.'],
-      kosong: ['You got lucky. Once.', 'Just wait.'],
-      zonk: ['Empty. Like your excuses.', 'You fired because you were mad, not because you were sure.', 'Wasted.'],
-      luka: ['I will remember that.', 'Hit me again. Add to your debt.', 'Good. My turn.'],
-      lukaB: ['That... I will pay back twice.', 'You will regret that number.'],
-      tahan: ['You paused? Few can do that.', 'Silence does not clear a debt.'],
-      skill: ['Preparation. You finally learn.', 'Tools do not help a hot head.'],
-      unik: ['Revenge is charged.', 'Now it hurts more.'],
-      menang: ['Go home. No revenge tonight.', 'Your grudge ends here. So does your account.'], kalah: ['You did not take the bait... Go.', 'Without your anger, I have no power.']
-    }}
+      mulai: ['You underestimated the market. Now it\'s the market\'s turn.', 'Every mistake has a bill. I collect it.', 'Your record is thick. Sit.', 'You came because you\'re angry. They all do.', 'I\'m not angry. I\'m taking notes.'],
+      besar: ['One loss, then you double the lot. I know the pattern.', 'You are not trading. You are just angry.', 'That\'s the interest on your own grudge.', 'The market does not know you. I do.', 'You want to break even? I want it all.', 'Who are you getting back at? A chart has no face.', 'You moved your stop loss. Then you moved it again. Remember?', 'You call it a second chance. I call it page two.', 'One emotional click. One sleepless night. Fair trade.', 'You always know what went wrong. You do it anyway.', 'Your anger is tidy. Your plan is a mess.'],
+      kena: ['One.', 'Noted.', 'Small mistake, small price.', 'I am not finished.', 'That\'s for the entry you forced.', 'Breathe. You forgot again.', 'You felt that. Good. Remember it.'],
+      kosong: ['You got lucky. Once.', 'Just wait.', 'Postponed. Not erased.', 'Empty. The bill stays.'],
+      zonk: ['Empty. Like your excuses.', 'You fired because you were mad, not because you were sure.', 'Wasted.', 'Anger doesn\'t load a candle.', 'You didn\'t check. You just wanted to break even fast.', 'One shot. Zero plan.', 'Noted: careless.'],
+      luka: ['I will remember that.', 'Hit me again. Add to your bill.', 'Good. My turn.', 'You\'re calm. I don\'t like it.', 'That\'s not in my notes.', 'Your memory is good. Your emotions haven\'t been tested yet.', 'One for you.'],
+      lukaB: ['That... I will pay back twice.', 'You will regret that number.', 'You hit without anger. Dangerous.', 'I\'m tearing out this page.', 'Who taught you to stop before getting even?!'],
+      tahan: ['You paused? Few can do that.', 'Silence doesn\'t clear the bill.', 'You hold back. My page stays blank.', 'Just wait. A grudge has plenty of time.', 'You learned to breathe.', 'Calm. It bothers me.'],
+      skill: ['Preparation. You finally learn.', 'Tools do not help a hot head.', 'Memorize it. Anger will erase it.', 'You check now. You used to just hit back.'],
+      unik: ['Revenge is charged.', 'Now it hurts more.', 'You started this.'],
+      lama: ['I have time. You have a bill.', 'Hesitation. Noted.', 'The clock is running. So is the interest.', 'Choose. Or your anger will.'],
+      menang: ['Go home. No revenge tonight.', 'Your grudge ends here.', 'Paid in full.', 'Tomorrow you\'ll come back angrier. I\'ll wait.'],
+      kalah: ['You didn\'t take the bait. Go.', 'Without your anger, I have no power.', 'I\'m closing this book. Don\'t open it again.', 'You stayed calm. That\'s rare.'],
+      ilmu: ['Two losses in a row? Close the chart for the day. That\'s a rule, not a defeat.', 'Doubling your lot to win it back: one long losing streak and everything is gone.', 'A 50% loss needs a 100% gain to recover. Protect it while it\'s small.', 'Set your daily loss limit before you start. Follow it when it hurts.', 'The market doesn\'t know your entry price. There\'s nothing to get even with.', 'Write down why each loss happened. What\'s written rarely repeats.', 'Risk 1% per position. After ten wrong in a row, you still have about 90%.', 'Don\'t move your stop loss further away. That\'s not hope, that\'s a new bill.']
+    },
+    pribadi: [
+      ['mulai', (x) => x.kalah >= 2 && `You lost to me ${x.kalah} times. Are you here to play, or to get even?`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} shots without looking. That's not a strategy. That's rage.`], ['zonk', (x) => x.zonk >= 2 && `Empty number ${x.zonk}. The pattern is clear.`], ['mulai lama', (x) => x.hewan && `${x.hewan} type. My notes say: easily provoked.`],
+      ['mulai kena', (x) => x.nama && `${x.nama}. Page one.`], ['mulai lama', (x) => (x.jam >= 23 || x.jam < 4) && 'It\'s late. At this hour people get even, they don\'t think.'], ['besar kena', (x) => x.hp <= 30 && `${x.hp} left. Now you'll get reckless. They all do.`], ['luka lukaB', (x) => x.run >= 2 && `${x.run} in a row. You're not angry. Why?`],
+      ['mulai', (x) => x.menang >= 2 && `${x.menang} pages under your name. All of them my losses.`], ['mulai besar', (x) => x.runtun >= 3 && `${x.runtun} wins in a row. One loss is enough to make you forget everything.`], ['tahan', (x) => x.tahan >= 3 && `Still ${x.tahan} times. Are you counting, or afraid?`]
+    ]}
 };
-// kalimat tidak pernah sama dua kali berturut-turut
-const DT_INGAT = {}; const kataDT = (id, jenis) => { const L = DT[id].k[jenis], k = `${id}${jenis}`; let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === DT_INGAT[k]) i = (i + 1) % L.length; DT_INGAT[k] = i; return L[i]; };
+// pemilih kalimat: tiap kelompok dikocok seperti kartu dan dihabiskan dulu sebelum ada yang terulang, juga antar duel. Kalimat pribadi hanya keluar kalau kejadiannya nyata, dan sekali saja per sesi
+const DT_PAKAI = new Set(), kocokDT = (n, akhir) => { const L = Array.from({length: n}, (_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); if (n > 1 && L[0] === akhir) L.push(L.shift()); return L; };
+function kataDT(id, jenis, x = null) {
+  const D = DT[id], J = jenis.replace(/P$/, ''); if (x && Math.random() < .5) { const L = D.pribadi.map(([j, f], i) => [j.split(' ').includes(J) && !DT_PAKAI.has(`${id}${i}`) && f(x), `${id}${i}`]).filter((q) => q[0]); if (L.length) { const [t, k] = L[Math.floor(Math.random() * L.length)]; DT_PAKAI.add(k); return t; } }
+  const L = D.k[jenis] || []; if (!L.length) return ''; const Q = ingat.baca('gx-dt', {}), k = `${id}.${jenis}`; let q = (Q[k] || []).filter((i) => i >= 0 && i < L.length); const akhir = q[0]; q = q.slice(1); if (!q.length) q = kocokDT(L.length, akhir ?? -1); const i = q[0]; Q[k] = q; ingat.tulis('gx-dt', Q); return L[i];
+}
 // lawan berikutnya: keempatnya bergiliran dalam urutan acak, dan tidak pernah sama dua kali berturut-turut
 function lawanBaru() { let L = ingat.baca('gx-duel-antre', []).filter((x) => DT[x]); const akhir = ingat.baca('gx-duel-akhir', null); if (!L.length) { L = DU_TOKOH.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); if (L[0] === akhir) L.push(L.shift()); } const t = L.shift(); ingat.tulis('gx-duel-antre', L); ingat.tulis('gx-duel-akhir', t); return t; }
 

@@ -57,6 +57,7 @@ Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh
 
 - **Tidak ada taruhan:** tidak ada GenCoin atau Red Diamond yang berpindah. XP duel teman kecil dan tetap, dan duel yang ditinggal di tengah jalan tidak dihitung.
 - **Batasnya:** 45 detik per giliran, 60 room per pemain per hari. Room yang lewat dua hari dihapus saat ada room baru dibuat.
+- **Isi candle tertutup:** browser hanya menerima jumlah candle yang tersisa. Urutannya dikirim sekali, hanya kepada pemain yang baru memakai Market Scan. Lawan komputer juga tidak mengintip: ia menaksir dari candle yang sudah keluar, dan sesudah Market Scan hanya mengingat 1 sampai 3 candle sesuai tingkatnya.
 - **Aturannya ditulis dua kali:** `duel-mesin.js` untuk lawan komputer, `server/duel.sql` untuk lawan teman. Kalau satu angka diubah, ubah juga yang lain.
 
 ## Dua bahasa
@@ -87,7 +88,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dan 60 pemeriksaan interaksi, termasuk Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dan 74 pemeriksaan interaksi, termasuk Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta
