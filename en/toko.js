@@ -45,7 +45,7 @@ const bkR = (r) => CINCIN[r.bk] ? r.bk : BINGKAI.some((x) => x[0] === r.bk && ra
 function gambarB(b, px = 110, hidup = false) {
   if (b.j === 'tp') return genB(b.id, pakaianKu('km'), px, 'bersih'); if (b.j === 'km') return genB(pakaianKu('tp'), b.id, px, 'bersih');
   if (rgB(b)) return gambarRg(b.id, px); if (b.j === 'sk') return gambarSkin(skinDari(b.id), px * .92, hidup);
-  if (b.j === 'bk') { const w = berbingkai(avatarKu(Math.round(px * .72)), b.id); w.classList.add('gb-bk'); return w; } if (b.j === 'ct') return gambarT(b.id, px, hidup); if (b.j === 'nk') { const s = el('span', NICKX[b.id], 'gb-nk'); return s; }
+  if (b.j === 'bk') { const w = berbingkai(avatarKu(Math.round(px * .72)), b.id, hidup ? 2 : 1); w.classList.add('gb-bk'); return w; } if (b.j === 'ct') return gambarT(b.id, px, hidup); if (b.j === 'nk') { const s = el('span', NICKX[b.id], 'gb-nk'); return s; }
   if (b.j === 'bn') { const w = bannerEl(b.id, hidup ? 10 : 3); w.classList.add('gb-bn'); w.style.width = `${Math.round(px * 1.5)}px`; w.style.height = `${Math.round(px * .86)}px`; return w; }
   if (b.j === 'st') { const w = el('span', null, 'gb-st'); w.style.width = `${px * 1.12}px`; PAKET_ST[b.id].forEach((s) => w.append(gambarSt(s, px * .53))); return w; }
   if (b.j === 'sc') { const c = el('canvas', null, 'gb-sc'); c.width = 216; c.height = 270; c.style.height = `${px * 1.06}px`; const x = c.getContext('2d'); LATAR_SO[b.id].f(x, 216, 270, PERMATA[noKu() - 1][1]); const g = new Image(); g.onload = () => x.drawImage(g, 58, 72, 100, 100); g.src = `img/batu/${noKu()}k.webp`; return c; }

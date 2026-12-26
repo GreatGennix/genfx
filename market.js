@@ -14,7 +14,8 @@ function kartuB(b, dari = '') {
 const baruPakai = (b, isi) => { const o = {bk: 'bk', nk: 'nk', bn: 'bn', ct: 'ct', sk: 'sk'}[b.j]; if (b.j === 'fp') return {...isi, av: isiB(b)}; return o ? {...isi, [o]: b.id, ...(o === 'ct' ? {sk: null} : {})} : isi; };
 // kartu mini: melihat barang langsung di kartu sendiri sebelum membeli
 function kartuCoba(b = null) {
-  const r0 = {...kuPublik(), bn: bannerKu(), bk: bingkaiKu(), nk: nickId(), sk: skinKu(), ct: temanKu()}, r = b ? baruPakai(b, r0) : r0, c = el('div', null, 'mk-m'), bn = bannerEl(BANNER[r.bn] ? r.bn : bannerKu(), 7), h = el('div', null, 'mk-mh'), t = el('div', null, 'mk-mt'), av = r.av ? avatar(r.av, 92) : avatarKu(92); bn.classList.add('mk-mb'); h.append(berbingkai(av, r.bk)); if (r.sk) { const q = gambarSkin(skinDari(r.sk), 104); q.classList.add('mk-mc', 'mk-ms'); c.append(q); } else if (r.ct) { const q = gambarT(r.ct, 116); q.classList.add('mk-mc'); c.append(q); } else c.append(batu(noKu(), 62)); t.append(el('b', PROFIL().nama || 'New Player'), el('span', nickDari(r.nk) || nickKu(), 'nk nk-k nk-m')); c.append(bn, h, t); return c;
+  const r0 = {...kuPublik(), bn: bannerKu(), bk: bingkaiKu(), nk: nickId(), sk: skinKu(), ct: temanKu()}, r = b ? baruPakai(b, r0) : r0, rk = rankDari(GX.arcade.xp || 0), hw = hewanKu();
+  return kartuP({mini: true, nama: PROFIL().nama || 'New Player', bn: BANNER[r.bn] ? r.bn : bannerKu(), bk: r.bk, av: r.av ? avatar(r.av, 104) : avatarKu(104), no: rk.no, rank: rk.nama, hw: r.sk ? gambarSkin(skinDari(r.sk), 78) : r.ct ? gambarT(r.ct, 84) : hw ? gambarHewan(hw, 72) : null, hwn: r.sk ? skinDari(r.sk).n : r.ct ? MK.cari(r.ct).n : hw ? hw.n : '', gelar: el('span', nickDari(r.nk) || nickKu(), kelasNk(r.nk))});
 }
 
 function lihatB(id, dari = null, usai = null) {
