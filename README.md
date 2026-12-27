@@ -58,19 +58,22 @@ Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh
 - **Tidak ada taruhan:** tidak ada GenCoin atau Red Diamond yang berpindah. XP duel teman kecil dan tetap, dan duel yang ditinggal di tengah jalan tidak dihitung.
 - **Batasnya:** 45 detik per giliran, 60 room per pemain per hari. Room yang lewat dua hari dihapus saat ada room baru dibuat.
 - **Isi candle tertutup:** browser hanya menerima jumlah candle yang tersisa. Isinya hanya dikirim kepada pemain yang memang boleh melihat: sesaat sesudah Market Scan, candle depan sesudah HOLD, atau pemilik Market Manipulation. Sesudah Market Scan, candle selalu diacak lagi. Lawan komputer juga tidak mengintip: ia menaksir dari candle yang sudah keluar.
-- **Purple Candle:** satu dari tiap 6 candle. Yang menembaknya memilih satu dari tiga kartu tertutup, dari 13 kartu di `DU.kartu` (`duel-mesin.js`) dan `gx.duel_tiga()` (`server/duel.sql`).
+- **Purple Candle:** satu di tiap isi ulang. Yang menembaknya memilih satu dari tiga kartu tertutup, dari 15 kartu di `DU.kartu` (`duel-mesin.js`) dan `gx.duel_tiga()` (`server/duel.sql`).
+- **Tiga alat, tiga isi:** Revolver 6 candle campuran, Shotgun 6 candle dengan satu merah, Laser 4 candle (2 kosong, 1 emas, 1 ungu). Isinya di `DU.senjata` dan `gx.duel_isi()`. Urutan angkanya hijau, emas, kosong, ungu, merah.
+- **Critical Hit:** semua pukulan di atas 40 damage (`DU.kritis`). Candle merah selalu 45.
+- **Flip Coin:** koinnya 50 banding 50. Angka yang benar memberi satu kartu bebas, kecuali All In Bonus, Black Swan, dan Flip Coin sendiri. Bitcoin yang benar membuka babak penentuan: HP keduanya 1, enam candle baru, suit, lalu pemenangnya mengambil satu candle dan langsung menembak. Tebakan yang salah tidak mengubah apa pun. Di duel teman, koin dan suit diputuskan server, dan pilihan suit pertama tidak pernah dikirim ke lawan sebelum keduanya memilih.
 - **Peluang kartu langka:** All In Bonus 0,1% dan Black Swan 0,5% tiap Purple Candle. Ubah `peluang` di `DU.kartu`, dan angka `.003` dan `.018` di `gx.duel_tiga()`. Angka itu peluang satu kartu dikali tiga, karena ada tiga tempat: `.003` untuk All In, lalu ditambah `.015` untuk Black Swan.
 - **500 GenCoin dari All In Bonus** di duel teman ditulis server di `catatan_koin`. Saat melawan komputer, hadiahnya dilaporkan aplikasi, jadi ikut dibatasi `koin_maks_sekali` dan `koin_maks_sehari`.
 - **Aturannya ditulis dua kali:** `duel-mesin.js` untuk lawan komputer, `server/duel.sql` untuk lawan teman. Kalau satu angka diubah, ubah juga yang lain.
 
-## Empat karakter yang bergerak
+## Layar duel
 
-Lawan digambar dari gambar aslinya lewat jaring WebGL, bukan video. Wajahnya memakai 478 titik yang sama di semua ekspresi, jadi perpindahannya bergerak dari bentuk ke bentuk.
-
-- **`duel-rangka.js`** menggambar dan menekuk jaringnya. **`duel-karakter.js`** mengatur keadaan, emosi, mata, mulut, tangan, damage, dan efek. **`duel-watak.js`** berisi semua angka watak tiap karakter. Untuk mengubah gerak, cukup ubah berkas watak.
-- **Halaman uji:** buka `karakter.html`. Semua emosi, kejadian, damage, dan gerak khas bisa ditekan satu per satu, lengkap dengan tabel kejadian ke keadaan.
-- **Aset per karakter** di `img/duel/`: `w-*.webp` dan `w-*.json` wajah dan bentuknya, `d-*.webp` tangan di depan, `*-b.webp` badan tanpa tangan, `t-*.webp` isyarat tangan. Baru dimuat saat karakternya muncul.
-- **HP yang tidak sanggup** otomatis memakai gambar diam yang lama. Permainannya sama.
+- **`duel-wajah.js`** mengganti ekspresi lawan. Gambarnya diam: satu badan, ditambah kotak wajah kecil yang berganti dengan peralihan 0,2 detik. Daftar kejadian dan ekspresinya ada di tabel `R`, jadi mengganti ekspresi cukup mengubah satu kata.
+- **Gambar ekspresi** ada di `img/duel/`: `e-<tokoh>-<ekspresi>.webp` hanya berisi kotak wajahnya, ditempel di atas gambar badan. Letak kotaknya di `B` pada berkas yang sama.
+- **Melihat semua ekspresi:** buka `karakter.html`.
+- **`duel-adegan.js`** berisi bar notifikasi, isi ulang 1,5 detik, lemparan koin, suit, dan petir merah. Kata pujiannya di `DU_PUJI`.
+- **`duel-panduan.js`** adalah buku panduan di menu Market Roulette. Semua angkanya dibaca dari `duel-mesin.js`; kisah, kelemahan, dan tujuan tiap lawan ada di `DU_KISAH`.
+- **Suara tembakan** disusun di `suara.js`, bagian `RESEP`, tanpa berkas audio.
 
 ## Dua bahasa
 
@@ -103,7 +106,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 13 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, 24 emosi empat karakter, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, ekspresi empat karakter, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta
