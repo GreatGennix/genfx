@@ -1,6 +1,6 @@
 """Uji interaksi penting GenFX di layar HP. Server sungguhan tidak disentuh: semua permintaan keluar diblokir.
 Jalankan: pip install playwright && playwright install chromium && python uji/interaksi.py"""
-import functools, http.server, os, sys, threading, time
+import functools, http.server, os, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 
 AKAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -318,4 +318,5 @@ with sync_playwright() as pw:
     b.close()
 
 print(f'{sum(hasil)} dari {len(hasil)} lolos')
-sys.exit(0 if all(hasil) else 1)
+peta = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dunia.py')]).returncode  # peta tujuh dunia
+sys.exit(0 if all(hasil) and not peta else 1)

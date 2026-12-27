@@ -119,8 +119,9 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 |---|---|
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
+| `img/dunia/` | Gambar Peta Tujuh Dunia. Daftar file, asal, dan lisensinya ada di `img/dunia/BACA-DULU.md` |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, empat karakter dan motion graphic-nya, video Introduction, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, empat karakter dan motion graphic-nya, video Introduction, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. `uji/dunia.py` memeriksa Peta Tujuh Dunia dan memastikan progres lama tidak berubah. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

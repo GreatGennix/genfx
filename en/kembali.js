@@ -13,6 +13,7 @@ const KEMBALI = (() => {
     [() => { const w = document.querySelector('.sambut'); return w && w._mundur ? w._mundur(true) : 0; }, () => document.querySelector('.sambut')._mundur()],
     [() => +document.body.classList.contains('laci'), () => tutupLaci()],
     [() => +!!ruang, () => { const r = ruang; if (r.kembali) { r.kembali(); return; } if (r.e.querySelector('.tamat') || !r.sg.querySelector('.isi')) tutupRuang(); else tanya2('Stop here?', 'Your answers are not finished, so next time you start over.', 'Keep answering', 'Stop', tutupRuang); }],
+    [() => +(typeof PETA !== 'undefined' && PETA.penuh()), () => PETA.tutup()],
     [() => +panggung(), () => { if (aktif && aktif.kembali) aktif.kembali(); else if (aktif && sedangMain()) tanyaGame(); else keLobi(); }],
     [() => T.length, () => { T.pop(); mundur = true; try { buka_tab(T[T.length - 1] || 'beranda', true, true); } finally { mundur = false; } }]
   ];
