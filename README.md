@@ -69,11 +69,17 @@ Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh
 - **Tiga alat, tiga isi:** Revolver 6 candle campuran, Shotgun 6 candle dengan satu merah, Laser 4 candle (2 kosong, 1 emas, 1 ungu). Isinya di `DU.senjata` dan `gx.duel_isi()`. Urutan angkanya hijau, emas, kosong, ungu, merah.
 - **Critical Hit:** semua pukulan di atas 40 damage (`DU.kritis`). Candle merah selalu 45.
 - **Flip Coin:** koinnya 50 banding 50. Angka yang benar memberi satu kartu bebas, kecuali All In Bonus, Black Swan, dan Flip Coin sendiri. Bitcoin yang benar membuka babak penentuan: HP keduanya 1, enam candle baru, suit, lalu pemenangnya mengambil satu candle dan langsung menembak. Tebakan yang salah tidak mengubah apa pun. Di duel teman, koin dan suit diputuskan server, dan pilihan suit pertama tidak pernah dikirim ke lawan sebelum keduanya memilih.
-- **Peluang kartu langka:** All In Bonus 0,1% dan Black Swan 0,5% tiap Purple Candle. Ubah `peluang` di `DU.kartu`, dan angka `.003` dan `.018` di `gx.duel_tiga()`. Angka itu peluang satu kartu dikali tiga, karena ada tiga tempat: `.003` untuk All In, lalu ditambah `.015` untuk Black Swan.
+- **Peluang kartu langka:** All In Bonus 2% dan kartu rahasia (Black Swan) 5% tiap Purple Candle, masing-masing dengan pengaturannya sendiri. Ubah `peluang` di `DU.kartu`, dan angka `.06` dan `.21` di `gx.duel_tiga()`. Angka itu peluang satu kartu dikali tiga, karena ada tiga tempat: `.06` untuk All In, lalu ditambah `.15` untuk Black Swan. Tiga belas kartu lain berbagi sisanya sama rata, 7,15% masing-masing.
+- **Duel teman mulai kalau dua-duanya siap:** pembuat room memilih tokoh, temannya memilih sesudah masuk, lalu keduanya melihat tokoh dan kemampuan masing-masing di ruang pilih (`status = 'siap'`). `siap_duel()` memeriksa pilihannya: tokoh tidak boleh sama, dan kalau salah satu mengganti tokoh, tanda siap temannya dilepas. Aplikasi versi lama yang belum mengenal ruang ini tetap langsung mulai seperti dulu.
 - **500 GenCoin dari All In Bonus** di duel teman ditulis server di `catatan_koin`. Saat melawan komputer, hadiahnya dilaporkan aplikasi, jadi ikut dibatasi `koin_maks_sekali` dan `koin_maks_sehari`.
 - **Aturannya ditulis dua kali:** `duel-mesin.js` untuk lawan komputer, `server/duel.sql` untuk lawan teman. Kalau satu angka diubah, ubah juga yang lain.
 
 ## Layar duel
+
+- **Layar persiapan** ada di `menu()` di `duel.js`: Start dengan ikon buku, Menu, Difficulty, Play With Your Friend, Order, lalu pilihan lokasi dengan panah kiri dan kanan. Menu berisi duel yang belum selesai, catatan menang kalah, lima duel terakhir, dan kualitas gambar. Order berisi mode lain: Survival dan Daily Challenge.
+- **`duel-efek.js`** menjelaskan Buff dan Debuff. Ikon di samping nama bisa diketuk, untuk pemain, lawan komputer, dan teman. Isinya diambil dari keadaan duel yang memang terlihat kedua pihak. Isi candle, hasil Market Scan, dan sisa skill lawan tidak pernah ditulis di sana. Efek baru: tambahkan satu baris di `daftar()`.
+- **`duel-panduan.js`** adalah Game Guide: Mulai, Candle, Kartu, Strategi, Menang. Semua angkanya diambil dari `duel-mesin.js`.
+- **Menu jeda** semua game ada di `G.jeda` di `layar.js`: Kualitas gambar di atas, Keluar di kiri, Lanjut di kanan.
 
 - **`duel-wajah.js`** menampilkan lawan. Satu tokoh satu gambar (`img/duel/<tokoh>.webp`), dan gambarnya tidak pernah berganti. Ia berayun pelan, redup saat diam, dan menyala saat bicara, menembak, atau kena.
 - **Perasaannya** ditunjukkan motion graphic di sekeliling gambar: ngomong, marah, sedih, kaget, senang, panik. Kejadian mana memunculkan rasa apa ada di tabel `R`, gambarnya di `GR`, geraknya di `gaya.css` (awalan `wj-`).

@@ -15,8 +15,8 @@ const DU = {
     reduce: {no: 5, n: 'Damage Reduce', j: 'Debuff', u: 1, lama: 'putaran', a: 'Your opponent\'s damage is halved for 1 round.', b: 'Your damage is halved for 1 round.', kali: .5}, skip: {no: 6, n: 'Skip Turn', j: 'Control', u: 1, lama: 'sekali', a: 'Your opponent loses their next turn.', b: 'You lose your next turn.'},
     jam: {no: 7, n: 'Jammed Chamber', j: 'Disrupt', u: 1, lama: 'candle', a: 'One candle is locked. It\'s a blank if your opponent fires it.', b: 'One candle is locked. It\'s a blank if you fire it.'}, shuffle: {no: 8, n: 'Shuffle Bullet', j: 'Control', u: 0, lama: 'langsung', a: 'All remaining candles are shuffled again.', b: 'All remaining candles are shuffled again.'},
     palsu: {no: 9, n: 'Market Manipulation', j: 'Chaos', u: 1, lama: 'putaran', a: 'Your opponent sees false candle colors for 1 round.', b: 'You see false candle colors for 1 round.'}, flip: {no: 10, n: 'Trend Flip', j: 'Special', u: 0, lama: 'langsung', a: 'Two of the remaining candles turn gold.', b: 'Two of the remaining candles turn gold.', emas: 2},
-    wild: {no: 11, n: 'Wild Strategy', j: 'Flex', u: 1, lama: 'langsung', a: 'Choose one of three effects yourself.', b: 'They choose one of three effects.', L: ['boost', 'shield', 'skip']}, allin: {no: 12, n: 'All In Bonus', j: 'Jackpot', u: 1, lama: 'langsung', a: 'You get 500 GenCoin.', b: 'They hit the jackpot. The duel doesn\'t change.', koin: 500, peluang: .001},
-    swan: {no: 13, n: 'Black Swan', j: 'Secret', u: 0, lama: 'langsung', a: 'Both of your HP are made equal.', b: 'Both of your HP are made equal.', peluang: .005},
+    wild: {no: 11, n: 'Wild Strategy', j: 'Flex', u: 1, lama: 'langsung', a: 'Choose one of three effects yourself.', b: 'They choose one of three effects.', L: ['boost', 'shield', 'skip']}, allin: {no: 12, n: 'All In Bonus', j: 'Jackpot', u: 1, lama: 'langsung', a: 'You get 500 GenCoin.', b: 'They hit the jackpot. The duel doesn\'t change.', koin: 500, peluang: .02},
+    swan: {no: 13, n: 'Black Swan', j: 'Secret', u: 0, lama: 'langsung', a: 'Both of your HP are made equal.', b: 'Both of your HP are made equal.', peluang: .05},
     koin: {no: 14, n: 'Flip Coin', j: 'Luck', u: 0, lama: 'langsung', a: 'Call the coin. Number: any card. Bitcoin: sudden death.', b: 'They call the coin.', angka: 7}, hati: {no: 15, n: 'Health Up', j: 'Heal', u: 1, lama: 'langsung', a: 'You gain 35 HP.', b: 'They gain 35 HP.', hp: 35}
   },
   skill: {
@@ -30,7 +30,7 @@ const DU = {
   },
   buff: {
     dingin: {n: 'Cool Head', t: 'Your HOLD restores 20 HP instead of 10.', hold: 20}, cek: {n: 'Double Check', t: 'You get one extra Stop Loss.', lindung: 1},
-    untung: {n: 'Take Profit', t: 'Every hit you land heals you 6 HP.', hp: 6}, cut: {n: 'Cut Loss', t: 'Your Hold blocks 80% of a hit.', tahan: .8}
+    untung: {n: 'Take Profit', t: 'Every hit you land heals you 6 HP.', hp: 6}, cut: {n: 'Cut Loss', t: 'Your SELL blocks 80% of an attack instead of 50%.', tahan: .8}
   },
   // tiga tingkat: asal = seberapa sering bergerak tanpa berpikir, acau = seberapa meleset hitungannya, dalam = berapa langkah ke depan yang dihitung, ingat = berapa candle terdepan yang masih bisa diikuti lawan sesudah diacak, lihat = berapa detik candle terbuka untuk pemain, kocok = berapa detik satu pertukaran
   tingkat: {easy: {n: 'Easy', asal: .85, acau: 22, dalam: 1, skill: .12, ingat: 0, lihat: 2.8, kocok: .44}, medium: {n: 'Medium', asal: .42, acau: 12, dalam: 2, skill: .6, ingat: 0, lihat: 2.3, kocok: .32}, hard: {n: 'Hard', asal: .25, acau: 8, dalam: 3, skill: .8, ingat: 1, lihat: 1.8, kocok: .22}},
