@@ -57,7 +57,8 @@ Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh
 
 - **Tidak ada taruhan:** tidak ada GenCoin atau Red Diamond yang berpindah. XP duel teman kecil dan tetap, dan duel yang ditinggal di tengah jalan tidak dihitung.
 - **Batasnya:** 45 detik per giliran, 60 room per pemain per hari. Room yang lewat dua hari dihapus saat ada room baru dibuat.
-- **Isi candle tertutup:** browser hanya menerima jumlah candle yang tersisa. Isinya hanya dikirim kepada pemain yang memang boleh melihat: sesaat sesudah Market Scan, candle depan sesudah HOLD, atau pemilik Market Manipulation. Sesudah Market Scan, candle selalu diacak lagi. Lawan komputer juga tidak mengintip: ia menaksir dari candle yang sudah keluar.
+- **Isi candle tertutup:** browser hanya menerima jumlah candle yang tersisa. Isinya hanya dikirim kepada pemain yang memang boleh melihat: sesaat sesudah Market Scan, atau pemilik Market Manipulation. Sesudah Market Scan, candle selalu diacak lagi. Lawan komputer juga tidak mengintip: ia menaksir dari candle yang sudah keluar.
+- **Tiga pilihan tiap giliran:** BUY menembak, SELL berlindung, HOLD melewati giliran dan memulihkan 10 HP (`DU.hold`). SELL dan HOLD tidak bisa dua kali berturut-turut, dan sesudah tiga giliran tanpa menembak (`DU.diam`) pemain harus BUY, jadi duel tidak bisa diulur tanpa akhir. Aturan yang sama berlaku untuk lawan komputer.
 - **Purple Candle:** satu di tiap isi ulang. Yang menembaknya memilih satu dari tiga kartu tertutup, dari 15 kartu di `DU.kartu` (`duel-mesin.js`) dan `gx.duel_tiga()` (`server/duel.sql`).
 - **Tiga alat, tiga isi:** Revolver 6 candle campuran, Shotgun 6 candle dengan satu merah, Laser 4 candle (2 kosong, 1 emas, 1 ungu). Isinya di `DU.senjata` dan `gx.duel_isi()`. Urutan angkanya hijau, emas, kosong, ungu, merah.
 - **Critical Hit:** semua pukulan di atas 40 damage (`DU.kritis`). Candle merah selalu 45.
@@ -68,9 +69,10 @@ Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh
 
 ## Layar duel
 
-- **`duel-wajah.js`** mengganti ekspresi lawan. Gambarnya diam: satu badan, ditambah kotak wajah kecil yang berganti dengan peralihan 0,2 detik. Daftar kejadian dan ekspresinya ada di tabel `R`, jadi mengganti ekspresi cukup mengubah satu kata.
-- **Gambar ekspresi** ada di `img/duel/`: `e-<tokoh>-<ekspresi>.webp` hanya berisi kotak wajahnya, ditempel di atas gambar badan. Letak kotaknya di `B` pada berkas yang sama.
-- **Melihat semua ekspresi:** buka `karakter.html`.
+- **`duel-wajah.js`** menampilkan lawan. Satu tokoh satu gambar (`img/duel/<tokoh>.webp`), dan gambarnya tidak pernah berganti. Ia berayun pelan, redup saat diam, dan menyala saat bicara, menembak, atau kena.
+- **Perasaannya** ditunjukkan motion graphic di sekeliling gambar: ngomong, marah, sedih, kaget, senang, panik. Kejadian mana memunculkan rasa apa ada di tabel `R`, gambarnya di `GR`, geraknya di `gaya.css` (awalan `wj-`).
+- **Supaya mulus di HP,** tempat duel dan lawan adalah lapisan sendiri di belakang kanvas (`du-dn`) yang digerakkan CSS. Kanvasnya hanya menggambar meja, alat, dan ledakan.
+- **`duel-kenalan.js`** adalah tab hijau Introduction. Videonya di `vid/kenal-<tokoh>.mp4` dengan gambar awal `.webp`. Menambah tokoh: taruh dua berkas itu, gambar ikonnya di `KN_IKON`, lalu tambahkan namanya di `URUT`.
 - **`duel-adegan.js`** berisi bar notifikasi, isi ulang 1,5 detik, lemparan koin, suit, dan petir merah. Kata pujiannya di `DU_PUJI`.
 - **`duel-panduan.js`** adalah buku panduan di menu Market Roulette. Semua angkanya dibaca dari `duel-mesin.js`; kisah, kelemahan, dan tujuan tiap lawan ada di `DU_KISAH`.
 - **Suara tembakan** disusun di `suara.js`, bagian `RESEP`, tanpa berkas audio.
@@ -106,7 +108,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, ekspresi empat karakter, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, empat karakter dan motion graphic-nya, video Introduction, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta
