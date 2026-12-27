@@ -9,6 +9,12 @@ Aplikasi belajar forex dan emas sambil bermain: pelajaran singkat, mini game, si
 - Halaman ini ditayangkan GitHub Pages dari cabang `main`. Setiap perubahan di repo tayang sendiri dalam beberapa menit.
 - **Actions > Perbarui harga emas** mengambil harga tiap 4 jam di hari kerja. Bisa juga dijalankan sendiri lewat **Run workflow**.
 
+## Menu dan Settings
+
+- **Layar lebar dan tablet:** menu ada di bilah kiri (`bilah.js`, gayanya di akhir `gaya.css`). Bisa diciutkan jadi ikon, dan pilihannya diingat di perangkat pemain. Isi menunya ditulis di `index.html`, di dalam `<aside class="bilah">`.
+- **HP:** menu bawah tetap dipakai. Tombol gir di tepi kanan membuka Settings.
+- **Settings:** `setelan.js`. Suara, musik, bahasa, kualitas gambar, tema, dan privasi ada di sana. Alamatnya `#setelan`.
+
 ## Ranking dan kotak pendapat
 
 Sudah terhubung ke project Supabase `genfx`: tabel, aturan akses, dan kuncinya di `pengaturan.js` sudah terpasang.
@@ -25,7 +31,7 @@ Untuk pindah ke project Supabase lain: jalankan `server/siapkan-ranking.sql` di 
 
 ## Angka pemakaian
 
-Tabel `ukuran` berisi jumlah per hari, tanpa nama dan tanpa nomor pemain. Pemain bisa mematikannya di Profil. Dibuat oleh `server/ukuran.sql`.
+Tabel `ukuran` berisi jumlah per hari, tanpa nama dan tanpa nomor pemain. Pemain bisa mematikannya di Settings. Dibuat oleh `server/ukuran.sql`.
 
 - **Membacanya:** Supabase > SQL Editor, jalankan `select * from ukuran_ringkas;`. Isinya pemain baru, sesi, menit per sesi, persen yang menyelesaikan sambutan dan pelajaran pertama, persen game tamat, hadiah yang diambil, ranking yang dibuka, serta persen yang kembali besok dan hari ke-7.
 - **Rincian per game:** `select apa, sum(n) from ukuran where apa like 'main_%' or apa like 'tamat_%' group by 1 order by 1;`

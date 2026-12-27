@@ -1,4 +1,4 @@
-// Hitungan pemakaian tanpa identitas: hanya jumlah, misalnya "game selesai: 3". Bisa dimatikan di Profil, dan mati sendiri kalau browser meminta tidak dilacak.
+// Hitungan pemakaian tanpa identitas: hanya jumlah, misalnya "game selesai: 3". Bisa dimatikan di Settings, dan mati sendiri kalau browser meminta tidak dilacak.
 const UKUR = (() => {
   const boleh = () => ingat.baca('gx-ukur-boleh', !(navigator.globalPrivacyControl || navigator.doNotTrack === '1')), K = ingat.baca('gx-ukur', {}) || {}, sekali = (k) => { const S = ingat.baca('gx-ukur-sekali', {}) || {}; if (S[k]) return false; S[k] = 1; ingat.tulis('gx-ukur-sekali', S); return true; };
   const n = (k, j = 1) => { if (!boleh() || !/^[a-z][a-z0-9_]{1,39}$/.test(k)) return; K[k] = Math.min(400, (K[k] || 0) + j); ingat.tulis('gx-ukur', K); };
