@@ -23,8 +23,9 @@ create table if not exists public.duel (
 create index if not exists duel_a on public.duel (a, dibuat);
 create index if not exists duel_b on public.duel (b);
 create index if not exists duel_diubah on public.duel (diubah);
--- urutan candle dan hasil scan disimpan terpisah, dan tidak bisa dibaca pemain
+-- urutan candle, kartu ungu, dan hasil scan disimpan terpisah, dan tidak bisa dibaca pemain
 create table if not exists gx.duel_mag (id uuid primary key references public.duel (id) on delete cascade, mag text[] not null default '{}');
+alter table gx.duel_mag add column if not exists kartu text[], add column if not exists intip text[], add column if not exists palsu text[];   -- tiga kartu ungu yang masih tertutup, isi yang dibuka Market Scan terakhir, dan warna palsu Market Manipulation
 
 alter table public.duel enable row level security;
 alter table gx.duel_mag enable row level security;
@@ -46,8 +47,19 @@ create or replace function gx.duel_nama(t text) returns text language sql immuta
 $$;
 create or replace function gx.duel_sisi(tokoh text) returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_build_object('hp', 100, 'sifat', tokoh, 'buff', null, 'skill', '{"intip": 1, "dobel": 1, "lindung": 1, "pulih": 1}'::jsonb,
-    'ef', '{"tahan": false, "sabar": false, "dobel": false, "lindung": false, "dendam": false, "psycho": false}'::jsonb, 'tahu', false, 'pakai', false, 'akhir', null, 'gil', 0, 'lagi', false, 'absen', 0)
+    'ef', '{"tahan": false, "sabar": false, "dobel": false, "lindung": false, "dendam": false, "psycho": false, "boost": false, "kebal": false, "lemah": false, "sinyal": false}'::jsonb,
+    'hitung', 1, 'tahu', 0, 'pakai', false, 'akhir', null, 'gil', 0, 'lagi', 0, 'lewat', 0, 'absen', 0)
 $$;
+-- versi lama dari fungsi yang bentuknya berubah
+drop function if exists gx.duel_damage(text, jsonb, jsonb, integer, text), gx.duel_acak(uuid, jsonb, text, jsonb), gx.duel_lanjut(jsonb, text, jsonb), gx.duel_efek(jsonb, text, text, jsonb);
+-- pertahanan: Head Shield menghapus semuanya, lalu Hold, lalu Stop Loss. Dipakai candle dan Volatile Bomb
+create or replace function gx.duel_tertahan(d numeric, y jsonb) returns integer language plpgsql immutable set search_path = '' as $$
+begin
+  if (y #>> '{ef,kebal}')::boolean then return 0; end if;
+  if (y #>> '{ef,tahan}')::boolean then d := d * .5; end if;
+  if (y #>> '{ef,lindung}')::boolean then d := least(d, 10); end if;
+  return greatest(1, floor(d + .5)::integer);
+end $$;
 create or replace function gx.duel_damage(t text, x jsonb, y jsonb, n integer) returns integer
 language plpgsql immutable set search_path = '' as $$
 declare d numeric := case t when 'e' then 35 when 'h' then 20 else 0 end;
@@ -57,70 +69,220 @@ begin
   if (x #>> '{ef,dobel}')::boolean then d := d * 2; end if;
   if (x #>> '{ef,psycho}')::boolean then d := d * 1.5; end if;
   if (x #>> '{ef,dendam}')::boolean then d := d * 1.3; end if;
-  d := least(60, d * (1 + greatest(0, n - 3) * .25));
-  if (y #>> '{ef,tahan}')::boolean then d := d * .5; end if;
-  if (y #>> '{ef,lindung}')::boolean then d := least(d, 10); end if;
-  return greatest(1, floor(d + .5)::integer);
+  if (x #>> '{ef,boost}')::boolean then d := d * 1.5; end if;
+  if (x #>> '{ef,lemah}')::boolean then d := d * .5; end if;
+  return gx.duel_tertahan(least(60, d * (1 + greatest(0, n - 3) * .25)), y);
 end $$;
 
--- magasin baru: jumlah tiap candle diumumkan, urutannya tidak
+-- PENCATAT EFEK KARTU: pemilik, sasaran, giliran mulai, syarat berakhir, dan statusnya
+create or replace function gx.duel_lama(k text) returns text language sql immutable set search_path = '' as $$ select case when k in ('boost', 'shield', 'reduce', 'palsu') then 'putaran' when k in ('barrel', 'skip') then 'sekali' when k = 'jam' then 'candle' else 'langsung' end $$;
+create or replace function gx.duel_bendera(k text) returns text language sql immutable set search_path = '' as $$ select case k when 'boost' then 'boost' when 'shield' then 'kebal' when 'reduce' then 'lemah' when 'palsu' then 'sinyal' end $$;
+create or replace function gx.duel_tutup(s jsonb, z integer, st text, inout ev jsonb, out r jsonb)
+language plpgsql immutable set search_path = '' as $$
+declare e jsonb := s -> 'efek' -> z; b text := gx.duel_bendera(e ->> 'id');
+begin
+  r := jsonb_set(s, array['efek', z::text], e || jsonb_build_object('status', st, 'akhir', s -> 'ke'));
+  if b is not null then r := jsonb_set(r, array['sisi', e ->> 'sasaran', 'ef', b], 'false'); end if;
+  if e ->> 'id' = 'palsu' then r := jsonb_set(r, array['sisi', e ->> 'pemilik', 'tahu'], '0'); end if;
+  ev := ev || jsonb_build_array(jsonb_build_object('e', 'efekUsai', 's', e -> 'pemilik', 'ke', e -> 'sasaran', 'id', e -> 'id', 'status', st));
+end $$;
+-- menutup semua efek aktif yang cocok, menurut nomornya. x: pemilik (putaran) atau sasaran (sekali)
+create or replace function gx.duel_tutup_semua(s jsonb, macam text, x text, st text, inout ev jsonb, out r jsonb)
+language plpgsql immutable set search_path = '' as $$
+declare z integer; e jsonb;
+begin
+  r := s; for z in 0 .. jsonb_array_length(s -> 'efek') - 1 loop
+    e := r -> 'efek' -> z; if e ->> 'status' <> 'aktif' then continue; end if;
+    if (macam = 'putaran' and e ->> 'sampai' = 'putaran' and e ->> 'pemilik' = x and (e ->> 'mulai')::integer < (r ->> 'ke')::integer) or (macam = 'sekali' and e ->> 'sampai' = 'sekali' and e ->> 'sasaran' = x) or (macam = 'jam' and e ->> 'id' = 'jam') then select q.ev, q.r into ev, r from gx.duel_tutup(r, z, st, ev) q; end if;
+  end loop;
+end $$;
+create or replace function gx.duel_pasang(s jsonb, i text, k text, ke text, inout ev jsonb, out r jsonb)
+language plpgsql immutable set search_path = '' as $$
+declare z integer; e jsonb; l text := gx.duel_lama(k); b text := gx.duel_bendera(k);
+begin
+  r := s;
+  if k = 'palsu' then for z in 0 .. jsonb_array_length(r -> 'efek') - 1 loop e := r -> 'efek' -> z; if e ->> 'id' = 'palsu' and e ->> 'status' = 'aktif' then select q.ev, q.r into ev, r from gx.duel_tutup(r, z, case when e ->> 'pemilik' = i then 'diganti' else 'dibatalkan' end, ev) q; end if; end loop; end if;
+  for z in 0 .. jsonb_array_length(r -> 'efek') - 1 loop e := r -> 'efek' -> z; if e ->> 'id' = k and e ->> 'sasaran' = ke and e ->> 'status' = 'aktif' then r := jsonb_set(r, array['efek', z::text], e || jsonb_build_object('status', 'diganti', 'akhir', r -> 'ke')); exit; end if; end loop;
+  r := jsonb_set(r, '{efek}', (r -> 'efek') || jsonb_build_array(jsonb_build_object('no', jsonb_array_length(r -> 'efek') + 1, 'id', k, 'pemilik', i, 'sasaran', ke, 'mulai', r -> 'ke', 'sampai', l, 'status', case when l = 'langsung' then 'selesai' else 'aktif' end, 'akhir', case when l = 'langsung' then r -> 'ke' else 'null'::jsonb end)));
+  if b is not null then r := jsonb_set(r, array['sisi', ke, 'ef', b], 'true'); end if;
+end $$;
+-- Market Manipulation: sasaran melihat warna acak yang tidak berhubungan dengan isi aslinya, pemiliknya melihat yang asli
+create or replace function gx.duel_sinyal(p_id uuid, s jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare e jsonb; n integer := (s ->> 'jml')::integer;
+begin
+  select x into e from jsonb_array_elements(s -> 'efek') x where x ->> 'id' = 'palsu' and x ->> 'status' = 'aktif'; if e is null then return s; end if;
+  update gx.duel_mag g set palsu = array(select case when q.u < .42 then 'h' when q.u < .58 then 'e' when q.u < .92 then 'k' else 'u' end from (select random() u from generate_series(1, n)) q) where g.id = p_id;
+  return jsonb_set(jsonb_set(s, array['sisi', e ->> 'sasaran', 'tahu'], '0'), array['sisi', e ->> 'pemilik', 'tahu'], to_jsonb(n));
+end $$;
+
+-- enam candle baru, satu di antaranya ungu. HOLD dan Market Scan terisi lagi, alatnya berganti, dan kunci di candle lama ikut hilang
 create or replace function gx.duel_isi(p_id uuid, s jsonb, inout ev jsonb, out r jsonb)
 language plpgsql security definer set search_path = '' as $$
-declare l jsonb := ('[[3,0,3],[3,1,2],[2,1,3],[3,1,3],[4,0,2]]'::jsonb) -> floor(random() * 5)::integer; m text[]; k text;
+declare l jsonb := ('[[3,0,2,1],[2,1,2,1],[3,1,1,1],[4,0,1,1],[2,0,3,1]]'::jsonb) -> floor(random() * 5)::integer; m text[]; k text; w text; x jsonb;
 begin
-  select array_agg(q.t order by q.u) into m from (select z.t, random() u from (values ('h', 0), ('e', 1), ('k', 2)) z(t, i), generate_series(1, (l ->> z.i)::integer)) q;
+  select array_agg(q.t order by q.u) into m from (select z.t, random() u from (values ('h', 0), ('e', 1), ('k', 2), ('u', 3)) z(t, i), generate_series(1, (l ->> z.i)::integer)) q;
+  select z.w into w from unnest(array['revolver', 'shotgun', 'laser']) z(w) where z.w is distinct from s ->> 'senjata' order by random() limit 1;
   insert into gx.duel_mag (id, mag) values (p_id, m) on conflict (id) do update set mag = excluded.mag;
-  s := s || jsonb_build_object('n', (s ->> 'n')::integer + 1, 'jml', array_length(m, 1), 'buka', '[]'::jsonb);
-  foreach k in array array['a', 'b'] loop s := jsonb_set(jsonb_set(s, array['sisi', k, 'tahu'], 'false'), array['sisi', k, 'skill', 'intip'], to_jsonb(greatest(1, (s #>> array['sisi', k, 'skill', 'intip'])::integer))); end loop;
-  ev := ev || jsonb_build_array(jsonb_build_object('e', 'magasin', 'n', s -> 'n', 'jml', s -> 'jml')); r := s;
+  s := s || jsonb_build_object('n', (s ->> 'n')::integer + 1, 'jml', array_length(m, 1), 'buka', '[]'::jsonb, 'senjata', w);
+  foreach k in array array['a', 'b'] loop
+    x := (s #> array['sisi', k]) || '{"tahu": 0, "hitung": 1}'::jsonb; x := jsonb_set(x, '{skill,intip}', to_jsonb(greatest(1, (x #>> '{skill,intip}')::integer))); s := jsonb_set(s, array['sisi', k], x);
+  end loop;
+  if s ->> 'jam' is not null then s := jsonb_set(s, '{jam}', 'null'); select q.ev, q.r into ev, s from gx.duel_tutup_semua(s, 'jam', null, 'hangus', ev) q; end if;
+  ev := ev || jsonb_build_array(jsonb_build_object('e', 'magasin', 'n', s -> 'n', 'jml', s -> 'jml', 'w', w)); r := gx.duel_sinyal(p_id, s);
+end $$;
+-- mengacak candle yang tersisa. l daftar pertukarannya, dikirim ke layar, jadi yang dilihat pemain memang yang terjadi. Candle yang terkunci tetap terkunci di tempat barunya
+create or replace function gx.duel_acak(p_id uuid, s jsonb, out l jsonb, out r jsonb)
+language plpgsql security definer set search_path = '' as $$
+declare m text[]; d integer[]; n integer; i integer; j integer; c integer; t text; q integer; k text; h integer;
+begin
+  l := '[]'; select g.mag into m from gx.duel_mag g where g.id = p_id for update; n := coalesce(array_length(m, 1), 0); d := array(select generate_series(1, n));
+  if n > 1 then
+    for c in 1 .. n + 1 loop
+      if c <= 2 then i := 1 + floor(random() * n)::integer; j := 1 + (i + floor(random() * (n - 1))::integer) % n; else i := n - (c - 3); j := 1 + floor(random() * i)::integer; end if;
+      if i <> j then l := l || jsonb_build_array(jsonb_build_array(i - 1, j - 1)); t := m[i]; m[i] := m[j]; m[j] := t; q := d[i]; d[i] := d[j]; d[j] := q; end if;
+    end loop;
+  end if;
+  update gx.duel_mag g set mag = m where g.id = p_id;
+  if s ->> 'jam' is not null then s := jsonb_set(s, '{jam,i}', to_jsonb(array_position(d, (s #>> '{jam,i}')::integer + 1) - 1)); end if;
+  foreach k in array array['a', 'b'] loop h := 0; while h < n and d[h + 1] <= (s #>> array['sisi', k, 'tahu'])::integer loop h := h + 1; end loop; s := jsonb_set(s, array['sisi', k, 'tahu'], to_jsonb(h)); end loop;
+  r := gx.duel_sinyal(p_id, s);
 end $$;
 create or replace function gx.duel_giliran(s jsonb, x text, inout ev jsonb, out r jsonb)
 language plpgsql immutable set search_path = '' as $$
-declare g integer := (s #>> array['sisi', x, 'gil'])::integer + 1; l boolean := (s #>> array['sisi', x, 'sifat']) = 'fomo' and g % 4 = 0;
+declare g integer; l integer; p jsonb;
 begin
-  s := jsonb_set(s, '{giliran}', to_jsonb(x)); s := jsonb_set(s, array['sisi', x], (s #> array['sisi', x]) || jsonb_build_object('gil', g, 'pakai', false, 'lagi', l)); s := jsonb_set(s, array['sisi', x, 'ef', 'tahan'], 'false');
-  ev := ev || jsonb_build_array(jsonb_build_object('e', 'giliran', 's', x, 'lagi', l)); r := s;
+  loop
+    s := jsonb_set(s, '{ke}', to_jsonb((s ->> 'ke')::integer + 1)); s := jsonb_set(s, array['sisi', x, 'ef', 'tahan'], 'false'); exit when (s #>> array['sisi', x, 'lewat'])::integer < 1;
+    s := jsonb_set(s, array['sisi', x, 'lewat'], '0'); select q.ev, q.r into ev, s from gx.duel_tutup_semua(s, 'sekali', x, 'dipakai', ev) q; ev := ev || jsonb_build_array(jsonb_build_object('e', 'lewat', 's', x)); select q.ev, q.r into ev, s from gx.duel_tutup_semua(s, 'putaran', x, 'selesai', ev) q; x := gx.duel_lain(x);
+  end loop;
+  p := s #> array['sisi', x]; g := (p ->> 'gil')::integer + 1; l := case when p ->> 'sifat' = 'fomo' and g % 4 = 0 then 1 else 0 end;
+  r := jsonb_set(jsonb_set(s, '{giliran}', to_jsonb(x)), array['sisi', x], p || jsonb_build_object('gil', g, 'pakai', false, 'lagi', l)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'giliran', 's', x, 'lagi', l));
+end $$;
+create or replace function gx.duel_habis(s jsonb, x text, inout ev jsonb, out r jsonb)
+language plpgsql immutable set search_path = '' as $$
+begin
+  r := s; if (s #>> array['sisi', x, 'hp'])::integer > 0 then return; end if;
+  r := jsonb_set(s, '{usai}', to_jsonb(gx.duel_lain(x))); ev := ev || jsonb_build_array(jsonb_build_object('e', 'usai', 's', gx.duel_lain(x)));
+end $$;
+-- yang terpicu sesudah HP seseorang berkurang: Balas Dendam dan Psycho Mode
+create or replace function gx.duel_picu(s jsonb, x text, inout ev jsonb, out r jsonb)
+language plpgsql immutable set search_path = '' as $$
+declare y jsonb := s #> array['sisi', x];
+begin
+  r := s;
+  if y ->> 'sifat' = 'void' and not (y #>> '{ef,dendam}')::boolean then r := jsonb_set(r, array['sisi', x, 'ef', 'dendam'], 'true'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'dendam', 's', x)); end if;
+  if y ->> 'sifat' = 'naif' and not (y #>> '{ef,psycho}')::boolean and (y ->> 'hp')::integer <= 50 then r := jsonb_set(r, array['sisi', x, 'ef', 'psycho'], 'true'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'psycho', 's', x)); end if;
+end $$;
+-- tiga kartu berbeda. All In Bonus 0,1% dan Black Swan 0,5% diundi dulu: tiga tempat, jadi yang benar-benar didapat persis sebesar itu
+create or replace function gx.duel_tiga() returns text[] language plpgsql volatile set search_path = '' as $$
+declare u double precision := random(); k text := case when u < .003 then 'allin' when u < .018 then 'swan' end; l text[];
+begin
+  select array_agg(q.k) into l from (select z.k from unnest(array['barrel', 'boost', 'bomb', 'shield', 'reduce', 'skip', 'jam', 'shuffle', 'palsu', 'flip', 'wild']) z(k) order by random() limit 3) q;
+  if k is not null then l[1 + floor(random() * 3)::integer] := k; end if; return l;
+end $$;
+-- satu candle keluar dari ruangnya. Candle yang terkunci keluar kosong kalau sasarannya sendiri yang menembak
+create or replace function gx.duel_tembak(p_id uuid, s jsonb, i text, oto boolean, inout ev jsonb, out r jsonb)
+language plpgsql security definer set search_path = '' as $$
+declare o text := gx.duel_lain(i); m text[]; t text; macet boolean := false; w text := s ->> 'senjata'; k text; x jsonb; y jsonb; pol integer; d integer; h integer; hx integer; hy integer; kebal boolean;
+begin
+  select g.mag into m from gx.duel_mag g where g.id = p_id for update; t := m[1]; update gx.duel_mag g set mag = m[2:], palsu = g.palsu[2:] where g.id = p_id;
+  s := jsonb_set(s, '{jml}', to_jsonb((s ->> 'jml')::integer - 1)); foreach k in array array['a', 'b'] loop s := jsonb_set(s, array['sisi', k, 'tahu'], to_jsonb(greatest(0, (s #>> array['sisi', k, 'tahu'])::integer - 1))); end loop;
+  if s ->> 'jam' is not null then
+    if (s #>> '{jam,i}')::integer = 0 then macet := s #>> '{jam,ke}' = i; s := jsonb_set(s, '{jam}', 'null'); select q.ev, q.r into ev, s from gx.duel_tutup_semua(s, 'jam', null, case when macet then 'dipakai' else 'hangus' end, ev) q;
+    else s := jsonb_set(s, '{jam,i}', to_jsonb((s #>> '{jam,i}')::integer - 1)); end if;
+  end if;
+  if macet then t := 'k'; end if; s := jsonb_set(s, '{buka}', (s -> 'buka') || to_jsonb(case when macet then '?' else t end));
+  ev := ev || jsonb_build_array(jsonb_build_object('e', 'tembak', 's', i, 't', t, 'w', w) || case when macet then '{"macet": true}'::jsonb else '{}' end || case when oto then '{"oto": true}'::jsonb else '{}' end);
+  if t = 'u' then update gx.duel_mag g set kartu = gx.duel_tiga() where g.id = p_id; r := jsonb_set(s, '{pilih}', jsonb_build_object('s', i)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'ungu', 's', i)); return; end if;
+  x := s #> array['sisi', i]; y := s #> array['sisi', o]; hx := (x ->> 'hp')::integer; hy := (y ->> 'hp')::integer;
+  if t = 'k' then r := jsonb_set(s, array['sisi', i, 'ef'], (x -> 'ef') || '{"sabar": false, "dobel": false}'::jsonb); ev := ev || jsonb_build_array(jsonb_build_object('e', 'kosong', 's', i, 'w', w)); return; end if;
+  pol := gx.duel_damage(t, x, y, (s ->> 'n')::integer); d := least(pol, hy); hy := hy - d; kebal := (y #>> '{ef,kebal}')::boolean;
+  ev := ev || jsonb_build_array(jsonb_build_object('e', 'kena', 's', i, 'ke', o, 't', t, 'w', w, 'd', pol, 'hp', hy, 'tahan', (y #>> '{ef,tahan}')::boolean and not kebal, 'lindung', (y #>> '{ef,lindung}')::boolean and not kebal, 'kebal', kebal, 'dendam', x #> '{ef,dendam}'));
+  x := jsonb_set(x, '{ef}', (x -> 'ef') || '{"sabar": false, "dobel": false, "dendam": false}'::jsonb); if kebal then r := jsonb_set(s, array['sisi', i], x); return; end if;
+  y := jsonb_set(jsonb_set(y, '{ef,lindung}', 'false'), '{hp}', to_jsonb(hy));
+  if x ->> 'sifat' = 'grit' then h := least(100 - hx, floor(d * .33 + .5)::integer); if h > 0 then hx := hx + h; x := jsonb_set(x, '{hp}', to_jsonb(hx)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'hisap', 's', i, 'd', h, 'hp', hx)); end if; end if;
+  select q.ev, q.r into ev, s from gx.duel_habis(jsonb_set(jsonb_set(s, array['sisi', i], x), array['sisi', o], y), o, ev) q; r := s; if s ->> 'usai' is null then select q.ev, q.r into ev, r from gx.duel_picu(s, o, ev) q; end if;
+end $$;
+-- hadiah All In Bonus ditulis server sendiri di buku catatan koin, sekali untuk tiap langkah duel
+drop function if exists gx.duel_jackpot(uuid, text);
+create or replace function gx.duel_jackpot(p_id uuid, i text) returns boolean language plpgsql security definer set search_path = '' as $$
+declare p uuid; n integer;
+begin
+  select case i when 'a' then d.a else d.b end, d.no into p, n from public.duel d where d.id = p_id;
+  if not exists (select 1 from public.dompet q where q.id = p and q.koin is not null) then return false; end if;   -- dompetnya belum tersambung: aplikasinya yang mencatat
+  insert into public.catatan_koin (pemain, jumlah, sebab, kunci) values (p, 500, 'All In Bonus', 'allin-' || p_id || '-' || n) on conflict do nothing; if found then update public.dompet q set koin = q.koin + 500 where q.id = p; end if; return true;
+end $$;
+-- TIGA BELAS KARTU. i yang memilih, o lawannya. Satu kartu, satu akibat
+create or replace function gx.duel_efek(p_id uuid, s jsonb, i text, kartu text, inout ev jsonb, out r jsonb)
+language plpgsql security definer set search_path = '' as $$
+declare o text := gx.duel_lain(i); x jsonb; y jsonb; hx integer; hy integer; v jsonb := jsonb_build_object('e', 'efek', 's', i, 'id', kartu); m text[]; l jsonb; c integer; d integer; kebal boolean; z integer[];
+begin
+  select q.ev, q.r into ev, s from gx.duel_pasang(s, i, kartu, case when kartu in ('boost', 'shield', 'barrel', 'wild', 'allin', 'shuffle', 'flip') then i when kartu = 'swan' then 'semua' else o end, ev) q;
+  if kartu = 'skip' then s := jsonb_set(s, array['sisi', o, 'lewat'], '1');
+  elsif kartu = 'barrel' then s := jsonb_set(jsonb_set(s, array['sisi', i, 'lewat'], '1'), '{otomatis}', '2');
+  elsif kartu = 'bomb' then
+    y := s #> array['sisi', o]; hy := (y ->> 'hp')::integer; kebal := (y #>> '{ef,kebal}')::boolean; d := gx.duel_tertahan(40, y); v := v || jsonb_build_object('kebal', kebal, 'tahan', (y #>> '{ef,tahan}')::boolean and not kebal, 'lindung', (y #>> '{ef,lindung}')::boolean and not kebal, 'd', d, 'hs', s #> array['sisi', i, 'hp'], 'hl', greatest(0, hy - d));
+    if not kebal then y := jsonb_set(y, '{ef,lindung}', 'false'); end if; s := jsonb_set(s, array['sisi', o], jsonb_set(y, '{hp}', to_jsonb(greatest(0, hy - d)))); ev := ev || jsonb_build_array(v); r := s; if d = 0 then return; end if;
+    select q.ev, q.r into ev, r from gx.duel_habis(s, o, ev) q; if r ->> 'usai' is null then select q.ev, q.r into ev, r from gx.duel_picu(r, o, ev) q; end if; return;
+  elsif kartu = 'swan' then hx := greatest(1, floor(((s #>> '{sisi,a,hp}')::numeric + (s #>> '{sisi,b,hp}')::numeric) / 2 + .5)::integer); s := jsonb_set(jsonb_set(s, '{sisi,a,hp}', to_jsonb(hx)), '{sisi,b,hp}', to_jsonb(hx));
+  elsif kartu = 'jam' then c := floor(random() * (s ->> 'jml')::integer)::integer; s := jsonb_set(s, '{jam}', jsonb_build_object('i', c, 'ke', o)); v := v || jsonb_build_object('i', c, 'ke', o);
+  elsif kartu = 'shuffle' then select q.l, q.r into l, s from gx.duel_acak(p_id, s) q; v := v || jsonb_build_object('L', l);
+  elsif kartu = 'palsu' then s := gx.duel_sinyal(p_id, s);
+  elsif kartu = 'flip' then
+    select g.mag into m from gx.duel_mag g where g.id = p_id for update; z := array(select q.n from unnest(m) with ordinality q(t, n) where q.t in ('h', 'k') order by random() limit 2); foreach c in array z loop m[c] := 'e'; end loop;
+    update gx.duel_mag g set mag = m where g.id = p_id; v := v || jsonb_build_object('n', cardinality(z)); s := gx.duel_sinyal(p_id, jsonb_set(jsonb_set(s, '{sisi,a,tahu}', '0'), '{sisi,b,tahu}', '0'));
+  elsif kartu = 'allin' then v := v || '{"koin": 500}'::jsonb; if not gx.duel_jackpot(p_id, i) then v := v || '{"klien": true}'::jsonb; end if;
+  elsif kartu = 'wild' then s := jsonb_set(s, '{pilih}', jsonb_build_object('s', i, 'wild', true, 'L', '["boost", "shield", "skip"]'::jsonb));
+  end if;
+  r := s; ev := ev || jsonb_build_array(v || jsonb_build_object('hs', s #> array['sisi', i, 'hp'], 'hl', s #> array['sisi', o, 'hp']));
+end $$;
+-- sisa giliran: tembakan Double Barrel yang belum keluar, magasin baru kalau habis, lalu tembakan tambahan atau giliran berpindah
+create or replace function gx.duel_lanjut(p_id uuid, s jsonb, x text, inout ev jsonb, out r jsonb)
+language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  while (s ->> 'otomatis')::integer > 0 and s ->> 'usai' is null and s ->> 'pilih' is null and (s ->> 'jml')::integer > 0 loop s := jsonb_set(s, '{otomatis}', to_jsonb((s ->> 'otomatis')::integer - 1)); select q.ev, q.r into ev, s from gx.duel_tembak(p_id, s, x, true, ev) q; end loop;
+  r := s; if s ->> 'usai' is not null or s ->> 'pilih' is not null then return; end if; s := jsonb_set(s, '{otomatis}', '0'); if (s ->> 'jml')::integer < 1 then select q.ev, q.r into ev, s from gx.duel_isi(p_id, s, ev) q; end if;
+  n := (s #>> array['sisi', x, 'lagi'])::integer; if n > 0 then r := jsonb_set(jsonb_set(s, array['sisi', x, 'lagi'], to_jsonb(n - 1)), array['sisi', x, 'pakai'], 'false'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'lagi', 's', x)); return; end if;
+  select q.ev, q.r into ev, s from gx.duel_tutup_semua(s, 'putaran', x, 'selesai', ev) q; select q.ev, q.r into ev, r from gx.duel_giliran(s, gx.duel_lain(x), ev) q;
 end $$;
 
 -- satu aksi pemain. Aksi yang tidak sah ditolak tanpa mengubah apa pun
 create or replace function gx.duel_jalan(p_id uuid, s jsonb, j text, sk text, inout ev jsonb, out r jsonb)
 language plpgsql security definer set search_path = '' as $$
-declare i text := s ->> 'giliran'; o text := gx.duel_lain(i); x jsonb := s #> array['sisi', i]; y jsonb := s #> array['sisi', o]; m text[]; t text; d integer; pol integer; h integer; hx integer := (x ->> 'hp')::integer; hy integer := (y ->> 'hp')::integer;
+declare i text := s ->> 'giliran'; o text := gx.duel_lain(i); x jsonb := s #> array['sisi', i]; m text[]; kr text[]; t text; l jsonb; h integer; hx integer := (x ->> 'hp')::integer; wild boolean; sinyal boolean := (x #>> '{ef,sinyal}')::boolean; tahu integer := (x ->> 'tahu')::integer;
 begin
   if s ->> 'usai' is not null then raise exception 'duel selesai' using errcode = '22023'; end if;
+  if (s ->> 'pilih' is not null) <> (j = 'kartu') then raise exception 'pilih kartu dulu' using errcode = '22023'; end if;
+  -- kartu ungu: isinya baru dibuka sekarang. Pilihan Wild Strategy memang terbuka
+  if j = 'kartu' then
+    if sk is null or sk not in ('0', '1', '2') then raise exception 'kartu tidak dikenal' using errcode = '22023'; end if; wild := coalesce((s #>> '{pilih,wild}')::boolean, false);
+    if wild then kr := array(select jsonb_array_elements_text(s #> '{pilih,L}')); else select g.kartu into kr from gx.duel_mag g where g.id = p_id for update; end if; t := kr[sk::integer + 1]; s := jsonb_set(s, '{pilih}', 'null');
+    ev := ev || jsonb_build_array(jsonb_build_object('e', 'kartu', 's', i, 'i', sk::integer, 'L', to_jsonb(kr), 'id', t) || case when wild then '{"wild": true}'::jsonb else '{}' end);
+    if (s ->> 'jml')::integer < 1 then select q.ev, q.r into ev, s from gx.duel_isi(p_id, s, ev) q; end if;
+    select q.ev, q.r into ev, s from gx.duel_efek(p_id, s, i, t, ev) q; select q.ev, q.r into ev, r from gx.duel_lanjut(p_id, s, i, ev) q; return;
+  end if;
+  if j = 'hitung' then
+    if (x ->> 'hitung')::integer < 1 or tahu > 0 or sinyal then raise exception 'HOLD belum bisa dipakai' using errcode = '22023'; end if;
+    r := jsonb_set(s, array['sisi', i], x || jsonb_build_object('hitung', (x ->> 'hitung')::integer - 1, 'tahu', 1)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'hitung', 's', i)); return;
+  end if;
   if j = 'skill' then
     if sk is null or sk not in ('intip', 'dobel', 'lindung', 'pulih') then raise exception 'skill tidak dikenal' using errcode = '22023'; end if;
     if (x ->> 'pakai')::boolean or (x #>> array['skill', sk])::integer < 1 then raise exception 'skill tidak bisa dipakai' using errcode = '22023'; end if;
-    if (sk = 'pulih' and hx >= 100) or (sk in ('dobel', 'lindung') and (x #>> array['ef', sk])::boolean) then raise exception 'skill belum perlu' using errcode = '22023'; end if;
+    if (sk = 'pulih' and hx >= 100) or (sk = 'intip' and (sinyal or tahu >= (s ->> 'jml')::integer)) or (sk in ('dobel', 'lindung') and (x #>> array['ef', sk])::boolean) then raise exception 'skill belum perlu' using errcode = '22023'; end if;
     x := jsonb_set(jsonb_set(x, array['skill', sk], to_jsonb((x #>> array['skill', sk])::integer - 1)), '{pakai}', 'true');
     if sk = 'pulih' then h := least(25, 100 - hx); x := jsonb_set(x, '{hp}', to_jsonb(hx + h)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'skill', 's', i, 'id', sk, 'd', h, 'hp', hx + h));
-    else if sk = 'intip' then x := jsonb_set(x, '{tahu}', 'true'); else x := jsonb_set(x, array['ef', sk], 'true'); end if; ev := ev || jsonb_build_array(jsonb_build_object('e', 'skill', 's', i, 'id', sk)); end if;
-    r := jsonb_set(s, array['sisi', i], x); return;
+    else if sk <> 'intip' then x := jsonb_set(x, array['ef', sk], 'true'); end if; ev := ev || jsonb_build_array(jsonb_build_object('e', 'skill', 's', i, 'id', sk)); end if;
+    r := jsonb_set(s, array['sisi', i], x); if sk = 'intip' then update gx.duel_mag g set intip = g.mag where g.id = p_id; select q.l, q.r into l, r from gx.duel_acak(p_id, r) q; ev := ev || jsonb_build_array(jsonb_build_object('e', 'acak', 's', i, 'L', l)); end if; return;
   end if;
   if j = 'tahan' then
     if x ->> 'akhir' = 'tahan' then raise exception 'tidak bisa menahan dua kali berturut-turut' using errcode = '22023'; end if;
-    x := jsonb_set(jsonb_set(x || '{"akhir": "tahan", "lagi": false}'::jsonb, '{ef,tahan}', 'true'), '{ef,sabar}', 'true'); s := jsonb_set(s, array['sisi', i], x); ev := ev || jsonb_build_array(jsonb_build_object('e', 'tahan', 's', i));
-    select q.ev, q.r into ev, r from gx.duel_giliran(s, o, ev) q; return;
+    x := jsonb_set(jsonb_set(x || '{"akhir": "tahan", "lagi": 0}'::jsonb, '{ef,tahan}', 'true'), '{ef,sabar}', 'true'); s := jsonb_set(s, array['sisi', i], x); ev := ev || jsonb_build_array(jsonb_build_object('e', 'tahan', 's', i));
+    select q.ev, q.r into ev, s from gx.duel_tutup_semua(s, 'putaran', i, 'selesai', ev) q; select q.ev, q.r into ev, r from gx.duel_giliran(s, o, ev) q; return;
   end if;
   if j is distinct from 'serang' then raise exception 'aksi tidak dikenal' using errcode = '22023'; end if;
-
-  select g.mag into m from gx.duel_mag g where g.id = p_id for update; t := m[1]; m := m[2:]; update gx.duel_mag g set mag = m where g.id = p_id;
-  s := jsonb_set(s, '{jml}', to_jsonb((s ->> 'jml')::integer - 1)); s := jsonb_set(s, '{buka}', (s -> 'buka') || to_jsonb(t)); x := x || '{"akhir": "serang", "tahu": false}'::jsonb; y := y || '{"tahu": false}'::jsonb;
-  ev := ev || jsonb_build_array(jsonb_build_object('e', 'tembak', 's', i, 't', t));
-  if t = 'k' then x := jsonb_set(jsonb_set(x, '{ef,sabar}', 'false'), '{ef,dobel}', 'false'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'kosong', 's', i));
-  else
-    pol := gx.duel_damage(t, x, y, (s ->> 'n')::integer); d := least(pol, hy); hy := hy - d;
-    ev := ev || jsonb_build_array(jsonb_build_object('e', 'kena', 's', i, 'ke', o, 't', t, 'd', pol, 'hp', hy, 'tahan', y #> '{ef,tahan}', 'lindung', y #> '{ef,lindung}', 'dendam', x #> '{ef,dendam}'));
-    x := jsonb_set(x, '{ef}', (x -> 'ef') || '{"sabar": false, "dobel": false, "dendam": false}'::jsonb); y := jsonb_set(jsonb_set(y, '{ef,lindung}', 'false'), '{hp}', to_jsonb(hy));
-    if x ->> 'sifat' = 'grit' then h := least(100 - hx, floor(d * .33 + .5)::integer); if h > 0 then hx := hx + h; x := jsonb_set(x, '{hp}', to_jsonb(hx)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'hisap', 's', i, 'd', h, 'hp', hx)); end if; end if;
-    if hy <= 0 then r := jsonb_set(jsonb_set(jsonb_set(s, array['sisi', i], x), array['sisi', o], y), '{usai}', to_jsonb(i)); ev := ev || jsonb_build_array(jsonb_build_object('e', 'usai', 's', i)); return; end if;
-    if y ->> 'sifat' = 'void' and not (y #>> '{ef,dendam}')::boolean then y := jsonb_set(y, '{ef,dendam}', 'true'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'dendam', 's', o)); end if;
-    if y ->> 'sifat' = 'naif' and not (y #>> '{ef,psycho}')::boolean and hy <= 50 then y := jsonb_set(y, '{ef,psycho}', 'true'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'psycho', 's', o)); end if;
-  end if;
-  s := jsonb_set(jsonb_set(s, array['sisi', i], x), array['sisi', o], y);
-  if coalesce(array_length(m, 1), 0) = 0 then select q.ev, q.r into ev, s from gx.duel_isi(p_id, s, ev) q; end if;
-  if (x ->> 'lagi')::boolean then r := jsonb_set(jsonb_set(s, array['sisi', i, 'lagi'], 'false'), array['sisi', i, 'pakai'], 'false'); ev := ev || jsonb_build_array(jsonb_build_object('e', 'lagi', 's', i)); return; end if;
-  select q.ev, q.r into ev, r from gx.duel_giliran(s, o, ev) q;
+  s := jsonb_set(s, array['sisi', i, 'akhir'], '"serang"'); select q.ev, q.r into ev, s from gx.duel_tembak(p_id, s, i, false, ev) q; select q.ev, q.r into ev, r from gx.duel_lanjut(p_id, s, i, ev) q;
 end $$;
 
 -- simpan satu langkah: nomor naik, kejadian dari sepuluh langkah terakhir ikut disimpan untuk pemain yang sempat putus
@@ -136,20 +298,24 @@ create or replace function gx.duel_mulai(d public.duel) returns public.duel
 language plpgsql security definer set search_path = '' as $$
 declare s jsonb; ev jsonb := '[]'; m text := case when d.ronde = 0 then (array['a', 'b'])[1 + floor(random() * 2)::integer] when d.s ->> 'mulai' = 'a' then 'b' else 'a' end;
 begin
-  s := jsonb_build_object('n', 0, 'jml', 0, 'buka', '[]'::jsonb, 'giliran', m, 'mulai', m, 'usai', null, 'sisi', jsonb_build_object('a', gx.duel_sisi(d.ta), 'b', gx.duel_sisi(d.tb)));
+  s := jsonb_build_object('v', 4, 'n', 0, 'ke', 0, 'jml', 0, 'buka', '[]'::jsonb, 'giliran', m, 'mulai', m, 'usai', null, 'pilih', null, 'otomatis', 0, 'efek', '[]'::jsonb, 'jam', null, 'senjata', null, 'sisi', jsonb_build_object('a', gx.duel_sisi(d.ta), 'b', gx.duel_sisi(d.tb)));
   select q.ev, q.r into ev, s from gx.duel_isi(d.id, s, ev) q; select q.ev, q.r into ev, s from gx.duel_giliran(s, m, ev) q;
   update public.duel q set ronde = d.ronde + 1, lagi = '{}', ev = '[]' where q.id = d.id returning q.* into d;
   return gx.duel_simpan(d, s, ev, false);
 end $$;
--- yang dikirim ke pemain: keadaan duel, sisinya, dan hasil scan miliknya sendiri
+-- yang dikirim ke pemain: keadaan duel, sisinya, dan candle yang memang ia ketahui
 create or replace function gx.duel_lihat(d public.duel, aku uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
-declare i text := case aku when d.a then 'a' when d.b then 'b' end; m text[];
+declare i text := case aku when d.a then 'a' when d.b then 'b' end; m text[]; l text[];
 begin
-  -- urutan candle hanya ikut dikirim kalau langkah terakhir adalah Market Scan milik pemain ini
-  if d.status = 'main' and (d.ev -> -1 -> 'ev') @> jsonb_build_array(jsonb_build_object('e', 'skill', 's', i, 'id', 'intip')) then select g.mag into m from gx.duel_mag g where g.id = d.id; end if;
+  if d.status = 'main' then
+    -- isi yang dibuka Market Scan hanya ikut dikirim kalau langkah terakhir memang scan milik pemain ini
+    if (d.ev -> -1 -> 'ev') @> jsonb_build_array(jsonb_build_object('e', 'skill', 's', i, 'id', 'intip')) then select g.intip into l from gx.duel_mag g where g.id = d.id; end if;
+    -- candle terdepan sesudah HOLD, semuanya untuk pemilik Market Manipulation, dan warna palsunya untuk sasarannya
+    select case when (d.s #>> array['sisi', i, 'ef', 'sinyal'])::boolean then g.palsu else g.mag[1:(d.s #>> array['sisi', i, 'tahu'])::integer] end into m from gx.duel_mag g where g.id = d.id; if cardinality(m) = 0 then m := null; end if;
+  end if;
   return jsonb_build_object('id', d.id, 'kode', d.kode, 'aku', i, 'status', d.status, 'no', d.no, 'ronde', d.ronde, 'arena', d.arena, 'nama', jsonb_build_object('a', d.na, 'b', d.nb), 'tokoh', jsonb_build_object('a', d.ta, 'b', d.tb),
-    's', d.s, 'ev', d.ev, 'lihat', to_jsonb(m), 'lagi', to_jsonb(d.lagi), 'sisa', case when d.status = 'main' then greatest(0, extract(epoch from d.batas - now()))::integer end);
+    's', d.s, 'ev', d.ev, 'lihat', to_jsonb(l), 'tahu', to_jsonb(m), 'lagi', to_jsonb(d.lagi), 'sisa', case when d.status = 'main' then greatest(0, extract(epoch from d.batas - now()))::integer end);
 end $$;
 
 -- PINTU UNTUK PEMAIN
@@ -200,7 +366,7 @@ begin
   select q.ev, q.r into ev, s from gx.duel_jalan(d.id, jsonb_set(d.s, array['sisi', i, 'absen'], '0'), aksi, skill, ev) q;
   return gx.duel_lihat(gx.duel_simpan(d, s, ev, false), aku);
 end $$;
--- ambil keadaan terbaru. Kalau waktu giliran habis, server yang bergerak: sekali ditahankan, dua kali dianggap meninggalkan duel
+-- ambil keadaan terbaru. Kalau waktu giliran habis, server yang bergerak: sekali ditahankan (atau dipilihkan kartunya), dua kali dianggap meninggalkan duel
 create or replace function public.tengok_duel(id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare aku uuid := auth.uid(); d public.duel; i text; s jsonb; ev jsonb := '[]'; g text; n integer;
@@ -211,7 +377,7 @@ begin
   select * into d from public.duel q where q.id = tengok_duel.id for update; if d.status <> 'main' or now() <= d.batas + interval '2 seconds' then return gx.duel_lihat(d, aku); end if;
   g := d.s ->> 'giliran'; n := (d.s #>> array['sisi', g, 'absen'])::integer + 1; s := jsonb_set(d.s, array['sisi', g, 'absen'], to_jsonb(n));
   if n >= 2 then s := jsonb_set(s, '{usai}', to_jsonb(gx.duel_lain(g))); ev := jsonb_build_array(jsonb_build_object('e', 'pergi', 's', g), jsonb_build_object('e', 'usai', 's', gx.duel_lain(g)));
-  else ev := jsonb_build_array(jsonb_build_object('e', 'waktu', 's', g)); select q.ev, q.r into ev, s from gx.duel_jalan(d.id, s, case when s #>> array['sisi', g, 'akhir'] = 'tahan' then 'serang' else 'tahan' end, null, ev) q; end if;
+  else ev := jsonb_build_array(jsonb_build_object('e', 'waktu', 's', g)); select q.ev, q.r into ev, s from gx.duel_jalan(d.id, s, case when s ->> 'pilih' is not null then 'kartu' when s #>> array['sisi', g, 'akhir'] = 'tahan' then 'serang' else 'tahan' end, case when s ->> 'pilih' is not null then floor(random() * 3)::integer::text end, ev) q; end if;
   return gx.duel_lihat(gx.duel_simpan(d, s, ev, true), aku);
 end $$;
 create or replace function public.lagi_duel(id uuid) returns jsonb
@@ -236,7 +402,7 @@ begin
   update public.duel q set lagi = array_remove(q.lagi, i) || array['x' || i], diubah = now() where q.id = d.id;   -- tanda sudah keluar, jadi tidak ditunggu
 end $$;
 
-revoke all on function gx.duel_lain(text), gx.duel_nama(text), gx.duel_sisi(text), gx.duel_damage(text, jsonb, jsonb, integer), gx.duel_isi(uuid, jsonb, jsonb), gx.duel_giliran(jsonb, text, jsonb), gx.duel_jalan(uuid, jsonb, text, text, jsonb), gx.duel_simpan(public.duel, jsonb, jsonb, boolean), gx.duel_mulai(public.duel), gx.duel_lihat(public.duel, uuid) from public, anon, authenticated;
+revoke all on function gx.duel_lain(text), gx.duel_nama(text), gx.duel_sisi(text), gx.duel_tertahan(numeric, jsonb), gx.duel_damage(text, jsonb, jsonb, integer), gx.duel_lama(text), gx.duel_bendera(text), gx.duel_tutup(jsonb, integer, text, jsonb), gx.duel_tutup_semua(jsonb, text, text, text, jsonb), gx.duel_pasang(jsonb, text, text, text, jsonb), gx.duel_sinyal(uuid, jsonb), gx.duel_isi(uuid, jsonb, jsonb), gx.duel_acak(uuid, jsonb), gx.duel_giliran(jsonb, text, jsonb), gx.duel_lanjut(uuid, jsonb, text, jsonb), gx.duel_habis(jsonb, text, jsonb), gx.duel_picu(jsonb, text, jsonb), gx.duel_tiga(), gx.duel_tembak(uuid, jsonb, text, boolean, jsonb), gx.duel_jackpot(uuid, text), gx.duel_efek(uuid, jsonb, text, text, jsonb), gx.duel_jalan(uuid, jsonb, text, text, jsonb), gx.duel_simpan(public.duel, jsonb, jsonb, boolean), gx.duel_mulai(public.duel), gx.duel_lihat(public.duel, uuid) from public, anon, authenticated;
 revoke all on function public.buat_duel(text, text, text), public.lihat_ajakan(text), public.masuk_duel(text, text, text), public.aksi_duel(uuid, integer, text, text), public.tengok_duel(uuid), public.lagi_duel(uuid), public.tinggal_duel(uuid) from public, anon;
 grant execute on function public.buat_duel(text, text, text), public.lihat_ajakan(text), public.masuk_duel(text, text, text), public.aksi_duel(uuid, integer, text, text), public.tengok_duel(uuid), public.lagi_duel(uuid), public.tinggal_duel(uuid) to authenticated;
 

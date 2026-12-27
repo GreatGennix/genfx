@@ -53,12 +53,24 @@ Toko barang tampilan dan latihan. Dibuat oleh `server/market.sql`, jalankan sesu
 
 ## Market Roulette dan duel online
 
-Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh `server/duel.sql`, jalankan sesudah `siapkan-ranking.sql`. Server yang memegang urutan candle, menghitung damage, dan menentukan giliran, jadi tidak bisa dicurangi dari browser.
+Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh `server/duel.sql`, jalankan sesudah `siapkan-ranking.sql` dan `market.sql`. Server yang memegang urutan candle, menghitung damage, dan menentukan giliran, jadi tidak bisa dicurangi dari browser.
 
 - **Tidak ada taruhan:** tidak ada GenCoin atau Red Diamond yang berpindah. XP duel teman kecil dan tetap, dan duel yang ditinggal di tengah jalan tidak dihitung.
 - **Batasnya:** 45 detik per giliran, 60 room per pemain per hari. Room yang lewat dua hari dihapus saat ada room baru dibuat.
-- **Isi candle tertutup:** browser hanya menerima jumlah candle yang tersisa. Urutannya dikirim sekali, hanya kepada pemain yang baru memakai Market Scan. Lawan komputer juga tidak mengintip: ia menaksir dari candle yang sudah keluar, dan sesudah Market Scan hanya mengingat 1 sampai 3 candle sesuai tingkatnya.
+- **Isi candle tertutup:** browser hanya menerima jumlah candle yang tersisa. Isinya hanya dikirim kepada pemain yang memang boleh melihat: sesaat sesudah Market Scan, candle depan sesudah HOLD, atau pemilik Market Manipulation. Sesudah Market Scan, candle selalu diacak lagi. Lawan komputer juga tidak mengintip: ia menaksir dari candle yang sudah keluar.
+- **Purple Candle:** satu dari tiap 6 candle. Yang menembaknya memilih satu dari tiga kartu tertutup, dari 13 kartu di `DU.kartu` (`duel-mesin.js`) dan `gx.duel_tiga()` (`server/duel.sql`).
+- **Peluang kartu langka:** All In Bonus 0,1% dan Black Swan 0,5% tiap Purple Candle. Ubah `peluang` di `DU.kartu`, dan angka `.003` dan `.018` di `gx.duel_tiga()`. Angka itu peluang satu kartu dikali tiga, karena ada tiga tempat: `.003` untuk All In, lalu ditambah `.015` untuk Black Swan.
+- **500 GenCoin dari All In Bonus** di duel teman ditulis server di `catatan_koin`. Saat melawan komputer, hadiahnya dilaporkan aplikasi, jadi ikut dibatasi `koin_maks_sekali` dan `koin_maks_sehari`.
 - **Aturannya ditulis dua kali:** `duel-mesin.js` untuk lawan komputer, `server/duel.sql` untuk lawan teman. Kalau satu angka diubah, ubah juga yang lain.
+
+## Empat karakter yang bergerak
+
+Lawan digambar dari gambar aslinya lewat jaring WebGL, bukan video. Wajahnya memakai 478 titik yang sama di semua ekspresi, jadi perpindahannya bergerak dari bentuk ke bentuk.
+
+- **`duel-rangka.js`** menggambar dan menekuk jaringnya. **`duel-karakter.js`** mengatur keadaan, emosi, mata, mulut, tangan, damage, dan efek. **`duel-watak.js`** berisi semua angka watak tiap karakter. Untuk mengubah gerak, cukup ubah berkas watak.
+- **Halaman uji:** buka `karakter.html`. Semua emosi, kejadian, damage, dan gerak khas bisa ditekan satu per satu, lengkap dengan tabel kejadian ke keadaan.
+- **Aset per karakter** di `img/duel/`: `w-*.webp` dan `w-*.json` wajah dan bentuknya, `d-*.webp` tangan di depan, `*-b.webp` badan tanpa tangan, `t-*.webp` isyarat tangan. Baru dimuat saat karakternya muncul.
+- **HP yang tidak sanggup** otomatis memakai gambar diam yang lama. Permainannya sama.
 
 ## Dua bahasa
 
@@ -91,7 +103,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `pengaturan.js` | Alamat dan kunci publik Supabase |
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dan 152 pemeriksaan interaksi, termasuk sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 13 kartunya, dan pemeriksaan interaksi di layar, termasuk kartu Purple Candle, 24 emosi empat karakter, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta
