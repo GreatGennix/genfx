@@ -76,7 +76,9 @@ Melawan komputer tidak butuh server. Duel dua pemain lewat link room dibuat oleh
 
 ## Layar duel
 
-- **Layar persiapan** ada di `menu()` di `duel.js`, gayanya di `dualima.css`: judul dengan tombol tingkat di kanan atas (pop up bar), lokasi yang bisa digeser, Start dengan gambar buku, Play With Your Friend, Quest Mode, Introduction Character, lalu Battle History. Battle History berisi duel yang belum selesai, catatan menang kalah, lima duel terakhir, dan kualitas gambar. Quest Mode berisi Survival dan Daily Challenge.
+- **Layar persiapan** ada di `menu()` di `duel.js`, gayanya di `dualenam.css`: Difficulty berwajah karakter di kiri atas (Easy Innocent, Medium Annoying, Hard Void), Game Guide di kanan atas, judul, lokasi di tengah, Start, lalu satu panel menu tegak berisi Play With Your Friend, Quest Mode, Introduction Character, dan Battle History. Tingkat hanya mengatur kepintaran lawan; lawannya tetap bergantian.
+- **Perkenalan dan tutorial** ada di `duel-tutorial.js`. Muncul sekali untuk pemain yang belum pernah duel (tandanya `gx-duel-tutor`), selalu bisa dilewati, dan bisa diulang dari Game Guide. Link ajakan teman tidak pernah tertahan tutorial.
+- **Chart tengah** ada di `duel-meja.js`. Empat instrumen (`DU_PASAR`), satu per duel. Gambarnya diam dan hanya berganti lewat `giliran()`, sekali tiap giliran selesai. Isinya simulasi, jadi tidak pernah menampilkan angka harga.
 - **Tanda giliran** ada di `duel-giliran.js`. `set('p')` memutar YOUR TURN, `set('k')` memutar ENEMY TURN, dan panggilan berulang untuk giliran yang sama tidak berbuat apa-apa. Gambarnya `img/duel/gl-*.webp`.
 - **`duel-efek.js`** menjelaskan Buff dan Debuff. Ikon di samping nama bisa diketuk, untuk pemain, lawan komputer, dan teman. Isinya diambil dari keadaan duel yang memang terlihat kedua pihak. Isi candle, hasil Market Scan, dan sisa skill lawan tidak pernah ditulis di sana. Efek baru: tambahkan satu baris di `daftar()`.
 - **`duel-panduan.js`** adalah Game Guide: Mulai, Candle, Kartu, Strategi, Menang. Semua angkanya diambil dari `duel-mesin.js`.
@@ -122,7 +124,7 @@ Dibuat oleh `server/hadiah.sql`, jalankan paling akhir. Tabel `hadiah` berisi se
 | `server/` | Tabel, aturan akses, dan pemeriksa skor |
 | `img/dunia/` | Gambar Peta Tujuh Dunia. Daftar file, asal, dan lisensinya ada di `img/dunia/BACA-DULU.md` |
 | `alat/`, `.github/`, `data/` | Pembaruan harga emas otomatis dan hasilnya |
-| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk urutan layar depan Market Roulette, tanda YOUR TURN dan ENEMY TURN, kartu Purple Candle, empat karakter dan motion graphic-nya, video Introduction, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. `uji/dunia.py` memeriksa Peta Tujuh Dunia dan memastikan progres lama tidak berubah. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
+| `uji/` | Uji otomatis: mesin duel Market Roulette dengan 15 kartunya, dan pemeriksaan interaksi di layar, termasuk urutan layar depan Market Roulette, perkenalan dan tutorial, chart yang diam di antara giliran, tanda YOUR TURN dan ENEMY TURN, kartu Purple Candle, empat karakter dan motion graphic-nya, video Introduction, Flip Coin, buku panduan, sambutan pemain baru, Beranda, Daily Login, Bull Run Pass, 10 besar, efek batu, tema, Inventory, Mode lain, Market Keeper, Show Off, Market, dan Trading Room. `uji/dunia.py` memeriksa Peta Tujuh Dunia dan memastikan progres lama tidak berubah. Berjalan sendiri tiap ada perubahan, lihat di tab Actions |
 | Selebihnya | Aplikasinya |
 
 ## Hak cipta

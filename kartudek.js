@@ -6,6 +6,24 @@ dash.draw('latih-peta', (e) => {
   e.replaceChildren(el('h2', 'Latihan chart'), el('p', 'Dua belas soal dari chart emas asli di tiap latihan. Gratis, boleh diulang.', 'mut'), U);
 });
 
+// 15 pola chart untuk Kartu Ingat: jalur harga, lalu garis bantunya
+const DU_POLA = [
+  ['Uptrend', [[0, .14], [.2, .42], [.32, .3], [.55, .64], [.68, .5], [1, .92]], [[0, .05, 1, .76]]],
+  ['Downtrend', [[0, .9], [.2, .6], [.32, .72], [.55, .38], [.68, .5], [1, .1]], [[0, .97, 1, .26]]],
+  ['Sideways', [[0, .5], [.12, .72], [.28, .3], [.44, .72], [.6, .3], [.76, .72], [.9, .3], [1, .52]], [[0, .8, 1, .8], [0, .22, 1, .22]]],
+  ['Double Top', [[0, .14], [.27, .82], [.47, .45], [.68, .82], [1, .14]], [[.16, .9, .8, .9], [.32, .43, 1, .43]]],
+  ['Double Bottom', [[0, .88], [.27, .18], [.47, .56], [.68, .18], [1, .88]], [[.16, .1, .8, .1], [.32, .58, 1, .58]]],
+  ['Head and Shoulders', [[0, .12], [.17, .58], [.3, .38], [.49, .9], [.67, .38], [.81, .58], [1, .12]], [[.14, .36, 1, .36]]],
+  ['Inverse Head and Shoulders', [[0, .88], [.17, .42], [.3, .62], [.49, .1], [.67, .62], [.81, .42], [1, .88]], [[.14, .64, 1, .64]]],
+  ['Ascending Triangle', [[0, .16], [.15, .72], [.29, .32], [.45, .72], [.57, .48], [.69, .72], [.79, .6], [1, .95]], [[.06, .79, .88, .79], [.02, .1, .86, .62]]],
+  ['Descending Triangle', [[0, .84], [.15, .28], [.29, .68], [.45, .28], [.57, .52], [.69, .28], [.79, .4], [1, .05]], [[.06, .21, .88, .21], [.02, .9, .86, .38]]],
+  ['Bull Flag', [[0, .1], [.36, .8], [.47, .62], [.55, .7], [.66, .54], [.75, .62], [1, .95]], [[.34, .87, .8, .66], [.4, .6, .82, .42]]],
+  ['Bear Flag', [[0, .9], [.36, .2], [.47, .38], [.55, .3], [.66, .46], [.75, .38], [1, .05]], [[.34, .13, .8, .34], [.4, .4, .82, .58]]],
+  ['Cup and Handle', [[0, .78], [.13, .46], [.31, .24], [.5, .23], [.66, .5], [.76, .78], [.86, .62], [1, .95]], [[0, .84, .92, .84]]],
+  ['Falling Wedge', [[0, .86], [.15, .48], [.27, .7], [.45, .32], [.57, .48], [.71, .22], [.79, .34], [1, .84]], [[.02, .95, .84, .4], [.08, .48, .8, .13]]],
+  ['Breakout', [[0, .34], [.13, .5], [.27, .27], [.41, .5], [.55, .3], [.69, .5], [.79, .46], [1, .95]], [[0, .57, .86, .57]]],
+  ['V Reversal', [[0, .88], [.47, .1], [1, .9]], []]
+];
 // arti dan jebakan tiap pola, urutannya sama dengan DU_POLA
 const ARTI_POLA = [
   ['Puncak dan lembahnya makin tinggi. Pembeli lebih kuat.', 'Tunggu harga turun sebentar. Jangan kejar puncaknya.'], ['Puncak dan lembahnya makin rendah. Penjual lebih kuat.', 'Harga yang sudah murah masih bisa lebih murah.'], ['Harga bolak-balik di antara dua garis. Belum ada yang menang.', 'Tengah-tengah adalah tempat terburuk untuk masuk.'],
