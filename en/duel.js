@@ -337,7 +337,7 @@ function gameRoulette() {
   }
   // pemain yang baru pertama kali masuk: ancaman, tantangan, tutorial, lalu duel pertamanya. Bisa dilewati kapan saja
   const baruT = () => { const r = roletKu(), t = r.teman || [0, 0]; return !ingat.baca('gx-duel-tutor', 0) && r.m + r.k + t[0] + t[1] < 1 && !sela(); };
-  function tutorD(kenal = true) { bersih(); diam(true); G.keadaan = 'kartu'; const tanda = () => ingat.tulis('gx-duel-tutor', 1); tutorDuel(alat(), {kenal, mulai: () => { tanda(); jaga(() => { hapusSela(); siapD('ai', null, kenal ? 'void' : ''); }); }, lewat: () => { tanda(); menu(); }}); }
+  function tutorD() { bersih(); diam(true); G.keadaan = 'kartu'; const tanda = () => ingat.tulis('gx-duel-tutor', 1); tutorDuel(alat(), {mulai: () => { tanda(); const x = sela(); if (x) belumSelesai(x); else jaga(() => siapD('ai', null, 'void')); }, lewat: () => { tanda(); menu(); }}); }
   function lanjutD(x) { bersih(); ({S, mode, tokoh, arena, serbu, main} = x); hapusSela(); nm = {p: PROFIL().nama || 'You', k: DT[tokoh].n}; T = {p: S.sisi.p.hp, k: S.sisi.k.hp, n: S.jml, tahu: lihatP(), jam: S.jam ? {...S.jam} : null, pl: S.sisi.p.ef.sinyal}; F.mejaT = 1; siapKartu(); AL.pasang(S.senjata); MJ.mulai(main.pasar || 0); main.kunci = false; siapKR(); muatDG(`a-${arena}`); diam(false); G.keadaan = 'main'; hP.k = hK.k = null; mg.k = -1; segar(); ukur(G); SFX.main('buka'); kabar('serang', 'Back to your turn', '#FFD23E', 1500); }
 
   // gambar kartu dimuat di belakang layar, supaya sudah ada saat Purple Candle muncul
@@ -363,7 +363,7 @@ function gameRoulette() {
   }
 
   // DUEL TEMAN: layarnya sama, tapi aksi dan hasilnya dari server
-  const alat = () => ({G, L0, balikL, tb, gw, tx, ik, menu, tutor: () => tutorD(false), arena: () => pilih.ar === 'acak' ? acakArena('') : pilih.ar, masuk: online}); function teman() { diam(true); G.keadaan = 'kartu'; DO.lobi(alat()); }
+  const alat = () => ({G, L0, balikL, tb, gw, tx, ik, menu, tutor: tutorD, arena: () => pilih.ar === 'acak' ? acakArena('') : pilih.ar, masuk: online}); function teman() { diam(true); G.keadaan = 'kartu'; DO.lobi(alat()); }
   function online(d) { if ((d.ronde || 1) < 2) skorT = [0, 0]; ON = DO.sambung(d, {G, tx, jm, kabar, ulang: () => { if (ON && ON.wHasil) { if (ON.wHasil.w.isConnected) G.tutupL(ON.wHasil.w); ON.wHasil = null; } }, mulai: (v) => { const z = ON; const w = siapD('teman', v); ON = z; setTimeout(() => { if (ON !== z || !w.isConnected) return; G.tutupL(w); K.classList.remove('du-kenal'); G.keadaan = 'main'; z.siap(); }, tenang ? 900 : 2300); }, pasang: (Sb, awal) => { S = Sb; if (awal) { T = {p: S.sisi.p.hp, k: S.sisi.k.hp, n: S.jml, tahu: lihatP(), jam: S.jam ? {...S.jam} : null, pl: S.sisi.p.ef.sinyal}; F.mejaT = 1; siapKartu(); AL.pasang(S.senjata); main = {mutu: [], dmg: 0, besar: 0, nekat: 0, pakai: 0, run: 0, kunci: false, pikir: 9, tuntun: false}; MJ.mulai((DUM.sidik(String(d.id)) >>> 0) % DU_PASAR.length); if (KR && S.sisi.k.ef.psycho) KR.psycho(true); hP.k = hK.k = null; mg.k = -1; X.W = 0; } }, awalT: (a) => { T = {...T, ...a}; }, putar: (ev) => { main.kunci = true; putarEv(ev); segar(); }, segar: () => { segar(); ukur(G); }, sibuk: () => antre.length > 0, kunci: (y) => { if (main) main.kunci = y; segar(); }, menu, keadaan: () => G.keadaan}); ON.buka(); }
   const henti0 = aktif.henti; aktif.henti = () => { if (ON) ON.tutup(); if (KR) KR.hapus(); clearInterval(ngI); clearTimeout(ngO); clearTimeout(ngT); clearTimeout(ntT); henti0(); if (!PROFIL().onboard) setTimeout(() => dash.segar(), 300); };
 
