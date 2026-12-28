@@ -1,5 +1,5 @@
 // Market Roulette, empat lawan. Tiap lawan mewakili satu kebiasaan trading yang harus dihindari, dengan watak dan cara bicaranya sendiri.
-// k: kalimat menurut kejadian. ilmu: pelajaran singkat yang diselipkan di sela ejekan. pribadi: kalimat yang memakai kejadian nyata pemain, dan hanya muncul kalau memang terjadi.
+// k: kalimat menurut kejadian. pribadi: kalimat yang memakai kejadian nyata pemain, dan hanya muncul kalau memang terjadi.
 const DT = {
   // Annoying: berisik, pamer, selalu buru-buru. Gue, lo, bro
   fomo: {n: 'Annoying', s: 'FOMO', g: 'The Noise Trader', w: '#FFD42E', w2: '#1FC77E', mata: null, suara: {f: 318, jenis: 'sawtooth', bentuk: 1.14, ayun: .5},
@@ -21,7 +21,6 @@ const DT = {
       lama: ['Halo? Lo trading apa meditasi?', 'Gue udah tiga kali entry, lo masih baca soal!', 'Kelamaan, bro. Candle-nya keburu pensiun!', 'Lo nunggu apa? Restu mertua?'],
       menang: ['Makasih donasinya! Besok FOMO lagi ya!', 'Gue bikin konten dulu: "Cara Ngalahin Lo dalam 3 Menit"!', 'Ikut-ikutan, panik, kalah. Paket lengkap, bro!', 'Jangan sedih. Lo jago kok, jago masuk telat!'],
       kalah: ['Hah?! Gue kalah sama orang yang sabar?', 'Oke, lo menang. Tapi gue tetap paling berisik!', 'Lo nggak ikut-ikutan siapa pun... Ngeri juga.', 'Hapus rekamannya! Hapus!'],
-      ilmu: ['Gratis nih: harga sudah lari jauh? Tunggu balik. Jangan dikejar.', 'Serius dikit. Sinyal grup itu bukan rencana. Rencana itu punya lo sendiri.', 'Gue nggak pernah begini: tulis alasan entry sebelum klik. Satu kalimat cukup.', 'Candle hijau panjang bukan undangan. Seringnya itu pintu keluar orang lain.', 'Pasar buka lagi besok. Kesempatan nggak habis, modal yang bisa habis.', 'Batasi jumlah entry per hari. Gue nggak, makanya gue begini.', 'Pas berita besar, spread melebar. Masuk belakangan nggak apa-apa.', 'FOMO datang waktu lo nggak punya rencana. Bikin rencana, gue nganggur.']
     },
     pribadi: [
       ['mulai besar', (x) => x.kalah >= 2 && `${x.kalah} kali kalah dari gue, masih balik. Itu loyalitas, bro!`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} kali nembak tanpa scan. Lo main merem, bro?`], ['zonk', (x) => x.zonk >= 2 && `Zonk ke-${x.zonk}! Lo koleksi, ya?`], ['mulai lama', (x) => x.hewan && `Tipe trading lo ${x.hewan}? Dari tadi gue lihatnya keong!`],
@@ -48,13 +47,11 @@ const DT = {
       lama: ['Kamu masih di sana? Aku kangen uangmu. Eh, kamu.', 'Lama ya mikirnya. Padahal tinggal klik!', 'Aku hitung sampai tiga, ya. Satu, dua, percaya!', 'Kamu baca semuanya? Aku juga! Bohong, deng.'],
       menang: ['Makasih sudah percaya. Hihi. Besok lagi, ya!', 'Lain kali baca dulu, ya. Sayangnya sudah telat.', 'Kamu korban favoritku hari ini!', 'Jangan marah. Kan kamu sendiri yang klik.'],
       kalah: ['Hah? Kamu benar-benar ngecek semuanya?', 'Baiklah... Kali ini kamu tidak tertipu.', 'Kamu nggak seru. Kamu... pintar.', 'Curang. Kamu pakai otak.'],
-      ilmu: ['Psst. Ada yang janji pasti untung? Itu tanda bahaya nomor satu.', 'Rahasia, ya: pasang stop loss sebelum masuk, bukan sesudah panik.', 'Jangan taruh semua modal di satu posisi. Aku senang sih, tapi jangan.', 'Latihan di akun demo dulu. Salahnya sama, sakitnya tidak.', 'Cek izin broker di situs regulator, bukan di kolom komentar. Hihi.', 'Leverage membesarkan untung dan rugi sama besarnya. Brosurnya suka lupa bilang.', 'Tidak ada harga yang naik terus. Bahkan yang chart-nya paling cantik.', 'Jangan kasih kata sandi akunmu ke siapa pun. Termasuk aku. Terutama aku.'],
       besarP: ['Itu harga dari satu klik tanpa baca.', 'Semua orang manis sebelum minta uangmu.', 'Baru sadar sekarang? Terlambat itu lucu.', 'Aku tidak pernah bohong. Kamu yang tidak pernah bertanya.', 'Lihat mataku. Masih percaya?'],
       kenaP: ['Satu lagi. Aku belum selesai main.', 'Jangan berkedip.', 'Merah. Akhirnya kita punya warna favorit yang sama.'],
       zonkP: ['Kosong. Sama seperti janji yang kamu beli.', 'Masih menebak? Di depan aku?', 'Kamu berharap. Aku menghitung.'],
       lukaP: ['Hahaha! Lagi. Lagi!', 'Kamu belajar. Sayang sekali.', 'Oke. Sekarang aku serius.'], lukaBP: ['HAHAHA! Akhirnya kamu mengecek!', 'Siapa yang membangunkanmu?!'],
       tahanP: ['Diam tidak membuatmu aman.', 'Bagus. Takutlah sedikit.'],
-      ilmuP: ['Penipu paling berbahaya terlihat paling baik. Ingat wajahku yang tadi.', 'Terasa terlalu bagus untuk jadi nyata? Berhenti. Minta buktinya.', 'Modal yang hilang karena percaya tidak kembali karena menyesal. Cek dulu.']
     },
     pribadi: [
       ['mulai', (x) => x.kalah >= 2 && `Kamu balik lagi! Sudah ${x.kalah} kali aku tipu, masih percaya?`], ['besar zonk', (x) => x.buta >= 3 && `${x.buta} kali nembak tanpa ngecek. Kamu percaya siapa, sih?`], ['zonk', (x) => x.zonk >= 2 && `Kosong lagi, yang ke-${x.zonk}. Kamu konsisten, lho!`], ['mulai lama', (x) => x.hewan && `Kamu tipe ${x.hewan}, ya? Aku kira tipe yang gampang ditipu. Hihi.`],
@@ -81,7 +78,6 @@ const DT = {
       lama: ['Aku abadi. Kau tidak. Cepatlah.', 'Kau menghitung? Bagus. Hitung berapa yang akan kuminum.', 'Minumanku sampai hangat menunggumu.', 'Takut memilih? Orang serakah biasanya lebih cepat.'],
       menang: ['Kau hampir kaya. Hampir.', 'Datang lagi saat kau merasa kurang.', 'Habis. Kau bahkan tidak menyisakan untuk besok.', 'Terima kasih jamuannya. Akunmu lezat.'],
       kalah: ['Mustahil. Kau pergi saat sudah cukup?', 'Cukup... kata itu menyakitiku.', 'Kau menang, lalu berhenti. Monster macam apa kau?', 'Simpan untungmu. Aku tidak bisa minum dari orang disiplin.'],
-      ilmu: ['Kubisiki: tentukan target untung sebelum masuk. Sesudahnya, kau bukan dirimu lagi.', 'Untung di layar belum jadi milikmu. Baru jadi milikmu setelah posisinya ditutup.', 'Sedang menang? Jangan besarkan lot. Di situlah aku biasanya menunggu.', 'Ambil sebagian di target pertama. Aku benci itu, jadi pasti benar.', 'Risiko satu, target dua. Salah separuh pun kau masih bertahan.', 'Sudah untung? Geser stop loss ke harga masuk. Lalu aku kelaparan.', 'Orang serakah mengejar harga tertinggi. Tidak ada yang tahu letaknya, termasuk aku.', 'Tulis angka "cukup" versimu, tempel di monitor. Aku takut benda itu.']
     },
     pribadi: [
       ['mulai', (x) => x.kalah >= 2 && `Kau kembali. ${x.kalah} kali kuminum, dan masih berdiri. Awet juga.`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} tembakan tanpa mengintip. Kau rakus, atau malas?`], ['zonk', (x) => x.zonk >= 2 && `Botol kosong ke-${x.zonk}. Kau tamu yang boros.`], ['mulai lama', (x) => x.hewan && `Tipe ${x.hewan}. Aku belum pernah mencicipi yang itu.`],
@@ -108,7 +104,6 @@ const DT = {
       lama: ['Aku punya waktu. Kamu punya tagihan.', 'Ragu. Dicatat.', 'Jam berjalan. Bunganya juga.', 'Pilih. Atau marahmu yang memilih.'],
       menang: ['Pulang. Jangan balas malam ini.', 'Dendammu selesai di sini.', 'Lunas.', 'Besok kamu kembali lebih marah. Aku tunggu.'],
       kalah: ['Kamu tidak terpancing. Pergilah.', 'Tanpa amarahmu, aku tidak punya tenaga.', 'Buku ini kututup. Jangan kamu buka lagi.', 'Kamu tetap tenang. Itu langka.'],
-      ilmu: ['Rugi dua kali berturut-turut? Tutup chart hari itu. Itu aturan, bukan kekalahan.', 'Lot digandakan untuk balik modal: satu rugi panjang, habis semuanya.', 'Rugi 50% butuh untung 100% untuk kembali. Jaga selagi kecil.', 'Tentukan batas rugi harian sebelum mulai. Patuhi saat sakit.', 'Market tidak tahu harga masukmu. Tidak ada yang perlu kamu balas.', 'Catat alasan tiap rugi. Yang dicatat jarang terulang.', 'Risiko 1% per posisi. Sepuluh kali salah pun, modalmu masih sekitar 90%.', 'Jangan geser stop loss menjauh. Itu bukan harapan, itu tagihan baru.']
     },
     pribadi: [
       ['mulai', (x) => x.kalah >= 2 && `Kamu kalah dariku ${x.kalah} kali. Kamu datang untuk main, atau membalas?`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} tembakan tanpa melihat. Itu bukan strategi. Itu amarah.`], ['zonk', (x) => x.zonk >= 2 && `Kosong ke-${x.zonk}. Polanya jelas.`], ['mulai lama', (x) => x.hewan && `Tipe ${x.hewan}. Di catatanku tertulis: mudah tersulut.`],
@@ -126,9 +121,10 @@ function kataDT(id, jenis, x = null) {
 function lawanBaru() { let L = ingat.baca('gx-duel-antre', []).filter((x) => DT[x]); const akhir = ingat.baca('gx-duel-akhir', null); if (!L.length) { L = DU_TOKOH.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); if (L[0] === akhir) L.push(L.shift()); } const t = L.shift(); ingat.tulis('gx-duel-antre', L); ingat.tulis('gx-duel-akhir', t); return t; }
 
 // sembilan tempat duel
+// id, nama, keterangan, warna cahaya, lalu warna dasar untuk panel dan latar layar depan
 const DA = [
-  ['forex', 'Forex Room', 'Ruang mata uang', '#3BE8A8'], ['crypto', 'Crypto Core', 'Server kripto', '#9B6BFF'], ['saham', 'Stock Exchange', 'Lantai bursa saham', '#FFD27A'], ['obligasi', 'Bond Hall', 'Gedung obligasi negara', '#8FB4FF'], ['uang', 'Cash Vault', 'Brankas uang dan emas', '#FFB84A'],
-  ['langit', 'Above the Clouds', 'Di atas awan', '#FF9A6A'], ['dubai', 'Dubai Nights', 'Dubai saat senja', '#FF7BA8'], ['gedung', 'Skyscraper Roof', 'Atap gedung tinggi', '#6FB6FF'], ['kantor', 'Corner Office', 'Kantor lantai atas', '#FFCF8A']
+  ['forex', 'Forex Room', 'Ruang mata uang', '#3BE8A8', '#1FA877'], ['crypto', 'Crypto Core', 'Server kripto', '#9B6BFF', '#8A5CFF'], ['saham', 'Stock Exchange', 'Lantai bursa saham', '#FFD27A', '#C97A34'], ['obligasi', 'Bond Hall', 'Gedung obligasi negara', '#8FB4FF', '#5F86D8'], ['uang', 'Cash Vault', 'Brankas uang dan emas', '#FFB84A', '#D9791F'],
+  ['langit', 'Above the Clouds', 'Di atas awan', '#FF9A6A', '#F0705A'], ['dubai', 'Dubai Nights', 'Dubai saat senja', '#FF7BA8', '#D8508F'], ['gedung', 'Skyscraper Roof', 'Atap gedung tinggi', '#6FB6FF', '#3D8FE0'], ['kantor', 'Corner Office', 'Kantor lantai atas', '#FFCF8A', '#C2693A']
 ];
 const daCari = (id) => DA.find((a) => a[0] === id) || DA[0];
 // gambar dimuat saat dibutuhkan saja, dan disimpan supaya duel berikutnya langsung tampil

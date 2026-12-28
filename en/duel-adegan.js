@@ -14,7 +14,7 @@ const DU_SUITG = {
 };
 const DU_SUITN = {batu: 'Rock', gunting: 'Scissors', kertas: 'Paper'};
 
-function adeganDuel({G, K, tx, gw, sembunyiKabar}) {
+function adeganDuel({G, K, tx, gw, sembunyiKabar, alat}) {
   const g = G.g, W1 = {ungu: ['#1E0A45', '#5B22C4', '#B47BFF'], hijau: ['#04281C', '#0E7A55', '#5CF5B4'], merah: ['#30030D', '#A8122C', '#FF4A5E'], emas: ['#2E1B03', '#A06A0C', '#FFE07A'], luka: ['#1C060C', '#6E1426', '#FF8A7A']}, gerak = (e, K2, o) => tenang ? null : e.animate(K2, {fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1)', ...o});
 
   // BAR NOTIFIKASI: satu bar sekaligus, muncul dari tengah, satu kilau, lalu hilang
@@ -30,9 +30,11 @@ function adeganDuel({G, K, tx, gw, sembunyiKabar}) {
   // ISI ULANG, 1,5 detik. Revolver: silinder berputar satu kamar tiap candle. Shotgun: candle masuk satu per satu lalu dikokang. Laser: empat sel menyala lalu mengunci
   const LAMA = 1.5; let ul = null; const tutupUl = () => { if (ul) { ul.remove(); ul = null; } };
   function isiUlang(w, n) {
-    tutupUl(); const D = DU.senjata[w] || DU.senjata.revolver, a = tx('div', null, `du-rl r-${w}`), p = tx('div', null, 'drl-p'), im = tx('img'), lw = tx('div', null, 'drl-w'), rk = tx('div', null, 'drl-k'), kl = tx('span', null, 'drl-x'); im.src = `img/duel/s-${w}-s.webp`; im.alt = ''; a.setAttribute('role', 'status'); lw.append(rk); p.append(kl, lw, im); a.append(p, gw('drl-t', tx('b', D.n), tx('small', D.t))); K.append(a); ul = a; const T0 = 200, sela = 740 / n, kunci = T0 + 830, tengah = 'translate(-50%, -50%)';
+    tutupUl(); const D = DU.senjata[w] || DU.senjata.revolver, a = tx('div', null, `du-rl r-${w}`), p = tx('div', null, 'drl-p'), im = tx('canvas'), lw = tx('div', null, 'drl-w'), rk = tx('div', null, 'drl-k'), kl = tx('span', null, 'drl-x'); { const i = gbDG(`s-${w}-s`); im.width = 520; im.height = i ? Math.round(520 * i.height / i.width) : 260; } a.setAttribute('role', 'status'); lw.append(rk); p.append(kl, lw, im); a.append(p, gw('drl-t', tx('b', D.n), tx('small', D.t))); K.append(a); ul = a; const T0 = 200, sela = 740 / n, kunci = T0 + 830, tengah = 'translate(-50%, -50%)';
     // rak: enam kamar melingkar, enam selongsong, atau empat sel daya
     for (let i = 0; i < n; i++) { const s = tx('i'); if (w === 'revolver') { const b = (i / n) * 6.283 - 1.571; s.style.left = `${50 + Math.cos(b) * 31}%`; s.style.top = `${50 + Math.sin(b) * 31}%`; } else { const k = w === 'shotgun' ? 3 : 2; s.style.left = `${(i % k + .5) / k * 100}%`; s.style.top = `${Math.floor(i / k) * 50 + 25}%`; } rk.append(s); gerak(s, [{opacity: 0, transform: `${tengah} scale(.2)`}, {opacity: 1, transform: `${tengah} scale(1.35)`, offset: .5}, {opacity: 1, transform: tengah}], {duration: 190, delay: T0 + i * sela + 120}); }
+    // alatnya sendiri ikut bergerak: silinder berputar, sel terisi dan pompa ditarik, atau tabung yang menyala
+    const q = im.getContext('2d'), t0 = performance.now(), gb = () => { if (!im.isConnected) return; const u = tenang ? 1 : Math.min(1, (performance.now() - t0) / LAMA / 1000); q.clearRect(0, 0, im.width, im.height); alat().bingkai(q, w, 's', u, 0, 0, im.width, im.height); if (u < 1) requestAnimationFrame(gb); }; gb();
     if (tenang) return; gerak(a, [{opacity: 0}, {opacity: 1}], {duration: 150}); a.animate([{opacity: 1}, {opacity: 0}], {duration: 150, delay: LAMA * 1000 - 160, fill: 'forwards'}); gerak(p, [{transform: 'translateY(40px) scale(.84)'}, {transform: 'none'}], {duration: 280});
     // candle naik satu per satu dari deretan di bawah ke dalam rak
     for (let i = 0; i < n; i++) { const c = tx('span', null, 'drl-c'); c.innerHTML = DU_TUTUP; lw.append(c); c.animate([{transform: `translate(${40 + i * 22}px, 128px) scale(1.1)`, opacity: 0}, {transform: `translate(${26 + i * 13}px, 62px) rotate(${30 + i * 8}deg) scale(1.05)`, opacity: 1, offset: .4}, {transform: 'translate(0, 0) rotate(0) scale(.5)', opacity: 1, offset: .9}, {transform: 'scale(.3)', opacity: 0}], {duration: 270, delay: T0 + i * sela - 90, easing: 'cubic-bezier(.4,.1,.6,1)', fill: 'both'}); }

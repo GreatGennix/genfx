@@ -1,5 +1,5 @@
 // Market Roulette, empat lawan. Tiap lawan mewakili satu kebiasaan trading yang harus dihindari, dengan watak dan cara bicaranya sendiri.
-// k: kalimat menurut kejadian. ilmu: pelajaran singkat yang diselipkan di sela ejekan. pribadi: kalimat yang memakai kejadian nyata pemain, dan hanya muncul kalau memang terjadi.
+// k: kalimat menurut kejadian. pribadi: kalimat yang memakai kejadian nyata pemain, dan hanya muncul kalau memang terjadi.
 const DT = {
   // Annoying: berisik, pamer, selalu buru-buru. Gue, lo, bro
   fomo: {n: 'Annoying', s: 'FOMO', g: 'The Noise Trader', w: '#FFD42E', w2: '#1FC77E', mata: null, suara: {f: 318, jenis: 'sawtooth', bentuk: 1.14, ayun: .5},
@@ -21,7 +21,6 @@ const DT = {
       lama: ['Hello? Are you trading or meditating?', 'I\'ve entered three times and you\'re still reading the question!', 'Too slow, bro. That candle will retire first!', 'What are you waiting for? Your in-laws\' blessing?'],
       menang: ['Thanks for the donation! Same FOMO tomorrow?', 'Hold on, making content: "How to Beat You in 3 Minutes"!', 'Followed the crowd, panicked, lost. The full package, bro!', 'Don\'t be sad. You\'re great... at getting in late!'],
       kalah: ['What?! I lost to someone patient?', 'Fine, you win. But I\'m still the loudest!', 'You don\'t follow anyone... Kinda scary.', 'Delete the recording! Delete it!'],
-      ilmu: ['Free one: price already ran far? Wait for the pullback. Don\'t chase it.', 'Serious for a sec. A group signal isn\'t a plan. A plan is yours.', 'I never do this: write your reason before you click. One line is enough.', 'A long green candle isn\'t an invitation. It\'s often someone else\'s exit.', 'Market opens again tomorrow. Chances don\'t run out, capital does.', 'Cap your entries per day. I don\'t, and look at me.', 'On big news, spreads widen. Getting in later is fine.', 'FOMO shows up when you have no plan. Make a plan and I\'m out of a job.']
     },
     pribadi: [
       ['mulai besar', (x) => x.kalah >= 2 && `Lost to me ${x.kalah} times and still back. That's loyalty, bro!`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} shots without a scan. Eyes closed, bro?`], ['zonk', (x) => x.zonk >= 2 && `Dud number ${x.zonk}! You collecting them?`], ['mulai lama', (x) => x.hewan && `Trading type: ${x.hewan}? All I've seen so far is a snail!`],
@@ -48,13 +47,11 @@ const DT = {
       lama: ['Still there? I miss your money. I mean, you.', 'You think so long. It\'s just one click!', 'I\'ll count to three. One, two, trust me!', 'You read it all? Me too! Just kidding.'],
       menang: ['Thanks for trusting me. Hehe. Same time tomorrow!', 'Read it first next time, okay? Too late now, though.', 'You\'re my favorite victim today!', 'Don\'t be mad. You\'re the one who clicked.'],
       kalah: ['What? You really checked everything?', 'Fine... You were not fooled this time.', 'You\'re no fun. You\'re... smart.', 'Cheater. You used your brain.'],
-      ilmu: ['Psst. Someone promises sure profit? That\'s red flag number one.', 'Secret tip: set your stop loss before you enter, not after you panic.', 'Don\'t put all your capital in one position. I\'d love it, but don\'t.', 'Practice on a demo account first. Same mistakes, less pain.', 'Check a broker\'s license on the regulator\'s site, not in the comments. Hehe.', 'Leverage grows wins and losses equally. The brochure tends to forget that.', 'No price goes up forever. Not even the one with the prettiest chart.', 'Never give anyone your account password. Including me. Especially me.'],
       besarP: ['That\'s the price of one click without reading.', 'Everyone is sweet before they ask for your money.', 'You only noticed now? Being too late is funny.', 'I never lied. You never asked.', 'Look into my eyes. Still trust me?'],
       kenaP: ['One more. I\'m not done playing.', 'Don\'t blink.', 'Red. Finally, we share a favorite color.'],
       zonkP: ['Empty. Just like the promise you bought.', 'Still guessing? In front of me?', 'You hope. I count.'],
       lukaP: ['Hahaha! Again. Again!', 'You\'re learning. What a pity.', 'Okay. Now I\'m serious.'], lukaBP: ['HAHAHA! You finally checked!', 'Who woke you up?!'],
       tahanP: ['Staying still won\'t make you safe.', 'Good. Be a little afraid.'],
-      ilmuP: ['The most dangerous scammer looks the kindest. Remember my face from before.', 'Feels too good to be true? Stop. Ask for proof.', 'Regret doesn\'t bring back money lost to trust. Check first.']
     },
     pribadi: [
       ['mulai', (x) => x.kalah >= 2 && `You came back! I fooled you ${x.kalah} times and you still trust me?`], ['besar zonk', (x) => x.buta >= 3 && `${x.buta} shots without checking. Who are you trusting, exactly?`], ['zonk', (x) => x.zonk >= 2 && `Empty again, number ${x.zonk}. You're so consistent!`], ['mulai lama', (x) => x.hewan && `${x.hewan} type, huh? I thought you were the easy-to-fool type. Hehe.`],
@@ -81,7 +78,6 @@ const DT = {
       lama: ['I\'m immortal. You\'re not. Hurry up.', 'Counting? Good. Count how much I\'m about to drink.', 'My drink went warm waiting for you.', 'Afraid to choose? Greedy people are usually faster.'],
       menang: ['You were almost rich. Almost.', 'Come back when it never feels like enough.', 'All gone. You didn\'t even save some for tomorrow.', 'Thank you for dinner. Your account was delicious.'],
       kalah: ['Impossible. You walked away with enough?', 'Enough... that word hurts me.', 'You won, then stopped. What kind of monster are you?', 'Keep your profit. I can\'t drink from the disciplined.'],
-      ilmu: ['A whisper: set your profit target before you enter. After that, you\'re not yourself.', 'Profit on the screen isn\'t yours yet. It\'s yours once the position is closed.', 'On a winning streak? Don\'t raise your lot size. That\'s where I usually wait.', 'Take some off at the first target. I hate that, so it must be right.', 'Risk one, target two. Wrong half the time, and you still survive.', 'Already in profit? Move your stop loss to your entry. Then I starve.', 'The greedy chase the highest price. Nobody knows where it is, not even me.', 'Write down your "enough" number and stick it on the monitor. That thing scares me.']
     },
     pribadi: [
       ['mulai', (x) => x.kalah >= 2 && `You're back. I drank from you ${x.kalah} times and you still stand. Durable.`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} shots without peeking. Greedy, or lazy?`], ['zonk', (x) => x.zonk >= 2 && `Empty bottle number ${x.zonk}. What a wasteful guest.`], ['mulai lama', (x) => x.hewan && `${x.hewan} type. I haven't tasted that one yet.`],
@@ -108,7 +104,6 @@ const DT = {
       lama: ['I have time. You have a bill.', 'Hesitation. Noted.', 'The clock is running. So is the interest.', 'Choose. Or your anger will.'],
       menang: ['Go home. No revenge tonight.', 'Your grudge ends here.', 'Paid in full.', 'Tomorrow you\'ll come back angrier. I\'ll wait.'],
       kalah: ['You didn\'t take the bait. Go.', 'Without your anger, I have no power.', 'I\'m closing this book. Don\'t open it again.', 'You stayed calm. That\'s rare.'],
-      ilmu: ['Two losses in a row? Close the chart for the day. That\'s a rule, not a defeat.', 'Doubling your lot to win it back: one long losing streak and everything is gone.', 'A 50% loss needs a 100% gain to recover. Protect it while it\'s small.', 'Set your daily loss limit before you start. Follow it when it hurts.', 'The market doesn\'t know your entry price. There\'s nothing to get even with.', 'Write down why each loss happened. What\'s written rarely repeats.', 'Risk 1% per position. After ten wrong in a row, you still have about 90%.', 'Don\'t move your stop loss further away. That\'s not hope, that\'s a new bill.']
     },
     pribadi: [
       ['mulai', (x) => x.kalah >= 2 && `You lost to me ${x.kalah} times. Are you here to play, or to get even?`], ['besar zonk kena', (x) => x.buta >= 3 && `${x.buta} shots without looking. That's not a strategy. That's rage.`], ['zonk', (x) => x.zonk >= 2 && `Empty number ${x.zonk}. The pattern is clear.`], ['mulai lama', (x) => x.hewan && `${x.hewan} type. My notes say: easily provoked.`],
@@ -126,9 +121,10 @@ function kataDT(id, jenis, x = null) {
 function lawanBaru() { let L = ingat.baca('gx-duel-antre', []).filter((x) => DT[x]); const akhir = ingat.baca('gx-duel-akhir', null); if (!L.length) { L = DU_TOKOH.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); if (L[0] === akhir) L.push(L.shift()); } const t = L.shift(); ingat.tulis('gx-duel-antre', L); ingat.tulis('gx-duel-akhir', t); return t; }
 
 // sembilan tempat duel
+// id, nama, keterangan, warna cahaya, lalu warna dasar untuk panel dan latar layar depan
 const DA = [
-  ['forex', 'Forex Room', 'The currency room', '#3BE8A8'], ['crypto', 'Crypto Core', 'Crypto servers', '#9B6BFF'], ['saham', 'Stock Exchange', 'The stock exchange floor', '#FFD27A'], ['obligasi', 'Bond Hall', 'The government bond hall', '#8FB4FF'], ['uang', 'Cash Vault', 'A vault of cash and gold', '#FFB84A'],
-  ['langit', 'Above the Clouds', 'Above the clouds', '#FF9A6A'], ['dubai', 'Dubai Nights', 'Dubai at dusk', '#FF7BA8'], ['gedung', 'Skyscraper Roof', 'On top of a tall building', '#6FB6FF'], ['kantor', 'Corner Office', 'An office on the top floor', '#FFCF8A']
+  ['forex', 'Forex Room', 'The currency room', '#3BE8A8', '#1FA877'], ['crypto', 'Crypto Core', 'Crypto servers', '#9B6BFF', '#8A5CFF'], ['saham', 'Stock Exchange', 'The stock exchange floor', '#FFD27A', '#C97A34'], ['obligasi', 'Bond Hall', 'The government bond hall', '#8FB4FF', '#5F86D8'], ['uang', 'Cash Vault', 'A vault of cash and gold', '#FFB84A', '#D9791F'],
+  ['langit', 'Above the Clouds', 'Above the clouds', '#FF9A6A', '#F0705A'], ['dubai', 'Dubai Nights', 'Dubai at dusk', '#FF7BA8', '#D8508F'], ['gedung', 'Skyscraper Roof', 'On top of a tall building', '#6FB6FF', '#3D8FE0'], ['kantor', 'Corner Office', 'An office on the top floor', '#FFCF8A', '#C2693A']
 ];
 const daCari = (id) => DA.find((a) => a[0] === id) || DA[0];
 // gambar dimuat saat dibutuhkan saja, dan disimpan supaya duel berikutnya langsung tampil
